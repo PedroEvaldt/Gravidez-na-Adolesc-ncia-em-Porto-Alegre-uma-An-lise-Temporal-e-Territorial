@@ -84,7 +84,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 12. ~~**Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.~~
   - **2026-10-18:** dispensada. A etapa 11 fechou, e o Pedro confirmou a saída dos setores (`decisoes.md`).
 - [x] 13. **ObservaPOA:** baixar a população por bairro do Censo 2022 e procurar a renda por bairro, verificando de que ano ela é. Casar os nomes com os bairros oficiais.
-  - **2026-10-18:** a população por bairro foi baixada, e os 94 nomes casam. A renda por bairro do Censo 2022 foi encontrada no próprio IBGE (etapa 10), com média e mediana. A proposta de usar o IBGE como fonte está em `decisoes.md`.
+  - **2026-10-18:** a população por bairro foi baixada, e os 94 nomes casam. A renda por bairro do Censo 2022 foi encontrada no próprio IBGE (etapa 10), com média e mediana. O Pedro confirmou o IBGE como fonte dos dados por bairro (`decisoes.md`).
 
 ## Fase 4 — Fechamento da validação
 
@@ -103,7 +103,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
 - [ ] 20. Escrever `sql/ddl/02_dominios.sql`.
 - [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro` e o registro "Não informado".
-- [ ] 22. Escrever `sql/ddl/04_indicadores.sql`, para o Censo e o ObservaPOA.
+- [ ] 22. Escrever `sql/ddl/04_indicadores.sql`, para os indicadores do Censo por bairro (IBGE).
 
 ## Fase 6 — ETL
 
@@ -111,13 +111,14 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [ ] 24. Carregar os domínios.
 - [ ] 25. SINASC: escrever as funções de transformação (código 9 → ausente, faixa etária, atraso escolar).
 - [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS.
-- [ ] 27. Censo: carregar por bairro, com os valores suprimidos ("X") virando `NULL`.
-- [ ] 28. ObservaPOA: carregar os indicadores por bairro.
+- [ ] 27. Censo: carregar por bairro (os temas e a renda), com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.
+- [x] 28. ~~ObservaPOA: carregar os indicadores por bairro.~~
+  - **2026-10-18:** dispensada. Os dados por bairro vêm do IBGE, e o ObservaPOA fornece só os mapas, carregados na etapa 23 (`decisoes.md`).
 - [ ] 29. Criar um comando único, em Python, que reconstrói o banco do zero.
 - [ ] 30. **Checagens de qualidade:**
   - total por ano contra a referência (14.149 em 2021);
   - nenhuma FK órfã;
-  - população do Censo próxima da do ObservaPOA em cada bairro.
+  - população do Censo igual à do CSV do ObservaPOA em cada bairro (na etapa 11, as duas eram idênticas).
 
 ## Fase 7 — Views que já funcionam sem o bairro
 

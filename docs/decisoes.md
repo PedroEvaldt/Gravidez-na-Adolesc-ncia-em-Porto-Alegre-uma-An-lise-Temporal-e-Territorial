@@ -35,18 +35,6 @@ Registro das decisões do grupo. Uma decisão só entra como **decidida** depois
   - **fim em 2024:** confirmado. Em 2026-10-17, `DNRS2024` estava na pasta de dados consolidados do DATASUS, e só 2025 e 2026 estavam em `PRELIM`;
   - **início em 2017:** ainda depende da fonte do bairro. A justificativa era ser o primeiro ano com a codificação nova de bairros, o que só vale se a fonte do bairro usar essa codificação.
 
-### Fonte da população e da renda por bairro
-
-- **Aberta em:** 2026-10-18
-- **Situação:** o roteiro previa buscar a renda por bairro no ObservaPOA (etapa 13). O IBGE publica, por bairro, a renda média e a **renda mediana** do responsável pelo domicílio (Censo 2022, versão de 2026-05-08). A população por bairro do IBGE é idêntica à do ObservaPOA.
-- **Proposta:** usar o IBGE para os dados por bairro (população, faixa etária, alfabetização, renda). O ObservaPOA continua como fonte dos mapas de bairros e regiões.
-- **Busca no ObservaPOA** (pedida pelo Pedro, feita em 2026-10-18):
-  - **página de mapas** (`prefeitura.poa.br/smpg/observapoa/mapas`): o único arquivo por bairro com dados de pessoas é a população do Censo 2022. "Áreas de Vulnerabilidade" é só um mapa do Google My Maps, sem tabela;
-  - **página do Censo 2022** (`/smpg/observapoa/censo-2022`): não tem arquivo para baixar;
-  - **Porto Alegre em Análise** (`portoalegreemanalise.procempa.com.br`), o painel de indicadores do ObservaPOA: os indicadores de renda vêm dos Censos até 2010, do Atlas de 2013, da PNAD Contínua e do CadÚnico. Nenhum é renda por bairro do Censo 2022;
-  - **conclusão:** o ObservaPOA não publica renda por bairro do Censo 2022. O IBGE é a única fonte encontrada.
-- **Decisão afetada:** "Fontes". O ObservaPOA continua na lista, só com papel menor.
-
 ## Decididas
 
 Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui nessa data. Os motivos são os que constavam no registro original.
@@ -63,8 +51,8 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 | Território | `regiao_op` ← `bairro`; o bairro integra as fontes. Os setores saíram em 2026-10-18 (ver abaixo) | Os setores podiam sair se os agregados do Censo por bairro batessem com os 94 bairros (etapa 11 do roteiro) |
 | Sem bairro válido | Registro "Não informado": entra nos totais da cidade, fica fora das análises territoriais | — |
 | Mãe | Não é entidade; os dados dela são atributos do nascimento | O SINASC não identifica a mãe |
-| Medianas | Não são agregadas de setor para bairro; usa-se o valor publicado por bairro | Mediana não se soma |
-| Fontes | SINASC, Censo 2022, ObservaPOA, CNES. INEP fora | — |
+| Medianas | Não são agregadas de setor para bairro; usa-se o valor publicado por bairro (pelo IBGE, desde 2026-10-18) | Mediana não se soma |
+| Fontes | SINASC, Censo 2022, ObservaPOA, CNES. INEP fora. Desde 2026-10-18, os dados por bairro vêm do IBGE e o ObservaPOA fornece os mapas (ver abaixo) | — |
 | Escolaridade | Atraso escolar das mães adolescentes (SINASC) e escolaridade da população do bairro (Censo 2022), medida pela alfabetização de 15 anos ou mais desde 2026-10-18 (ver abaixo) | — |
 | Visualização | Power BI consumindo views SQL; a lógica dos indicadores fica no Postgres, nunca em DAX | — |
 
@@ -91,3 +79,26 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Alternativas descartadas:**
   - nível de instrução por área de ponderação redistribuído para os bairros: daria uma estimativa, e não uma medida direta do bairro, e exigiria baixar os microdados da amostra;
   - tirar a escolaridade do bairro do escopo, ficando só com o atraso escolar das mães.
+
+### Dados por bairro do IBGE, mapas do ObservaPOA
+
+- **Decisão:** os dados do Censo 2022 por bairro vêm do **IBGE**:
+  - população;
+  - mulheres de 15 a 19 anos;
+  - alfabetização;
+  - renda média e mediana do responsável.
+
+  O **ObservaPOA** fornece os mapas: os bairros oficiais e as regiões do OP.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:**
+  - o IBGE publica por bairro tudo o que o projeto usa, inclusive a renda mediana, que não pode ser calculada a partir de outros recortes;
+  - a população por bairro do ObservaPOA é o próprio número do IBGE, idêntico nos 94 bairros;
+  - o ObservaPOA não publica renda por bairro do Censo 2022.
+- **Busca no ObservaPOA** (feita em 2026-10-18, a pedido do Pedro):
+  - **página de mapas** (`prefeitura.poa.br/smpg/observapoa/mapas`): o único arquivo por bairro com dados de pessoas é a população do Censo 2022. "Áreas de Vulnerabilidade" é só um mapa do Google My Maps, sem tabela;
+  - **página do Censo 2022** (`/smpg/observapoa/censo-2022`): não tem arquivo para baixar;
+  - **Porto Alegre em Análise** (`portoalegreemanalise.procempa.com.br`), o painel de indicadores do ObservaPOA: os indicadores de renda vêm dos Censos até 2010, do Atlas de 2013, da PNAD Contínua e do CadÚnico. Nenhum é renda por bairro do Censo 2022.
+- **Alternativa descartada:** a renda por bairro do Censo 2010 (Porto Alegre em Análise), que é de antes da Lei dos Bairros de 2016 e de doze anos antes do denominador da taxa.
+- **Consequências:**
+  - a etapa 28 do roteiro deixa de carregar indicadores do ObservaPOA;
+  - o CSV de população do ObservaPOA fica só como conferência na etapa 30.
