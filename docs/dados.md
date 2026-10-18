@@ -152,6 +152,10 @@ São 61 colunas, **as mesmas nos 8 anos**:
 
 **Não existe `CODBAIRES` nem nenhum outro campo de endereço** (bairro, CEP, logradouro). O único dado territorial da residência é `CODMUNRES`. Isso está em aberto em `decisoes.md`.
 
+Conferido em 2026-10-18:
+- **`CONTADOR`** é único dentro de cada arquivo anual, no RS inteiro, nos 8 anos. Junto com o ano, identifica cada nascimento.
+- **`CODESTAB`** é o código CNES do estabelecimento onde a criança nasceu. Em Porto Alegre vem vazio em 0,55% a 0,85% dos nascimentos, conforme o ano, e cita de 39 a 78 estabelecimentos distintos por ano.
+
 ### Completude das variáveis principais
 
 Calculada sobre os nascimentos de POA. A tabela mostra o maior valor entre os 8 anos.
