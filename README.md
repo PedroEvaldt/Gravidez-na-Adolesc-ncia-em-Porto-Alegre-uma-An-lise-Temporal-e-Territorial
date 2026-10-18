@@ -37,6 +37,6 @@ Os arquivos de `sql/ddl/` só rodam quando o volume do banco está vazio. Depois
 | `sql/ddl/` | criação das tabelas, em arquivos numerados |
 | `sql/views/` | views usadas nas análises e no Power BI |
 | `tests/` | testes (pytest) |
-| `docs/` | roteiro, decisões, fontes e descrição dos dados |
+| `docs/` | roteiro, decisões, fontes, descrição dos dados e modelo do banco |
 
 Comece por `docs/roteiro.md`.

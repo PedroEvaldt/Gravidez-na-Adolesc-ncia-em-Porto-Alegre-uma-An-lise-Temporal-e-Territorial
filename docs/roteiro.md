@@ -106,6 +106,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 
 - [ ] 16. Listar entidades e atributos: o Pedro propõe e o Claude questiona.
   - **2026-10-18:** antes da lista, quatro decisões de escopo e de modelo foram confirmadas pelo Pedro (`decisoes.md`): favelas e entorno entram, a razão de rendimento por sexo sai, o Censo fica no formato longo, e faixa etária e atraso escolar são calculados nas views.
+  - **2026-10-18:** a lista está em `modelo.md` e aguarda a aprovação do Pedro.
 - [ ] 17. Montar o DER conceitual, como figura para o artigo.
 - [ ] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.

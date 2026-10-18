@@ -1,0 +1,270 @@
+# Modelo de dados
+
+Entidades, atributos e relacionamentos do banco. É a base do DER (etapa 17) e do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
+
+**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aguardando aprovação do Pedro. Nada disto está em `sql/ddl` ainda.
+
+## Visão geral
+
+```
+regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, raça/cor, consultas, parto)
+                      1──N censo_bairro N──1 variavel_censo
+                      1──N estabelecimento 1──N nascimento   (opcional, etapa 37)
+```
+
+| Entidade | O que é | Linhas | Fonte |
+|---|---|---|---|
+| `regiao_op` | Região do Orçamento Participativo | 17 | ObservaPOA (`rop.zip`) |
+| `bairro` | Bairro oficial, mais o registro "Não informado" | 95 | ObservaPOA (`bairros_vigentes.zip`) e código do IBGE |
+| `nascimento` | Um nascido vivo de mãe residente em POA, de 2017 a 2024 | 122.621 | SINASC |
+| `escolaridade_mae`, `raca_cor`, `faixa_consultas`, `tipo_parto` | Domínios: o significado de cada código do SINASC | de 2 a 6 cada | dicionário do SINASC |
+| `faixa_etaria` | As faixas da mãe: 10–14, 15–19, 20–34 e 35+ | 4 | decisão do grupo |
+| `variavel_censo` | Uma variável do Censo por bairro, com tema e descrição | cerca de 3.500 | dicionários do IBGE |
+| `censo_bairro` | O valor de uma variável num bairro | cerca de 330 mil | Censo 2022 por bairro |
+| `estabelecimento` | Estabelecimento de saúde (opcional) | — | CNES |
+
+## Entidades e atributos
+
+### `regiao_op`
+
+| Atributo | Tipo | Nulo | Origem |
+|---|---|---|---|
+| `id_regiao_op` (PK) | inteiro pequeno | não | `NUM` do shapefile, de 1 a 17 |
+| `nome` | texto | não | `NOME`, único |
+| `geom` | multipolígono | não | polígonos unidos por região (Ilhas tem 34 partes) |
+
+### `bairro`
+
+| Atributo | Tipo | Nulo | Origem |
+|---|---|---|---|
+| `id_bairro` (PK) | inteiro pequeno | não | `CODIGO` do shapefile oficial (101 a 213); **0 = "Não informado"** |
+| `codigo_ibge` | texto de 10 | sim | `CD_BAIRRO` do Censo, ligado pelo nome normalizado; único |
+| `nome` | texto | não | `NOME` do shapefile, único |
+| `id_regiao_op` (FK) | inteiro pequeno | sim | região com a maior parte da área (`tratamento.md`) |
+| `geom` | multipolígono | sim | polígonos unidos por bairro (Arquipélago tem 34 partes) |
+
+- O registro "Não informado" é o único sem código do IBGE, sem região e sem geometria. Uma restrição `CHECK` garante isso: se `id_bairro <> 0`, os três são obrigatórios.
+- O código oficial serve de chave porque é estável, vem da fonte dos mapas e não usa o 0. O nome normalizado não é guardado, porque é derivado do nome e só serve para casar as fontes na carga.
+
+### `nascimento`
+
+Uma linha por nascido vivo. A mãe não é entidade: os dados dela são atributos do nascimento.
+
+| Atributo | Tipo | Nulo | Origem (SINASC) |
+|---|---|---|---|
+| `id_nascimento` (PK) | inteiro | não | gerado pelo banco |
+| `ano` | inteiro pequeno | não | gerado a partir de `data_nascimento` |
+| `contador` | inteiro | não | `CONTADOR`, único dentro de cada ano |
+| `data_nascimento` | data | não | `DTNASC` |
+| `id_bairro` (FK) | inteiro pequeno | não | 0 até a resposta da SMS |
+| `idade_mae` | inteiro pequeno | sim | `IDADEMAE` |
+| `cod_escolaridade` (FK) | inteiro pequeno | sim | `ESCMAE2010` |
+| `serie_escolar_mae` | inteiro pequeno | sim | `SERIESCMAE` |
+| `cod_raca_cor` (FK) | inteiro pequeno | sim | `RACACORMAE` |
+| `cod_faixa_consultas` (FK) | inteiro pequeno | sim | `CONSULTAS` |
+| `consultas_prenatal` | inteiro pequeno | sim | `CONSPRENAT` |
+| `semanas_gestacao` | inteiro pequeno | sim | `SEMAGESTAC` |
+| `peso_g` | inteiro pequeno | sim | `PESO` |
+| `cod_tipo_parto` (FK) | inteiro pequeno | sim | `PARTO` |
+| `cnes_estabelecimento` | texto de 7 | sim | `CODESTAB` |
+
+- **Chave natural:** `(ano, contador)` é única. Recarregar não duplica nascimentos.
+- **Índice:** `(id_bairro, ano)`, o filtro das análises territoriais.
+- **Nulos:** os códigos de ignorado viram `NULL` na carga (`tratamento.md`).
+- **`ano` gerado:** ele repete a informação de `data_nascimento`. Por isso é uma coluna gerada pelo próprio Postgres (`GENERATED ALWAYS AS ... STORED`), que nunca fica diferente da data.
+- **Duas colunas de consultas:** `CONSULTAS` é `CONSPRENAT` agrupada, mas não é redundante. Nos 252 casos com `CONSPRENAT` vazio, só ela diz que não houve consulta, e o indicador de pré-natal insuficiente (menos de 7 consultas) usa a faixa.
+- **Calculados nas views, não gravados:** faixa etária e atraso escolar (decisão de 2026-10-18).
+- **Colunas do SINASC que ficam de fora** (49 das 61):
+  - `CODMUNRES`: é sempre 431490, o recorte;
+  - `ESCMAEAGR1`: é calculada a partir de `ESCMAE2010` e `SERIESCMAE`. A antiga `ESCMAE` também fica de fora;
+  - `DTNASCMAE`: a idade já está em `IDADEMAE`, que bate com a data em 99,98%, e a data de nascimento da mãe identifica mais do que o projeto precisa;
+  - dados do recém-nascido (sexo, Apgar, anomalias), administrativos (lote, versão, datas de cadastro e recebimento) e da mãe que nenhum indicador usa (estado civil, ocupação, naturalidade, filhos anteriores);
+  - qualquer uma pode entrar depois como coluna nova, sem mudar o resto do modelo.
+
+### Domínios
+
+| Tabela | Atributos | Valores |
+|---|---|---|
+| `escolaridade_mae` | `cod_escolaridade` (PK), `descricao` | 0 Sem escolaridade, 1 Fundamental I, 2 Fundamental II, 3 Médio, 4 Superior incompleto, 5 Superior completo |
+| `raca_cor` | `cod_raca_cor` (PK), `descricao` | 1 Branca, 2 Preta, 3 Amarela, 4 Parda, 5 Indígena |
+| `faixa_consultas` | `cod_faixa_consultas` (PK), `descricao` | 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais |
+| `tipo_parto` | `cod_tipo_parto` (PK), `descricao` | 1 Vaginal, 2 Cesário |
+| `faixa_etaria` | `id_faixa_etaria` (PK), `rotulo`, `idade_min`, `idade_max` | 10–14, 15–19, 20–34, 35+ (`idade_max` nulo) |
+
+- Os códigos são os do dicionário do SINASC (`dados.md`), e o código de ignorado não entra: ele vira `NULL` no nascimento.
+- `faixa_etaria` não tem FK. As views ligam cada nascimento pela idade (`idade_mae BETWEEN idade_min AND idade_max`). Assim as faixas ficam num lugar só, e mudar uma faixa não exige recarregar nada.
+
+### `variavel_censo` e `censo_bairro`
+
+Formato longo (decisão de 2026-10-18): uma linha por bairro e variável.
+
+| Tabela | Atributo | Tipo | Nulo | Origem |
+|---|---|---|---|---|
+| `variavel_censo` | `cod_variavel` (PK) | texto de até 10 | não | código do IBGE, em maiúsculas (`V01023`, `V0001`) |
+| | `tema` | texto | não | nome do arquivo (`demografia`, `renda_responsavel`, `entorno_moradores`...) |
+| | `descricao` | texto | não | dicionário do IBGE |
+| `censo_bairro` | `id_bairro` (PK, FK) | inteiro pequeno | não | bairro oficial correspondente ao `CD_BAIRRO` |
+| | `cod_variavel` (PK, FK) | texto de até 10 | não | |
+| | `valor` | numérico | sim | `NULL` quando o IBGE marca o valor (`X` ou `.`), nunca zero |
+
+- **O que entra:** os 17 temas por bairro (os 13 da pasta principal, a renda e os 3 do entorno). Os 3.511 códigos não se repetem entre temas.
+- **A população em favelas** entra como uma variável a mais, calculada na carga: `FCU_V0001`, de tema `favelas`, com a soma do `v0001` dos setores de favela (`tratamento.md`).
+- **O "Não informado"** não tem linhas no Censo.
+
+### `estabelecimento` (opcional, etapa 37)
+
+| Atributo | Tipo | Nulo | Origem |
+|---|---|---|---|
+| `cnes` (PK) | texto de 7 | não | código CNES |
+| `nome` | texto | não | CNES |
+| `id_bairro` (FK) | inteiro pequeno | sim | endereço do CNES |
+
+A FK de `nascimento.cnes_estabelecimento` para cá só pode existir se a tabela tiver todos os estabelecimentos citados, inclusive os de fora de POA. Se a etapa 37 não for feita, a coluna fica só como dado.
+
+## Em aberto para a etapa 18
+
+- **Sistema de coordenadas:** o PostGIS não conhece o `EPSG:10665` dos mapas (`dados.md`). As opções são registrar o sistema no `00_extensoes.sql`, ou converter na carga para `EPSG:4674` (SIRGAS 2000) ou `EPSG:31982` (UTM 22S).
+- **`CONSPRENAT` vazio e pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.
+
+## Diagrama (dbdiagram.io)
+
+Para ver o diagrama, cole o código em [dbdiagram.io](https://dbdiagram.io). O tipo das geometrias aparece entre aspas só porque o dbdiagram não conhece o PostGIS.
+
+```dbml
+Project gravidez_adolescencia_poa {
+  database_type: 'PostgreSQL'
+  Note: 'Etapa 16 (2026-10-18): proposta aguardando aprovação.'
+}
+
+// ---------- Território (mapas do ObservaPOA, código do IBGE) ----------
+
+Table regiao_op {
+  id_regiao_op smallint [pk, note: 'NUM do shapefile rop.zip, de 1 a 17']
+  nome varchar(40) [not null, unique]
+  geom "geometry(MultiPolygon)" [not null]
+  Note: '17 regiões do Orçamento Participativo'
+}
+
+Table bairro {
+  id_bairro smallint [pk, note: 'CODIGO do shapefile oficial (101 a 213); 0 = Não informado']
+  codigo_ibge char(10) [unique, note: 'CD_BAIRRO do Censo 2022, que usa outra numeração']
+  nome varchar(60) [not null, unique, note: 'nome oficial, do shapefile']
+  id_regiao_op smallint [ref: > regiao_op.id_regiao_op, note: 'região com a maior parte da área; NULL só no Não informado']
+  geom "geometry(MultiPolygon)" [note: 'NULL só no Não informado']
+  Note: '94 bairros oficiais (Lei dos Bairros de 2016) mais o registro Não informado'
+}
+
+// ---------- Domínios (códigos do dicionário do SINASC) ----------
+
+Table escolaridade_mae {
+  cod_escolaridade smallint [pk]
+  descricao varchar(40) [not null]
+  Note: 'ESCMAE2010: 0 Sem escolaridade, 1 Fundamental I, 2 Fundamental II, 3 Médio, 4 Superior incompleto, 5 Superior completo'
+}
+
+Table raca_cor {
+  cod_raca_cor smallint [pk]
+  descricao varchar(20) [not null]
+  Note: 'RACACORMAE: 1 Branca, 2 Preta, 3 Amarela, 4 Parda, 5 Indígena'
+}
+
+Table faixa_consultas {
+  cod_faixa_consultas smallint [pk]
+  descricao varchar(20) [not null]
+  Note: 'CONSULTAS: 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais'
+}
+
+Table tipo_parto {
+  cod_tipo_parto smallint [pk]
+  descricao varchar(20) [not null]
+  Note: 'PARTO: 1 Vaginal, 2 Cesário'
+}
+
+Table faixa_etaria {
+  id_faixa_etaria smallint [pk]
+  rotulo varchar(10) [not null, unique, note: '10–14, 15–19, 20–34, 35+']
+  idade_min smallint [not null]
+  idade_max smallint [note: 'NULL = sem limite (35+)']
+  Note: 'Sem FK: as views ligam pela idade (idade_mae entre idade_min e idade_max)'
+}
+
+// ---------- Nascimentos (SINASC) ----------
+
+Table nascimento {
+  id_nascimento integer [pk, increment]
+  ano smallint [not null, note: 'coluna gerada a partir de data_nascimento']
+  contador integer [not null, note: 'CONTADOR do DATASUS, único dentro de cada ano']
+  data_nascimento date [not null, note: 'DTNASC']
+  id_bairro smallint [not null, default: 0, ref: > bairro.id_bairro, note: 'todos 0 (Não informado) até a resposta da SMS']
+  idade_mae smallint [note: 'IDADEMAE; NULL = ignorado']
+  cod_escolaridade smallint [ref: > escolaridade_mae.cod_escolaridade, note: 'ESCMAE2010']
+  serie_escolar_mae smallint [note: 'SERIESCMAE; NULL também quando não se aplica']
+  cod_raca_cor smallint [ref: > raca_cor.cod_raca_cor, note: 'RACACORMAE']
+  cod_faixa_consultas smallint [ref: > faixa_consultas.cod_faixa_consultas, note: 'CONSULTAS']
+  consultas_prenatal smallint [note: 'CONSPRENAT, número exato']
+  semanas_gestacao smallint [note: 'SEMAGESTAC']
+  peso_g smallint [note: 'PESO, em gramas']
+  cod_tipo_parto smallint [ref: > tipo_parto.cod_tipo_parto, note: 'PARTO']
+  cnes_estabelecimento char(7) [note: 'CODESTAB: onde a criança nasceu']
+  indexes {
+    (ano, contador) [unique, note: 'chave natural: recarregar não duplica']
+    (id_bairro, ano)
+  }
+  Note: 'Todos os nascimentos de mães residentes em POA, 2017–2024. A mãe não é entidade. Faixa etária e atraso escolar são calculados nas views.'
+}
+
+// ---------- Censo 2022 por bairro (IBGE) ----------
+
+Table variavel_censo {
+  cod_variavel varchar(10) [pk, note: 'código do IBGE (V01023, V06006...) ou FCU_V0001 (população em favelas)']
+  tema varchar(40) [not null, note: 'demografia, renda_responsavel, entorno_moradores, favelas etc.']
+  descricao text [not null]
+}
+
+Table censo_bairro {
+  id_bairro smallint [not null, ref: > bairro.id_bairro]
+  cod_variavel varchar(10) [not null, ref: > variavel_censo.cod_variavel]
+  valor numeric [note: 'NULL quando o IBGE marca o valor (X ou ponto), nunca zero']
+  indexes {
+    (id_bairro, cod_variavel) [pk]
+  }
+  Note: 'Uma linha por bairro e variável (formato longo). As views viram isso em colunas.'
+}
+
+// ---------- CNES (opcional, etapa 37) ----------
+
+Table estabelecimento {
+  cnes char(7) [pk]
+  nome varchar(120) [not null]
+  id_bairro smallint [ref: > bairro.id_bairro]
+  Note: 'Só se der tempo. A FK de nascimento exige todos os estabelecimentos citados, inclusive os de fora de POA.'
+}
+
+Ref: nascimento.cnes_estabelecimento > estabelecimento.cnes
+
+TableGroup territorio {
+  regiao_op
+  bairro
+}
+
+TableGroup dominios {
+  escolaridade_mae
+  raca_cor
+  faixa_consultas
+  tipo_parto
+  faixa_etaria
+}
+
+TableGroup sinasc {
+  nascimento
+}
+
+TableGroup censo {
+  variavel_censo
+  censo_bairro
+}
+
+TableGroup cnes_opcional {
+  estabelecimento
+}
+```
