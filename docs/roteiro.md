@@ -1,7 +1,7 @@
 # Roteiro
 
 **Projeto:** Gravidez na Adolescência em Porto Alegre: uma Análise Temporal e Territorial
-**Execução:** Pedro Evaldt, com revisão do Claude Code
+**Execução:** Claude Code, com as decisões tomadas pelo Pedro Evaldt
 
 Marque `[x]` ao concluir cada etapa. As decisões do projeto estão em `docs/decisoes.md`, e o que se sabe de cada arquivo está em `docs/dados.md`.
 
@@ -9,11 +9,12 @@ Marque `[x]` ao concluir cada etapa. As decisões do projeto estão em `docs/dec
 
 Uma etapa por vez, sempre neste ciclo:
 
-1. **Pedro** escreve o código da etapa.
-2. **Claude** revisa e roda: corretude, convenções do projeto, idempotência e funcionamento em qualquer sistema. Aponta os problemas com perguntas, em vez de reescrever o código.
-3. **Claude** monta os testes, quando a etapa pede.
+1. **Claude** escreve o código da etapa, roda e confere o resultado.
+2. **Claude** monta os testes, quando a etapa pede, e roda a suíte inteira.
+3. Se aparecer uma dúvida sobre o rumo dos dados (escopo, tratamento, modelo), **Claude** para e pergunta. A decisão é discutida e tomada pelo **Pedro**.
 4. **Claude** registra em `docs/` o que a etapa descobriu ou decidiu.
 5. A caixa é marcada e as mudanças são commitadas.
+6. Ao fim de cada fase, **Claude** explica de forma simples e didática o que o código faz e para que serve.
 
 Regras para todo script:
 - ler de `data/raw` e nunca alterar o dado bruto;
@@ -32,13 +33,13 @@ Os arquivos públicos do SINASC não têm bairro. O pedido à SMS foi enviado pe
 
 ## Fase 1 — Arrumação e ambiente
 
-- [ ] 1. **Dependências e `.gitignore`**
+- [x] 1. **Dependências e `.gitignore`**
   - declarar no `pyproject.toml` o que os scripts usam (`pandas`, `dbfread`, `pyreaddbc`), e o `pytest` como dependência de desenvolvimento;
   - apagar o `main.py` gerado pelo `uv init`;
   - acrescentar `.venv/` ao `.gitignore` e conferir se `claude/` devia ser `.claude/`;
   - commitar a mudança dos PDFs para `docs/apresentacao/`.
   - **Pronto quando:** `uv sync` instala tudo, e o `git status` está limpo.
-- [ ] 2. **Corrigir o `baixar_sinasc.py`**
+- [x] 2. **Corrigir o `baixar_sinasc.py`**
   - criar a pasta de destino certa: hoje o script cria `data/raw`, e não `data/raw/sinasc`;
   - não deixar arquivo pela metade quando o download cair;
   - só baixar dentro de `if __name__ == "__main__":`.

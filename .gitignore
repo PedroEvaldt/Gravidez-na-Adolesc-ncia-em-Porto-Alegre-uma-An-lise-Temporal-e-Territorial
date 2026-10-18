@@ -1,5 +1,6 @@
 CLAUDE.md
-claude/
+.claude/
 data/
 .env
 .venv/
+__pycache__/

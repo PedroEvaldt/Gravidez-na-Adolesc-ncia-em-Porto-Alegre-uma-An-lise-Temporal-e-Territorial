@@ -8,7 +8,7 @@ DESTINO = BASE / "data" / "raw" / "sinasc"
 
 
 def salvar(anos: list[int], destino: Path = DESTINO) -> None:
-    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.mkdir(parents=True, exist_ok=True)
     with FTP("ftp.datasus.gov.br") as ftp:
         ftp.login()  # acesso anônimo
         ftp.cwd("/dissemin/publicos/SINASC/1996_/Dados/DNRES/")
@@ -17,9 +17,14 @@ def salvar(anos: list[int], destino: Path = DESTINO) -> None:
             arquivo = destino / nome
             if arquivo.exists():  # não baixa de novo o que já existe
                 continue
-            with open(arquivo, "wb") as f:
+            # baixa com outro nome e só renomeia no fim: se cair no meio,
+            # o .part fica para trás e é sobrescrito na próxima execução
+            parcial = destino / f"{nome}.part"
+            with open(parcial, "wb") as f:
                 ftp.retrbinary(f"RETR {nome}", f.write)
+            parcial.replace(arquivo)
             print("baixado:", nome)
 
 
-salvar(ANOS, DESTINO)
+if __name__ == "__main__":
+    salvar(ANOS, DESTINO)

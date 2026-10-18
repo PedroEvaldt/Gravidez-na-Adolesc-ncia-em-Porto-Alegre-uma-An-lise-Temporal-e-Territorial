@@ -11,7 +11,7 @@ Origem de cada arquivo em `data/raw/`. Cada download novo ganha uma linha aqui. 
 - **2024 é definitivo.** Em 2026-10-17, `DNRS2024` estava na pasta `DNRES` (consolidados), e a pasta `PRELIM/DNRES/` só trazia 2025 e 2026.
 - **Por que não o PySUS:** a API antiga (`SINASC().load()`) não existe no PySUS 2.x, e o catálogo dele só tem o RS até 2022.
 
-Hashes SHA-256, para saber se o DATASUS republicou algum arquivo:
+Hashes SHA-256, para saber se o DATASUS republicou algum arquivo. Num novo download de conferência em 2026-10-18, os 8 arquivos vieram idênticos.
 
 ```
 4feb0730a75b2e0a0696bfe4a8f1f12d545221eb85dd0e399dd35accd8aada4f  DNRS2017.dbc

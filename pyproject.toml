@@ -10,3 +10,8 @@ dependencies = [
     "pyreaddbc>=2.0.4",
     "pysus>=2.11.7",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
