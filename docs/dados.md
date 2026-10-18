@@ -86,7 +86,7 @@ São **94 bairros**, os mesmos dos oficiais:
   - nenhum nome é igual ao do shapefile sem normalizar. O IBGE escreve só a inicial maiúscula (`Medianeira`);
   - depois de `normalizar_nome`, os 94 casam, sem sobra dos dois lados;
   - os casos que pedem mais que maiúsculas e acentos são `Menino-Deus`, `Coronel Aparício Borges`, `Vila Assunção` (com espaço duplo no shapefile) e `MontSerrat`.
-- **Código:** o `CD_BAIRRO` do IBGE numera os bairros de 001 a 094 com outra ordem. O final dele **não** é o `CODIGO` do shapefile em nenhum dos 94 casos, então a ligação tem que ser pelo nome.
+- **Código:** o `CD_BAIRRO` do IBGE numera os bairros de 001 a 098, sem os números 017, 020, 053 e 064, e em outra ordem (corrigido em 2026-10-18; antes dizia "de 001 a 094"). O final dele **não** é o `CODIGO` do shapefile em nenhum dos 94 casos, então a ligação tem que ser pelo nome.
 - **População:** igual à do `Pop_Bairro_Censo_2022.csv` do ObservaPOA nos 94 bairros, com total de 1.332.845.
 - **Desenho:** pela malha `RS_bairros_CD2022.gpkg` (`EPSG:4674`, 99 polígonos em Porto Alegre), reprojetada para `EPSG:10665`:
   - a sobreposição mediana com o bairro oficial de mesmo nome é de 99,6%;
