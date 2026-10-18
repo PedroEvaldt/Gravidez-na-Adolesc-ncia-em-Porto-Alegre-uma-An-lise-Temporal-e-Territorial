@@ -35,6 +35,7 @@ Conferido em 2026-10-18 com `etl/validacao/explorar_territorio.py`.
   - `SHAPE_AREA` e `SHAPE_LEN`, que vêm zeradas, então a área precisa ser calculada da geometria.
 - **Nomes:** em maiúsculas, a maioria com acento (34 dos 94). Há irregularidades: `CEL. APARICIO BORGES` vem abreviado e sem acento, e `VILA  ASSUNÇÃO` tem espaço duplo.
 - **Coordenadas:** `EPSG:10665` (TM-POA, a projeção local da prefeitura, sobre o SIRGAS 2000), em metros. A área total é de 472,28 km². As 128 geometrias são válidas.
+- **No PostGIS:** o PostGIS do projeto (3.6.4) não traz o `EPSG:10665` na tabela `spatial_ref_sys`, que tem 8.500 sistemas (conferido em 2026-10-18). Uma coluna `geometry(MultiPolygon, 10665)` aceita os dados, mas `ST_Transform` para outro sistema falha com `Cannot find SRID (10665) in spatial_ref_sys`. Em que sistema guardar as geometrias está **em aberto** para a etapa 18.
 
 ### Regiões do OP — `rop.zip`
 
