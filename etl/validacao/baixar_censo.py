@@ -23,7 +23,17 @@ BAIRROS = [
     "Agregados_por_bairros_pessoas_indigenas_BR.zip",
     "Agregados_por_bairros_pessoas_quilombolas_BR.zip",
 ]
-ARQUIVOS = {DICIONARIO: PASTA, **{nome: PASTA + "Agregados_por_Bairro_csv/" for nome in BAIRROS}}
+# Desenho dos bairros usado pelo IBGE, para comparar com o shapefile oficial
+MALHA = "RS_bairros_CD2022.gpkg"
+# A renda saiu depois, numa pasta própria, com dicionário próprio
+RENDA = "/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/"
+ARQUIVOS = {
+    DICIONARIO: PASTA,
+    **{nome: PASTA + "Agregados_por_Bairro_csv/" for nome in BAIRROS},
+    MALHA: PASTA + "malha_com_atributos/bairros/gpkg/UF/RS/",
+    "dicionario_de_dados_renda_responsavel_20260508.xlsx": RENDA,
+    "Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip": RENDA,
+}
 
 
 def salvar(arquivos: dict[str, str], destino: Path = DESTINO) -> None:

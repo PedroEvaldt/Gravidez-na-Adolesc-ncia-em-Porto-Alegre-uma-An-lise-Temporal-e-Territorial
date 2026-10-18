@@ -73,12 +73,18 @@ Os mapas ficam na página do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/map
 O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/`.
 
 - [x] 9. **Baixar por script** o dicionário (o `.xlsx` na raiz da pasta) e os CSVs de `Agregados_por_Bairro_csv/`, para `data/raw/ibge_censo2022/`.
-  - **2026-10-18:** `etl/validacao/baixar_censo.py` baixou o dicionário e os 13 temas por bairro (27 MB, zips guardados como vieram). Não existe tema de renda, nem por bairro nem por setor.
-- [ ] 10. **Explorar os agregados por bairro de Porto Alegre:** quais variáveis existem (mulheres de 15–19, alfabetização e escolaridade, renda, favelas) e como vêm os valores suprimidos por sigilo.
-- [ ] 11. **Comparar os bairros do Censo com os 94 oficiais**, usando a função da etapa 8. Se baterem, a tabela `setor_censitario` sai do modelo.
+  - **2026-10-18:** `etl/validacao/baixar_censo.py` baixou o dicionário e os 13 temas por bairro (27 MB, zips guardados como vieram). Depois, na etapa 10, entraram a malha de bairros do IBGE e a renda, que fica numa pasta própria do FTP.
+- [x] 10. **Explorar os agregados por bairro de Porto Alegre:** quais variáveis existem (mulheres de 15–19, alfabetização e escolaridade, renda, favelas) e como vêm os valores suprimidos por sigilo.
+  - **2026-10-18:** feito por `etl/validacao/explorar_censo.py`.
+    - **Disponíveis:** mulheres de 15–19 (`V01023`), alfabetização e renda média e mediana do responsável.
+    - **Não existem por bairro:** nível de instrução e favelas. A escolaridade do bairro ficou em aberto em `decisoes.md`.
+    - **Valores marcados:** nenhum em Porto Alegre.
+- [x] 11. **Comparar os bairros do Censo com os 94 oficiais**, usando a função da etapa 8. Se baterem, a tabela `setor_censitario` sai do modelo.
+  - **2026-10-18:** bateram no nome (94 de 94), na população (igual à do ObservaPOA) e no desenho (99,6% de sobreposição mediana). O código do IBGE é diferente do oficial. A saída de `setor_censitario` aguarda confirmação do Pedro (`decisoes.md`).
 - [ ] 12. **Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.
-- [ ] 13. **ObservaPOA:** baixar a população por bairro do Censo 2022 e procurar a renda por bairro, verificando de que ano ela é. Casar os nomes com os bairros oficiais.
-  - **2026-10-18:** a população por bairro já foi baixada e os 94 nomes casam. Falta a renda.
+  - **2026-10-18:** a etapa 11 fechou. Se o Pedro confirmar a saída dos setores, esta etapa não é feita.
+- [x] 13. **ObservaPOA:** baixar a população por bairro do Censo 2022 e procurar a renda por bairro, verificando de que ano ela é. Casar os nomes com os bairros oficiais.
+  - **2026-10-18:** a população por bairro foi baixada, e os 94 nomes casam. A renda por bairro do Censo 2022 foi encontrada no próprio IBGE (etapa 10), com média e mediana. A proposta de usar o IBGE como fonte está em `decisoes.md`.
 
 ## Fase 4 — Fechamento da validação
 

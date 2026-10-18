@@ -11,6 +11,9 @@ data/raw/observapoa/rop.zip                      # shapefile das regiões do OP,
 data/raw/observapoa/Pop_Bairro_Censo_2022.csv    # população por bairro
 data/raw/ibge_censo2022/dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx
 data/raw/ibge_censo2022/Agregados_por_bairros_{tema}_BR*.zip   # 13 temas, um CSV por zip, lido sem extrair
+data/raw/ibge_censo2022/dicionario_de_dados_renda_responsavel_20260508.xlsx
+data/raw/ibge_censo2022/Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip
+data/raw/ibge_censo2022/RS_bairros_CD2022.gpkg   # desenho dos bairros usado pelo IBGE
 data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl/validacao/explorar_sinasc.py
 ```
 
@@ -28,7 +31,7 @@ Conferido em 2026-10-18 com `etl/validacao/explorar_territorio.py`.
 - **Outras colunas:**
   - `OBJECTID`, `EDITOR` (vazio) e `DATA_EDICA` (2016-10-20 nos polígonos olhados, coerente com a Lei dos Bairros de 2016);
   - `SHAPE_AREA` e `SHAPE_LEN`, que vêm zeradas, então a área precisa ser calculada da geometria.
-- **Nomes:** em maiúsculas e com acento, como `CEL. APARÍCIO BORGES` e `MONTSERRAT`.
+- **Nomes:** em maiúsculas, a maioria com acento (34 dos 94). Há irregularidades: `CEL. APARICIO BORGES` vem abreviado e sem acento, e `VILA  ASSUNÇÃO` tem espaço duplo.
 - **Coordenadas:** `EPSG:10665` (TM-POA, a projeção local da prefeitura, sobre o SIRGAS 2000), em metros. A área total é de 472,28 km². As 128 geometrias são válidas.
 
 ### Regiões do OP — `rop.zip`
@@ -52,6 +55,62 @@ Conferido em 2026-10-18 com `etl/validacao/explorar_territorio.py`.
   - em seguida vêm 94 bairros, uma linha `Total` (1.332.845) e duas linhas de rodapé (fonte e elaboração).
 - **Números:** a população usa ponto como separador de milhar (`62.448`), e o percentual usa vírgula decimal (`4,69`).
 - **Nomes:** escritos com maiúscula só na inicial, como `Coronel Aparício Borges` e `Mont'Serrat`. Depois de `normalizar_nome`, os **94 casam com os 94 do shapefile**.
+
+## Censo 2022 (IBGE) — agregados por bairro
+
+Conferido em 2026-10-18 com `etl/validacao/explorar_censo.py` (rodar com `uv run python -m etl.validacao.explorar_censo`).
+
+### Formato e leitura
+
+- **Um zip por tema**, cada um com um CSV do Brasil inteiro. O pandas lê o CSV direto do zip.
+- **CSV:** latin-1, separador `;`, valores entre aspas, quebras de linha CRLF.
+- **Identificação:** `CD_BAIRRO` (10 dígitos) e `NM_BAIRRO` em todos os temas. Os 7 primeiros dígitos são o município, e Porto Alegre sai do filtro `CD_BAIRRO` começando com `4314902`. Só o tema `basico` traz as colunas de município, distrito, região etc.
+- **Nomes das variáveis:** `V` seguido de números, como `V01023`. No tema `basico` elas vêm em minúsculas (`v0001`). O significado está no dicionário: a aba "Dicionário Básico" cobre o tema básico, e "Dicionário não PCT" cobre os outros temas.
+- **Números:**
+  - inteiros sem separador de milhar, e decimais com vírgula (`2,5`);
+  - **exceção:** na renda, 138 valores do Brasil usam ponto decimal (`3000.5`). Em Porto Alegre são dois, ambos medianas: Medianeira e Vila Jardim. Não existe separador de milhar, então trocar a vírgula por ponto converte os dois formatos.
+
+### Valores marcados
+
+- **Porto Alegre não tem nenhum valor marcado.** Nos 94 bairros e nos 14 temas, todas as células são números.
+- **No Brasil,** o marcador que aparece é `.`, e não `X`: 102 bairros vêm com a linha inteira de pontos. São bairros sem moradores, com população `0` ou `.` no tema `basico`. Todo bairro com pelo menos 1 morador vem completo.
+- O `X` de sigilo citado no `CLAUDE.md` vale para os setores censitários, que não foram baixados.
+
+### Bairros de Porto Alegre × bairros oficiais
+
+São **94 bairros**, os mesmos dos oficiais:
+- **Nome:**
+  - nenhum nome é igual ao do shapefile sem normalizar. O IBGE escreve só a inicial maiúscula (`Medianeira`);
+  - depois de `normalizar_nome`, os 94 casam, sem sobra dos dois lados;
+  - os casos que pedem mais que maiúsculas e acentos são `Menino-Deus`, `Coronel Aparício Borges`, `Vila Assunção` (com espaço duplo no shapefile) e `MontSerrat`.
+- **Código:** o `CD_BAIRRO` do IBGE numera os bairros de 001 a 094 com outra ordem. O final dele **não** é o `CODIGO` do shapefile em nenhum dos 94 casos, então a ligação tem que ser pelo nome.
+- **População:** igual à do `Pop_Bairro_Censo_2022.csv` do ObservaPOA nos 94 bairros, com total de 1.332.845.
+- **Desenho:** pela malha `RS_bairros_CD2022.gpkg` (`EPSG:4674`, 99 polígonos em Porto Alegre), reprojetada para `EPSG:10665`:
+  - a sobreposição mediana com o bairro oficial de mesmo nome é de 99,6%;
+  - o pior caso, medido pela área oficial, é o Jardim Floresta: 89% dele cai no Jardim Floresta do IBGE;
+  - a área total do IBGE é de 495,39 km², contra 472,28 km² dos oficiais. A diferença vem quase toda do Arquipélago (66,1 contra 43,5 km²), onde o IBGE inclui a água entre as ilhas;
+  - o resto são diferenças de traçado: o IBGE monta os bairros juntando setores censitários.
+
+### Variáveis que interessam ao projeto
+
+| Uso | Tema | Variável | Valor em POA |
+|---|---|---|---|
+| Denominador da taxa de fecundidade | demografia | `V01023`: mulheres de 15 a 19 anos | 37.105 na cidade |
+| População total | basico | `v0001`: total de pessoas | 1.332.845 |
+| Alfabetização | alfabetizacao | `V00644`–`V00656`: pessoas por faixa de idade de 15+; `V00748`–`V00760`: as alfabetizadas nas mesmas faixas | 98,26% na cidade; de 93,26% a 99,83% entre os bairros |
+| Renda | renda_responsavel | `V06004`: rendimento médio do responsável; `V06006`: rendimento **mediano** do responsável | mediana de R$ 1.212 a R$ 15.000 entre os bairros |
+
+- **Faixas de idade:**
+  - o tema demografia traz faixas de 5 anos até 29 anos (incluindo 10–14 e 15–19) e de 10 anos depois disso, por sexo;
+  - o tema cor ou raça usa faixas largas (como 12–17 e 15–29) que não isolam os 15–19.
+- **Renda:** só considera os responsáveis **com** rendimento, em domicílios particulares permanentes ocupados. Também há variâncias (`V06003`, `V06005`).
+- **Outros temas:**
+  - características do domicílio, parte 1: espécie do domicílio, número de moradores, crianças de 0 a 9 anos;
+  - características do domicílio, partes 2 e 3: banheiros, abastecimento de água e destino do esgoto;
+  - cor ou raça, parentesco, óbitos, indígenas e quilombolas.
+- **O que não existe por bairro:**
+  - **nível de instrução**: vem só da amostra, por área de ponderação (`Microdados_e_Areas_de_Ponderacao/` no FTP). Em aberto em `decisoes.md`;
+  - **favela ou comunidade urbana**: nenhuma variável nos agregados. O IBGE publica os polígonos das favelas numa pasta própria (`Favelas_e_comunidades_urbanas_Resultados_do_universo/`).
 
 ## SINASC — `DNRS{ano}`
 
