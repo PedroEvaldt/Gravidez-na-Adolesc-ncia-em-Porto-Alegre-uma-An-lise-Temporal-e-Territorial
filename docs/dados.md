@@ -6,6 +6,8 @@ O que existe em `data/`, em que formato e o que já se sabe de cada arquivo. A o
 
 ```
 data/raw/sinasc/DNRS{ano}.dbc                    # bruto, imutável (2017–2024)
+data/raw/sinasc/doc/Estrutura_SINASC_para_CD.pdf # dicionário oficial
+data/raw/sinasc/doc/Arq_Para_Tabulacao_A_Partir_1996.zip  # tabelas .cnv do TabNet
 data/raw/observapoa/bairros_vigentes.zip         # shapefile dos bairros, lido de dentro do zip
 data/raw/observapoa/rop.zip                      # shapefile das regiões do OP, lido de dentro do zip
 data/raw/observapoa/Pop_Bairro_Censo_2022.csv    # população por bairro
@@ -164,22 +166,50 @@ Calculada sobre os nascimentos de POA. A tabela mostra o maior valor entre os 8 
 
 Todas as variáveis principais passam de 99% de preenchimento em todos os anos.
 
-### Códigos e faixas encontrados
+### Dicionário e códigos
 
-O dicionário oficial ainda não foi obtido, então esta seção lista o que aparece no dado, sem afirmar o significado.
+Conferido em 2026-10-18 com `etl/validacao/explorar_dicionario_sinasc.py`, contra duas fontes do DATASUS (ver `FONTES.md`):
+- o dicionário oficial, `Estrutura_SINASC_para_CD.pdf` (atualizado em 12/2019);
+- os arquivos de conversão do TabNet (`.cnv`), que dizem como cada código é tabulado.
 
-- **Variáveis categóricas:**
-  - `ESCMAE2010`: códigos 0 a 5, e 9;
-  - `CONSULTAS`: códigos 1 a 4, e 9. Não aparece código 0;
-  - `RACACORMAE`: códigos 1 a 5. Não aparece código 9.
-- **Variáveis numéricas** (sem vazios e sem "só noves"):
-  - `IDADEMAE`: 12 a 56 anos;
-  - `SEMAGESTAC`: 19 a 45 semanas;
-  - `PESO`: 100 a 6.035 g;
-  - `CONSPRENAT`: 0 a 41 consultas.
+Os números abaixo somam os 122.621 nascimentos de POA de 2017 a 2024.
+
+| Variável | Códigos (dicionário) | Ignorado | Encontrado em POA |
+|---|---|---|---|
+| `ESCMAE2010` | 0 Sem escolaridade; 1 Fundamental I (1ª a 4ª série); 2 Fundamental II (5ª a 8ª); 3 Médio; 4 Superior incompleto; 5 Superior completo | 9 | todos os códigos são válidos; 28 com 9 e 14 vazios |
+| `SERIESCMAE` | 1 a 8: a última série concluída dentro do nível de `ESCMAE2010` | — | ver abaixo |
+| `ESCMAEAGR1` | 00 a 12: nível e série juntos (por exemplo, 03 Fundamental II incompleto, 04 Fundamental II completo) | 09 | ver abaixo |
+| `CONSULTAS` | 1 Nenhuma; 2 de 1 a 3; 3 de 4 a 6; 4 sete ou mais | 9 | 130 com 9, sendo 57 em 2024 |
+| `CONSPRENAT` | número de consultas | 99 (o TabNet só tabula de 01 a 50) | 130 com 99, 252 vazios; 1.272 com zero |
+| `RACACORMAE` | 1 Branca; 2 Preta; 3 Amarela; 4 Parda; 5 Indígena | **sem código**; no TabNet, o 9 conta como "em branco" | nenhum 9; 21 vazios |
+| `PARTO` | 1 Vaginal; 2 Cesário | 9 | nenhum 9; 1 vazio (2023) |
+| `IDADEMAE` | idade em anos | 00 e acima de 65 (TabNet) | um 99; de 12 a 56 anos no resto |
+| `SEMAGESTAC` | semanas de gestação | — | 17 vazios; de 19 a 45 semanas |
+| `PESO` | gramas | 0000 e de 9000 para cima (TabNet) | 3 vazios; de 100 a 6.035 g |
+
+- **`CONSULTAS` é `CONSPRENAT` agrupada:** a faixa bate em 100% dos registros que têm as duas, e todo `CONSPRENAT = 99` tem `CONSULTAS = 9`.
+- **`SERIESCMAE` vazia nem sempre é falta de dado.** Ela só existe para os níveis divididos em séries:
+  - preenchida para Fundamental I (séries 1 a 4), Fundamental II (5 a 8) e Médio (1 a 3);
+  - vazia, como esperado, para sem escolaridade e superior. Por isso 34–37% dos registros vêm vazios;
+  - nos níveis com série, só 269 registros (0,2%) vêm sem ela.
+- **`ESCMAEAGR1` é calculada a partir de `ESCMAE2010` e `SERIESCMAE`:** a combinação das duas dá sempre o mesmo código, sem exceção. Os códigos 10, 11 e 12 ("incompleto ou inespecífico") são os registros com nível e sem série.
+- **`DTNASCMAE`** vem preenchida em 99,99% e sempre como data válida. A idade calculada por ela na data do parto é igual a `IDADEMAE` em 122.585 dos 122.610 registros que têm as duas (99,98%). Das 25 diferenças, 22 são de um ano.
+
+### Valores extremos
+
+- **`PESO`:**
+  - 87 nascimentos abaixo de 500 g. A maioria tem idade gestacional compatível, com mediana de 22 semanas;
+  - **implausíveis:** o registro de 100 g (2022, sem idade gestacional) e 6 registros abaixo de 500 g com 30 semanas ou mais (como 225 g com 35 semanas);
+  - 69 acima de 5.000 g, sendo o maior 6.035 g com 38 semanas.
+- **`CONSPRENAT`:** 584 registros de 20 a 50 consultas, até 41, sem valores entre 51 e 98. É alto, mas possível numa gestação de risco acompanhada toda semana.
+- **`SEMAGESTAC`:**
+  - 27 nascimentos com menos de 22 semanas, que são nascidos vivos muito prematuros e válidos;
+  - 35 com 45 semanas, o máximo encontrado.
+- **`IDADEMAE`:**
+  - nenhuma mãe com menos de 12 anos. De 12 a 14 anos são 356 nascimentos nos 8 anos (9 com 12, 55 com 13, 292 com 14);
+  - uma mãe com 56 anos.
 
 ### Em aberto
 
-- **Dicionário:** obter o dicionário oficial do SINASC, para confirmar o significado de cada código e se o 9 é "ignorado" em cada variável.
-- **Plausibilidade:** conferir valores extremos, como `PESO` de 100 g (2022) e `CONSPRENAT` de 41.
-- **Atraso escolar:** `SERIESCMAE` e `DTNASCMAE` existem e podem servir para derivá-lo. A completude delas ainda não foi medida.
+- **Atraso escolar:** os dados permitem derivá-lo (`IDADEMAE` com `ESCMAE2010` e `SERIESCMAE`, ou `ESCMAEAGR1`). A regra (idade esperada para cada série) é decidida na etapa 25.
+- **Pesos implausíveis:** os 7 registros acima. O tratamento (manter ou anular) é decidido na etapa 25. O peso não entra em nenhum indicador do projeto.

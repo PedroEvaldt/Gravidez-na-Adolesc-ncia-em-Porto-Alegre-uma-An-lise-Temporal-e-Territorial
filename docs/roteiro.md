@@ -88,11 +88,17 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 
 ## Fase 4 — Fechamento da validação
 
-- [ ] 14. **Dicionário do SINASC:**
+- [x] 14. **Dicionário do SINASC:**
   - obter o dicionário oficial;
   - confirmar os códigos de `ESCMAE2010`, `CONSULTAS`, `RACACORMAE` e `PARTO`, e o que o 9 significa em cada um;
   - medir a completude de `PARTO`, `SERIESCMAE` e `DTNASCMAE`;
   - olhar os valores extremos de `PESO` e `CONSPRENAT`.
+  - **2026-10-18:** feito por `etl/validacao/explorar_dicionario_sinasc.py`, com o dicionário de 12/2019 e os `.cnv` do TabNet.
+    - Todos os códigos encontrados são válidos.
+    - O `RACACORMAE` não tem código de ignorado.
+    - `SERIESCMAE` vem vazia em 35% dos registros porque não se aplica a quem não tem escolaridade nem a quem tem superior.
+    - Há 7 pesos implausíveis.
+    - As regras de ignorado estão em `tratamento.md`.
 - [ ] 15. **`validacao.md` e período:** o Claude redige o `validacao.md` e o Pedro revisa. O período fica fixado em `decisoes.md`.
 
 ## Fase 5 — Modelagem

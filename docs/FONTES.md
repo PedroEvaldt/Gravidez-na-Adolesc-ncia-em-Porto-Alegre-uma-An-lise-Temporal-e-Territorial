@@ -7,6 +7,10 @@ Origem de cada arquivo em `data/raw/`. Cada download novo ganha uma linha aqui. 
 | Arquivo | URL | Download | Observações |
 |---|---|---|---|
 | `sinasc/DNRS2017.dbc` … `sinasc/DNRS2024.dbc` (8 arquivos, um por ano) | `ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Dados/DNRES/` | 2026-10-16 | Nascidos vivos por residência da mãe, RS inteiro. Baixados por `etl/validacao/baixar_sinasc.py` (`ftplib`, acesso anônimo). |
+| `sinasc/doc/Estrutura_SINASC_para_CD.pdf` | `ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Doc/` | 2026-10-18 | Dicionário oficial das variáveis, "arquivo atualizado em 12/2019". |
+| `sinasc/doc/Arq_Para_Tabulacao_A_Partir_1996.zip` | `ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Auxiliar/` | 2026-10-18 | Arquivos de tabulação do TabNet, de 2026-07-09. Os `.cnv` dão o rótulo de cada código e quais códigos o TabNet trata como ignorado. |
+
+Os dois documentos também são baixados por `baixar_sinasc.py`.
 
 - **2024 é definitivo.** Em 2026-10-17, `DNRS2024` estava na pasta `DNRES` (consolidados), e a pasta `PRELIM/DNRES/` só trazia 2025 e 2026.
 - **Por que não o PySUS:** a API antiga (`SINASC().load()`) não existe no PySUS 2.x, e o catálogo dele só tem o RS até 2022.
@@ -22,6 +26,8 @@ fa3198cedbbad419c0e7dff4acab43d944587305722720d7787de04edefa4985  DNRS2020.dbc
 21d160971419a6c69fc44e155f5c69f404fdb1656e39d7020ea9c9e7b212384c  DNRS2022.dbc
 cd90645b1fc4e2fb55c5aea91dc18d65edff1d1ed937af8ba27530982b410b9d  DNRS2023.dbc
 72efcc8f2e4ed17c4932479658b2a09a4dbb1d9bf19a49227610c5b24315a4c8  DNRS2024.dbc
+9ac143d5eae6f4d2e485db95a3c70fcbc403d57300cb85b67c2bcaa1bc3ead7b  Estrutura_SINASC_para_CD.pdf
+de43d0c99630e3229d0c23e00ceca7b13eb41d80b5108da769d61c248aed1ab6  Arq_Para_Tabulacao_A_Partir_1996.zip
 ```
 
 ## Censo 2022 (IBGE)

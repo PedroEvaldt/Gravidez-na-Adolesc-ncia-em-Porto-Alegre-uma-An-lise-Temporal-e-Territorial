@@ -2,6 +2,31 @@
 
 Registro de cada decisão de limpeza ou transformação, com o motivo. Este arquivo vira a seção de tratamento de dados do artigo.
 
+## SINASC
+
+### Códigos de ignorado viram ausente
+
+- **Regra:** cada valor abaixo vira `NULL` na carga:
+
+  | Variável | Vira `NULL` |
+  |---|---|
+  | `ESCMAE2010`, `CONSULTAS`, `PARTO` | 9 e vazio |
+  | `ESCMAEAGR1` | 09 e vazio |
+  | `RACACORMAE` | 9 e vazio |
+  | `IDADEMAE` | 00, acima de 65 e vazio |
+  | `CONSPRENAT` | 99 e vazio |
+  | `SEMAGESTAC` | 99 e vazio |
+  | `PESO` | 0000, 9000 ou mais, e vazio |
+  | `SERIESCMAE` | vazio |
+
+- **Motivo:** a decisão fechada manda tratar o código de ignorado como ausente, conferindo com o dicionário. Os códigos vêm de duas fontes:
+  - do dicionário oficial, para as variáveis categóricas;
+  - dos `.cnv` do TabNet, para as numéricas, que o dicionário só descreve como "números".
+
+  O `RACACORMAE` não tem código de ignorado no dicionário, mas o TabNet conta o 9 como "em branco". O 9 não aparece nos dados de POA e fica na regra por segurança.
+- **`SERIESCMAE` vazia:** nos níveis sem série (sem escolaridade e superior) ela significa "não se aplica", e não falta de dado. A diferença importa para o atraso escolar, cuja regra é decidida na etapa 25.
+- **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário. Será aplicada na etapa 25.
+
 ## Território
 
 ### Região do OP de cada bairro
