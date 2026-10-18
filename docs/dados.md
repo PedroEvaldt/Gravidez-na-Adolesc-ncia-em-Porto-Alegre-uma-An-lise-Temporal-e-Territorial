@@ -140,7 +140,9 @@ Cada arquivo traz o RS inteiro. Porto Alegre sai do filtro `CODMUNRES == '431490
 | 2023 | 120.974 | 13.663 |
 | 2024 | 111.988 | 12.850 |
 
-**Checagem de referência:** o arquivo de 2021 tem 14.153 nascimentos, contra 14.149 da SMS. A diferença é de 4 registros, ou 0,03%.
+**Checagens de referência:**
+- **2021:** o arquivo tem 14.153 nascimentos, contra 14.149 da SMS. A diferença é de 4 registros, ou 0,03%.
+- **2023:** o arquivo tem 13.663 nascimentos e 6,41% de mães de 10–19 anos. Os dois números são iguais aos do boletim epidemiológico da SMS "Nascidos Vivos de Porto Alegre, 2014 a 2023" (set/2025, Tabela 1), que usa dados do SINASC extraídos em 2025-09-08.
 
 ### Colunas
 

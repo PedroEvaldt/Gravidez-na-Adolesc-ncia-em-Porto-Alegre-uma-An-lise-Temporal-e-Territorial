@@ -100,6 +100,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
     - Há 7 pesos implausíveis.
     - As regras de ignorado estão em `tratamento.md`.
 - [ ] 15. **`validacao.md` e período:** o Claude redige o `validacao.md` e o Pedro revisa. O período fica fixado em `decisoes.md`.
+  - **2026-10-18:** o rascunho do `validacao.md` está pronto e aguarda a revisão do Pedro. A proporção de 2023 calculada no arquivo (6,41%) bate com o boletim da SMS. O fim do período (2024) está confirmado, e o início depende da resposta da SMS.
 
 ## Fase 5 — Modelagem
 
