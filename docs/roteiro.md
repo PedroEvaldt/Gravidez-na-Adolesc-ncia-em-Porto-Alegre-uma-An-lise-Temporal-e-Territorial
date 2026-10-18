@@ -105,6 +105,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 ## Fase 5 — Modelagem
 
 - [ ] 16. Listar entidades e atributos: o Pedro propõe e o Claude questiona.
+  - **2026-10-18:** antes da lista, quatro decisões de escopo e de modelo foram confirmadas pelo Pedro (`decisoes.md`): favelas e entorno entram, a razão de rendimento por sexo sai, o Censo fica no formato longo, e faixa etária e atraso escolar são calculados nas views.
 - [ ] 17. Montar o DER conceitual, como figura para o artigo.
 - [ ] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
@@ -116,16 +117,17 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 
 - [ ] 23. Carregar o território: regiões, bairros com geometria e o registro "Não informado".
 - [ ] 24. Carregar os domínios.
-- [ ] 25. SINASC: escrever as funções de transformação (código 9 → ausente, faixa etária, atraso escolar).
+- [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária também é calculada em view (`decisoes.md`, 2026-10-18).
 - [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS.
-- [ ] 27. Censo: carregar por bairro (os temas e a renda), com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.
+- [ ] 27. Censo: carregar por bairro (os temas, a renda e o entorno) e a população em favelas somada dos setores, com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.
 - [x] 28. ~~ObservaPOA: carregar os indicadores por bairro.~~
   - **2026-10-18:** dispensada. Os dados por bairro vêm do IBGE, e o ObservaPOA fornece só os mapas, carregados na etapa 23 (`decisoes.md`).
 - [ ] 29. Criar um comando único, em Python, que reconstrói o banco do zero.
 - [ ] 30. **Checagens de qualidade:**
   - total por ano contra a referência (14.149 em 2021);
   - nenhuma FK órfã;
-  - população do Censo igual à do CSV do ObservaPOA em cada bairro (na etapa 11, as duas eram idênticas).
+  - população do Censo igual à do CSV do ObservaPOA em cada bairro (na etapa 11, as duas eram idênticas);
+  - soma da população dos setores igual à publicada em cada bairro.
 
 ## Fase 7 — Views que já funcionam sem o bairro
 

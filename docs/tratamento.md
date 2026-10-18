@@ -27,6 +27,15 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **`SERIESCMAE` vazia:** nos níveis sem série (sem escolaridade e superior) ela significa "não se aplica", e não falta de dado. A diferença importa para o atraso escolar, cuja regra é decidida na etapa 25.
 - **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário. Será aplicada na etapa 25.
 
+## Censo 2022
+
+### População em favelas por bairro
+
+- **Regra:** para cada bairro, soma-se a população (`v0001`) dos setores censitários do tema básico com `CD_FCU` diferente de `.`, agrupando pelo `CD_BAIRRO` do setor. O total do bairro é a mesma soma sem o filtro, que tem que dar a população publicada por bairro.
+- **Motivo:** os agregados por bairro não marcam favelas, mas os setores sim. Contagens de pessoas podem ser somadas de setor para bairro, ao contrário de medianas. Cada setor fica num só bairro, então as favelas que cruzam a divisa de bairros (10 em POA) são divididas corretamente.
+- **Conferência:** a soma de todos os setores bate com a população publicada nos 94 bairros. Os 323 setores de favela de POA são os da lista oficial do IBGE.
+- **Situação:** decidida em 2026-10-18 (`decisoes.md`). Será aplicada na etapa 27.
+
 ## Território
 
 ### Região do OP de cada bairro

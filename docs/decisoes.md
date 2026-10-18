@@ -48,11 +48,11 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 | Indicador secundário | Taxa de fecundidade: nascidos vivos de mães de 15–19 ÷ mulheres de 15–19 × 1000, só no triênio 2021–2023 | O denominador vem do Censo 2022 |
 | Recorte temporal | Série por região do OP (17 regiões) | — |
 | Recorte territorial | Bairro (94 oficiais), triênio 2021–2023 somado | Números pequenos por bairro em cada ano |
-| Território | `regiao_op` ← `bairro`; o bairro integra as fontes. Os setores saíram em 2026-10-18 (ver abaixo) | Os setores podiam sair se os agregados do Censo por bairro batessem com os 94 bairros (etapa 11 do roteiro) |
+| Território | `regiao_op` ← `bairro`; o bairro integra as fontes. Os setores saíram em 2026-10-18; o arquivo de setores só é lido na carga, para somar a população em favelas (ver abaixo) | Os setores podiam sair se os agregados do Censo por bairro batessem com os 94 bairros (etapa 11 do roteiro) |
 | Sem bairro válido | Registro "Não informado": entra nos totais da cidade, fica fora das análises territoriais | — |
 | Mãe | Não é entidade; os dados dela são atributos do nascimento | O SINASC não identifica a mãe |
 | Medianas | Não são agregadas de setor para bairro; usa-se o valor publicado por bairro (pelo IBGE, desde 2026-10-18) | Mediana não se soma |
-| Fontes | SINASC, Censo 2022, ObservaPOA, CNES. INEP fora. Desde 2026-10-18, os dados por bairro vêm do IBGE e o ObservaPOA fornece os mapas (ver abaixo) | — |
+| Fontes | SINASC, Censo 2022, ObservaPOA, CNES. INEP fora. Desde 2026-10-18, os dados por bairro vêm do IBGE (inclusive favelas e entorno) e o ObservaPOA fornece os mapas (ver abaixo) | — |
 | Escolaridade | Atraso escolar das mães adolescentes (SINASC) e escolaridade da população do bairro (Censo 2022), medida pela alfabetização de 15 anos ou mais desde 2026-10-18 (ver abaixo) | — |
 | Visualização | Power BI consumindo views SQL; a lógica dos indicadores fica no Postgres, nunca em DAX | — |
 
@@ -102,3 +102,50 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Consequências:**
   - a etapa 28 do roteiro deixa de carregar indicadores do ObservaPOA;
   - o CSV de população do ObservaPOA fica só como conferência na etapa 30.
+
+### Eixo "Favelas e comunidades urbanas" por bairro
+
+- **Decisão:** o eixo da proposta entra com dois indicadores por bairro, ambos do Censo 2022:
+  - **população em favelas:** a soma da população dos setores censitários marcados como favela (`CD_FCU`), feita na carga (regra em `tratamento.md`);
+  - **entorno dos domicílios:** o percentual de moradores em face de quadra sem pavimentação, sem bueiro, sem iluminação pública e sem calçada, publicado por bairro pelo IBGE.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:**
+  - a validação tinha concluído que não havia dado de favela por bairro. O tema básico por setor marca os setores de favela e o bairro de cada setor, e somar pessoas é válido, ao contrário de somar medianas;
+  - a soma dos setores bate com a população publicada nos 94 bairros, e os setores de favela de POA são os mesmos da lista oficial do IBGE (ver `dados.md`);
+  - o entorno era citado na proposta ("características do entorno") e sai pronto por bairro.
+- **Alternativas descartadas:**
+  - só o entorno, sem a população em favelas;
+  - tirar o eixo do escopo.
+- **Consequências:**
+  - a tabela de setores continua fora do modelo. O arquivo de setores é lido só na carga, e o resultado entra por bairro;
+  - a etapa 27 do roteiro carrega também o entorno e a população em favelas.
+
+### Sem a razão de rendimento entre homens e mulheres
+
+- **Decisão:** o indicador "razão de rendimento entre homens e mulheres", do eixo de renda da proposta, sai do escopo.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:** o Censo 2022 não publica rendimento por sexo por bairro. O tema de renda só traz o rendimento do responsável pelo domicílio (`V06001` a `V06006`). A renda média e a mediana já mostram a desigualdade entre os bairros, que é o foco do trabalho.
+- **Alternativa descartada:** trocar pela razão entre a renda média e a mediana do bairro, que mede a desigualdade dentro dele (de 1,17 a 2,43 em POA), mas é um indicador pouco usual.
+
+### Censo no formato longo
+
+- **Decisão:** os dados do Censo por bairro ficam numa tabela com uma linha por bairro e variável (`censo_bairro`: bairro, código da variável, valor), descrita por uma tabela de variáveis (`variavel_censo`: código, tema, descrição).
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:**
+  - aceita qualquer variável nova sem mudar a estrutura, e o dicionário do IBGE vira dado do banco;
+  - os 3.511 códigos de variável dos 17 temas por bairro não se repetem entre temas (conferido em 2026-10-18), então a chave bairro + código é única.
+
+  As views transformam as linhas em colunas para o Power BI.
+- **Alternativa descartada:** uma coluna por indicador, mais simples de consultar, mas que muda a tabela a cada indicador novo.
+
+### Valores derivados calculados nas views
+
+- **Decisão:** a faixa etária da mãe e o atraso escolar são calculados nas views, e não gravados na tabela `nascimento`. A tabela guarda só o dado do SINASC, já com os códigos de ignorado trocados por `NULL`.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:**
+  - gravar um valor que depende de outras colunas repete informação e fere a 3ª forma normal;
+  - a regra "a lógica dos indicadores fica no Postgres" já valia para o Power BI.
+- **Alternativa descartada:** calcular na carga, em Python, como o roteiro previa na etapa 25.
+- **Consequências:**
+  - a etapa 25 continua definindo a regra do atraso escolar, mas a escreve em SQL;
+  - os testes dessas regras passam a ser testes de view, comparados com casos calculados à mão.

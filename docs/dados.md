@@ -16,6 +16,9 @@ data/raw/ibge_censo2022/Agregados_por_bairros_{tema}_BR*.zip   # 13 temas, um CS
 data/raw/ibge_censo2022/dicionario_de_dados_renda_responsavel_20260508.xlsx
 data/raw/ibge_censo2022/Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip
 data/raw/ibge_censo2022/RS_bairros_CD2022.gpkg   # desenho dos bairros usado pelo IBGE
+data/raw/ibge_censo2022/dicionarios_de_dados_entorno.zip
+data/raw/ibge_censo2022/Agregados_por_bairros_entorno_{domicílios,faces,moradores}_BR.zip  # entorno por bairro
+data/raw/ibge_censo2022/Agregados_por_setores_basico_BR_20260520.zip  # setores, só para somar as favelas
 data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl/validacao/explorar_sinasc.py
 ```
 
@@ -75,9 +78,9 @@ Conferido em 2026-10-18 com `etl/validacao/explorar_censo.py` (rodar com `uv run
 
 ### Valores marcados
 
-- **Porto Alegre não tem nenhum valor marcado.** Nos 94 bairros e nos 14 temas, todas as células são números.
+- **Porto Alegre não tem nenhum valor marcado.** Nos 94 bairros e nos 17 temas (os 13 da pasta principal, a renda e os 3 do entorno), todas as células são números.
 - **No Brasil,** o marcador que aparece é `.`, e não `X`: 102 bairros vêm com a linha inteira de pontos. São bairros sem moradores, com população `0` ou `.` no tema `basico`. Todo bairro com pelo menos 1 morador vem completo.
-- O `X` de sigilo citado no `CLAUDE.md` vale para os setores censitários, que não foram baixados.
+- O `X` de sigilo citado no `CLAUDE.md` vale para as variáveis dos setores censitários. No tema básico por setor, o único baixado, a população (`v0001`) dos 2.744 setores de Porto Alegre vem toda numérica.
 
 ### Bairros de Porto Alegre × bairros oficiais
 
@@ -102,6 +105,8 @@ São **94 bairros**, os mesmos dos oficiais:
 | População total | basico | `v0001`: total de pessoas | 1.332.845 |
 | Alfabetização | alfabetizacao | `V00644`–`V00656`: pessoas por faixa de idade de 15+; `V00748`–`V00760`: as alfabetizadas nas mesmas faixas | 98,26% na cidade; de 93,26% a 99,83% entre os bairros |
 | Renda | renda_responsavel | `V06004`: rendimento médio do responsável; `V06006`: rendimento **mediano** do responsável | mediana de R$ 1.212 a R$ 15.000 entre os bairros |
+| Favelas | setores, tema básico | `v0001` somado nos setores com `CD_FCU` (ver abaixo) | 175.519 pessoas, 13,17% da cidade; até 70,3% num bairro |
+| Entorno | entorno_moradores | `V05200`: moradores pesquisados; `V05207`, `V05210`, `V05213` e `V05222`: moradores em face sem pavimentação, sem bueiro, sem iluminação e sem calçada | sem pavimentação: 10,93% na cidade, de 0% a 92,86% entre os bairros |
 
 - **Faixas de idade:**
   - o tema demografia traz faixas de 5 anos até 29 anos (incluindo 10–14 e 15–19) e de 10 anos depois disso, por sexo;
@@ -112,8 +117,49 @@ São **94 bairros**, os mesmos dos oficiais:
   - características do domicílio, partes 2 e 3: banheiros, abastecimento de água e destino do esgoto;
   - cor ou raça, parentesco, óbitos, indígenas e quilombolas.
 - **O que não existe por bairro:**
-  - **nível de instrução**: vem só da amostra, por área de ponderação (`Microdados_e_Areas_de_Ponderacao/` no FTP). Em aberto em `decisoes.md`;
-  - **favela ou comunidade urbana**: nenhuma variável nos agregados. O IBGE publica os polígonos das favelas numa pasta própria (`Favelas_e_comunidades_urbanas_Resultados_do_universo/`).
+  - **nível de instrução**: vem só da amostra, por área de ponderação (`Microdados_e_Areas_de_Ponderacao/` no FTP). Por isso a escolaridade do bairro é medida pela alfabetização (`decisoes.md`);
+  - **favela ou comunidade urbana**: nenhuma variável nos agregados por bairro. A população em favelas sai da soma dos setores (ver "Setores e favelas" abaixo);
+  - **rendimento por sexo**: o tema de renda só traz `V06001` a `V06006`, todas sobre o responsável pelo domicílio, sem separar homens e mulheres. Por isso a razão de rendimento entre homens e mulheres saiu do escopo (`decisoes.md`).
+
+### Entorno dos domicílios
+
+Conferido em 2026-10-18 com `explorar_censo.py`. São as características da face de quadra onde fica o domicílio, levantadas pelo recenseador. Elas saem numa pasta própria do FTP (ver `FONTES.md`), com um dicionário para cada tema.
+
+- **Temas:**
+  - `entorno_domicílios`: domicílios, `V05000` a `V05034`;
+  - `entorno_moradores`: moradores, `V05200` a `V05234`;
+  - `entorno_faces`: faces de quadra, `V05400` a `V05434`.
+- **Itens:** circulação da via, pavimentação, bueiro, iluminação pública, ponto de ônibus, ciclovia, calçada, obstáculo na calçada, rampa para cadeirante e arborização. Cada item vem como "sim", "não" e "não declarado".
+- **Mesmo formato dos outros temas:** `CD_BAIRRO`, `NM_BAIRRO` e variáveis `V`. Os 94 bairros de POA vêm completos, sem marcador.
+- **Moradores:**
+  - `V05200` soma 1.319.647, os moradores de domicílios particulares permanentes ocupados nos setores onde o entorno foi pesquisado;
+  - em cada item, "sim", "não" e "não declarado" somam exatamente o `V05200` nos 94 bairros. O percentual sem o item é "não" ÷ `V05200`.
+
+| Item (moradores em face sem…) | Cidade | Entre os bairros |
+|---|---|---|
+| pavimentação (`V05207`) | 10,93% | de 0% a 92,86% |
+| bueiro (`V05210`) | 21,56% | de 0% a 96,39% |
+| iluminação pública (`V05213`) | 5,70% | de 0% a 25,73% |
+| calçada (`V05222`) | 18,08% | de 0% a 89,14% |
+
+### Setores e favelas
+
+Os agregados por bairro não marcam favelas, mas o tema básico por setor marca. Só ele foi baixado, e a tabela de setores continua fora do modelo.
+
+- **Arquivo:** `Agregados_por_setores_basico_BR_20260520.zip`, com o mesmo formato dos temas por bairro e um setor por linha. Porto Alegre tem 2.744 setores.
+- **Colunas usadas:**
+  - `CD_BAIRRO`, preenchido em todos os setores de POA;
+  - `CD_FCU` e `NM_FCU`, código e nome da favela ou comunidade urbana (`.` quando o setor não é de favela);
+  - `CD_TIPO`, que vale `1` nos setores de favela;
+  - `v0001`, a população.
+- **Em POA:**
+  - 323 setores em 125 favelas, todos com `CD_TIPO = 1`;
+  - os mesmos 323 setores e 125 favelas da lista oficial do IBGE (`FavelaseComunidadesUrbanas2022Setores_20250417.xlsx`, conferida em 2026-10-18 e não guardada).
+- **Soma por bairro:**
+  - a soma de `v0001` dos setores de cada bairro é igual à população publicada por bairro nos 94 casos;
+  - somando só os setores de favela, são 175.519 pessoas (13,17% da cidade), em 38 bairros;
+  - os maiores percentuais são Serraria (70,3%), Cascata (63,4%), Coronel Aparício Borges (62,9%), Bom Jesus (60,8%) e Anchieta (59,2%);
+  - 10 favelas têm setores em mais de um bairro. Isso não atrapalha a soma, porque cada setor fica num só bairro.
 
 ## SINASC — `DNRS{ano}`
 
@@ -195,6 +241,7 @@ Os números abaixo somam os 122.621 nascimentos de POA de 2017 a 2024.
 | `PESO` | gramas | 0000 e de 9000 para cima (TabNet) | 3 vazios; de 100 a 6.035 g |
 
 - **`CONSULTAS` é `CONSPRENAT` agrupada:** a faixa bate em 100% dos registros que têm as duas, e todo `CONSPRENAT = 99` tem `CONSULTAS = 9`.
+- **`CONSPRENAT` vazio quer dizer nenhuma consulta:** os 252 registros com ele vazio têm `CONSULTAS = 1` (nenhuma). Conferido em 2026-10-18.
 - **`SERIESCMAE` vazia nem sempre é falta de dado.** Ela só existe para os níveis divididos em séries:
   - preenchida para Fundamental I (séries 1 a 4), Fundamental II (5 a 8) e Médio (1 a 3);
   - vazia, como esperado, para sem escolaridade e superior. Por isso 34–37% dos registros vêm vazios;
@@ -220,3 +267,4 @@ Os números abaixo somam os 122.621 nascimentos de POA de 2017 a 2024.
 
 - **Atraso escolar:** os dados permitem derivá-lo (`IDADEMAE` com `ESCMAE2010` e `SERIESCMAE`, ou `ESCMAEAGR1`). A regra (idade esperada para cada série) é decidida na etapa 25.
 - **Pesos implausíveis:** os 7 registros acima. O tratamento (manter ou anular) é decidido na etapa 25. O peso não entra em nenhum indicador do projeto.
+- **`CONSPRENAT` vazio:** a regra atual (`tratamento.md`) o transforma em `NULL`, mas o `CONSULTAS` mostra que ele quer dizer zero consultas. Trocar por 0 ou manter `NULL` é decidido na etapa 25. O indicador de pré-natal insuficiente usa o `CONSULTAS`, que não tem esse problema.

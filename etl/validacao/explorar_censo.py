@@ -14,6 +14,7 @@ BAIRROS_OFICIAIS = OBSERVAPOA / "bairros_vigentes.zip!bairros_vigentes/bairros_v
 POP_OBSERVAPOA = OBSERVAPOA / "Pop_Bairro_Censo_2022.csv"
 MALHA_IBGE = RAW / "RS_bairros_CD2022.gpkg"
 DICIONARIO = RAW / "dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx"
+SETORES_BASICO = RAW / "Agregados_por_setores_basico_BR_20260520.zip"
 
 # o CD_BAIRRO do IBGE começa pelo código do município (7 dígitos)
 POA = "4314902"
@@ -118,11 +119,57 @@ def etapa11(basico: pd.DataFrame) -> None:
     print(piores.round(2).to_string(index=False))
 
 
+def favelas(basico: pd.DataFrame) -> None:
+    """População em favelas por bairro: soma dos setores com CD_FCU (favela ou comunidade urbana)."""
+    print("\n=== Favelas: setores somados por bairro ===")
+    colunas = ["CD_SETOR", "CD_TIPO", "CD_MUN", "CD_BAIRRO", "CD_FCU", "v0001", "v0007"]
+    setores = pd.read_csv(SETORES_BASICO, sep=";", encoding="latin-1", dtype=str, usecols=colunas)
+    setores = setores[setores["CD_MUN"] == POA]
+    em_fcu = setores["CD_FCU"] != "."  # "." = setor fora de favela
+    print(f"setores: {len(setores)} | em favela: {em_fcu.sum()} | favelas distintas: "
+          f"{setores.loc[em_fcu, 'CD_FCU'].nunique()} | CD_TIPO dos setores em favela: "
+          f"{setores.loc[em_fcu, 'CD_TIPO'].unique().tolist()}")
+    nao_numericos = (~setores["v0001"].str.fullmatch(r"\d+")).sum()
+    print(f"valores não numéricos em v0001: {nao_numericos}")
+
+    setores["pessoas"] = setores["v0001"].astype(int)
+    setores["pessoas_fcu"] = setores["pessoas"].where(em_fcu, 0)
+    por_bairro = setores.groupby("CD_BAIRRO")[["pessoas", "pessoas_fcu"]].sum()
+    # a soma dos setores tem que dar a população publicada por bairro
+    publicado = basico.set_index("CD_BAIRRO")["v0001"].astype(int)
+    print(f"bairros: {len(por_bairro)} | soma dos setores igual ao publicado por bairro: "
+          f"{(por_bairro['pessoas'] == publicado.reindex(por_bairro.index)).sum()}")
+    pct = 100 * por_bairro["pessoas_fcu"] / por_bairro["pessoas"]
+    print(f"pessoas em favela: {por_bairro['pessoas_fcu'].sum()} "
+          f"({100 * por_bairro['pessoas_fcu'].sum() / por_bairro['pessoas'].sum():.2f}% da cidade) | "
+          f"bairros com favela: {(pct > 0).sum()} | maior %: {pct.max():.1f}")
+    nomes = basico.set_index("CD_BAIRRO")["NM_BAIRRO"]
+    print(pct.sort_values(ascending=False).head(5).rename(nomes).round(1).to_string())
+
+
+def entorno(por_tema: dict[str, pd.DataFrame]) -> None:
+    """Entorno por bairro: % de moradores em face de quadra sem cada item."""
+    print("\n=== Entorno dos domicílios por bairro ===")
+    moradores = por_tema["entorno_moradores"].set_index("NM_BAIRRO")
+    moradores = moradores[variaveis(moradores)].astype(int)
+    # V05200: moradores em domicílios particulares permanentes ocupados onde o entorno foi pesquisado
+    print(f"moradores pesquisados (V05200): {moradores['V05200'].sum()}")
+    itens = {"pavimentação": (5206, 5207, 5208), "bueiro": (5209, 5210, 5211),
+             "iluminação": (5212, 5213, 5214), "calçada": (5221, 5222, 5223)}
+    for item, (sim, nao, nd) in itens.items():
+        soma_bate = (moradores[[f"V0{sim}", f"V0{nao}", f"V0{nd}"]].sum(axis=1) == moradores["V05200"]).all()
+        pct = 100 * moradores[f"V0{nao}"] / moradores["V05200"]
+        print(f"sem {item:13s} cidade {100 * moradores[f'V0{nao}'].sum() / moradores['V05200'].sum():5.2f}% | "
+              f"bairros de {pct.min():.2f}% a {pct.max():.2f}% | sim+não+não declarado = V05200: {soma_bate}")
+
+
 def main() -> None:
     pd.set_option("display.width", 200)
     por_tema = temas()
     etapa10(por_tema)
     etapa11(por_tema["basico"])
+    favelas(por_tema["basico"])
+    entorno(por_tema)
 
 
 if __name__ == "__main__":

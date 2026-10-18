@@ -27,12 +27,28 @@ BAIRROS = [
 MALHA = "RS_bairros_CD2022.gpkg"
 # A renda saiu depois, numa pasta própria, com dicionário próprio
 RENDA = "/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/"
+# Por setor, só o tema básico: ele marca os setores de favela (CD_FCU) e diz o
+# bairro de cada setor, o que permite somar a população em favelas por bairro
+SETORES_BASICO = "Agregados_por_setores_basico_BR_20260520.zip"
+# O entorno (pavimentação, iluminação, calçada...) também tem pasta própria
+ENTORNO = (
+    "/Censos/Censo_Demografico_2022/"
+    "Agregados_por_Setores_Censitarios_Caracteristicas_urbanisticas_do_entorno_dos_domicilios/"
+)
+ENTORNO_BAIRROS = [
+    "Agregados_por_bairros_entorno_domicílios_BR.zip",  # o acento está no nome do IBGE
+    "Agregados_por_bairros_entorno_faces_BR.zip",
+    "Agregados_por_bairros_entorno_moradores_BR.zip",
+]
 ARQUIVOS = {
     DICIONARIO: PASTA,
     **{nome: PASTA + "Agregados_por_Bairro_csv/" for nome in BAIRROS},
     MALHA: PASTA + "malha_com_atributos/bairros/gpkg/UF/RS/",
     "dicionario_de_dados_renda_responsavel_20260508.xlsx": RENDA,
     "Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip": RENDA,
+    SETORES_BASICO: PASTA + "Agregados_por_Setor_csv/",
+    "dicionarios_de_dados_entorno.zip": ENTORNO,
+    **{nome: ENTORNO + "Agregados_por_Bairro_csv/" for nome in ENTORNO_BAIRROS},
 }
 
 

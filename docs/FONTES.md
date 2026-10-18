@@ -41,13 +41,17 @@ Agregados por setores censitários, publicados em `ftp://ftp.ibge.gov.br/Censos/
 | `ibge_censo2022/RS_bairros_CD2022.gpkg` | `malha_com_atributos/bairros/gpkg/UF/RS/` | Desenho dos bairros do RS usado pelo IBGE, de 2024-11-13. Serve para comparar com o shapefile oficial. |
 | `ibge_censo2022/dicionario_de_dados_renda_responsavel_20260508.xlsx` | `../Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/` | Dicionário da renda, que sai numa pasta própria. |
 | `ibge_censo2022/Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip` | idem | Renda média e mediana do responsável por bairro, versão de 2026-05-08. |
+| `ibge_censo2022/Agregados_por_setores_basico_BR_20260520.zip` | `Agregados_por_Setor_csv/` | Tema básico por setor, versão de 2026-05-20. Baixado em 2026-10-18 só para somar a população em favelas por bairro (`CD_FCU`). |
+| `ibge_censo2022/dicionarios_de_dados_entorno.zip` | `../Agregados_por_Setores_Censitarios_Caracteristicas_urbanisticas_do_entorno_dos_domicilios/` | Três dicionários do entorno (domicílios, moradores, faces), de 2025-05-07. |
+| `ibge_censo2022/Agregados_por_bairros_entorno_{domicílios,faces,moradores}_BR.zip` (3 arquivos) | idem, `Agregados_por_Bairro_csv/` | Entorno por bairro, de 2025-04-17. O nome do arquivo de domicílios tem acento no próprio FTP. |
 
 - **Os nomes mudam quando o IBGE republica.** Alguns arquivos levam a data da versão no nome: `basico` é de 2026-05-20, a renda é de 2026-05-08, e `caracteristicas_domicilio2` e `3` são de 2025-04-17. Os outros são de 2024-11-12. O script usa os nomes exatos: se o IBGE trocar um arquivo, o download falha em vez de mudar o dado sem aviso.
 - **A renda não fica junto com os outros temas.** Ela está em `Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/`, publicada em 2025-04-30 e atualizada em 2026-05-08.
+- **O entorno também tem pasta própria:** `Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Caracteristicas_urbanisticas_do_entorno_dos_domicilios/`.
 - **Não baixados:**
-  - os agregados por setor (`Agregados_por_Setor_csv/`, etapa 12, só se necessário);
+  - os outros temas por setor (`Agregados_por_Setor_csv/`). Só o básico foi baixado;
   - os microdados da amostra e as áreas de ponderação (`Censo_Demografico_2022/Microdados_e_Areas_de_Ponderacao/`, de 2026-09-14), único caminho para o nível de instrução;
-  - os polígonos das favelas (`Censo_Demografico_2022/Favelas_e_comunidades_urbanas_Resultados_do_universo/`).
+  - os polígonos das favelas (`Censo_Demografico_2022/Favelas_e_comunidades_urbanas_Resultados_do_universo/`). A lista oficial de setores de cada favela, que fica na mesma pasta (`Anexos/FavelaseComunidadesUrbanas2022Setores_20250417.xlsx`), foi baixada só para conferência em 2026-10-18 e não está em `data/`.
 
 ```
 0b8aedece57f6125d785b6aa2234cfd587e92dfb6ce5ca6ace8c67f140831344  dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx
@@ -67,6 +71,11 @@ b9d41e8c2af9394a0e8e04394793859222b0565a9028bb541de30e531f656156  Agregados_por_
 048f32a11053936630e473bc5d7fd4d00187eb99b0795bd2f1a3b0d832a5f137  RS_bairros_CD2022.gpkg
 fea6e2b2439eeb167c6fa9c136ed7cb13ebcb06f4c875d634e3e2578c668a48d  dicionario_de_dados_renda_responsavel_20260508.xlsx
 db2fda144b62d9badf21ac54fdf43dbba09e029fd21f27393df7c5f4ea7ac333  Agregados_por_bairros_renda_responsavel_BR_20260508_csv.zip
+ec04624286233d699ebe69c7b9625744a1cfdfc8352126f30245bdef5e9bdc63  Agregados_por_setores_basico_BR_20260520.zip
+eda4e2c9968e753fa2c158380ae537c284ccbddde5b74a6d5fec0b3c2250d1b4  dicionarios_de_dados_entorno.zip
+056f1c2aa1d84880b6efff0af1007d7c91ff50dc2f9f0f51366dd419f53393ff  Agregados_por_bairros_entorno_domicílios_BR.zip
+abfb9b9e5ba0b0e51f0df4b571b9cd5cd23851fdbfae324dcb81bf83c11a200a  Agregados_por_bairros_entorno_faces_BR.zip
+979453ae120409f10933859b3b8d31275cca47c837826da327221e7c2d1637b9  Agregados_por_bairros_entorno_moradores_BR.zip
 ```
 
 ## ObservaPOA
@@ -87,7 +96,7 @@ e0caf5c468210409dfa3b5359a06dd8f876e940e95c05882f2848a6ed98f9864  bairros_vigent
 2a2f639c4f3e1a92b99a8c13e7d908f8211498c22278f62a193c948e526fe3c2  Pop_Bairro_Censo_2022.csv
 ```
 
-Ainda não baixados: os setores censitários de 2022 (etapa 12, só se necessário). A renda por bairro foi encontrada no IBGE (ver acima), então não foi procurada no ObservaPOA.
+Não baixado: o shapefile dos setores censitários de 2022 (a etapa 12 foi dispensada). A renda por bairro foi encontrada no IBGE (ver acima), então não foi procurada no ObservaPOA.
 
 ## CNES
 

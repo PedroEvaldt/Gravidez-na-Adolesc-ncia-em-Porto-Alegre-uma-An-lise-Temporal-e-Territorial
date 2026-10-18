@@ -13,7 +13,7 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 | O SINASC tem o bairro de residência? | **Não.** Os arquivos públicos não têm nenhum campo de endereço. O pedido à SMS está em andamento. |
 | Existe um mapa oficial dos 94 bairros e das 17 regiões do OP? | Sim, no ObservaPOA. Cada bairro foi ligado a uma região. |
 | O Censo 2022 tem dados para os 94 bairros oficiais? | Sim. Os bairros do IBGE são os mesmos em nome, população e desenho. |
-| O Censo 2022 tem o denominador da taxa e os indicadores sociais? | Sim para mulheres de 15–19, renda e alfabetização. Não há nível de instrução por bairro. |
+| O Censo 2022 tem o denominador da taxa e os indicadores sociais? | Sim para mulheres de 15–19, renda, alfabetização e entorno. A população em favelas sai da soma dos setores. Não há nível de instrução nem renda por sexo por bairro. |
 
 ## SINASC
 
@@ -44,7 +44,8 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 - **códigos:** todos os encontrados constam do dicionário oficial (12/2019). O que vale como "ignorado" em cada variável foi conferido no dicionário e nos arquivos do TabNet. A regra de conversão para ausente está em `tratamento.md`;
 - **idade da mãe:** `IDADEMAE` bate com a idade calculada por `DTNASCMAE` em 99,98% dos registros;
 - **escolaridade:** `SERIESCMAE` vem vazia em cerca de 35% dos registros. Isso é esperado, porque a série não se aplica a quem não tem escolaridade nem a quem tem curso superior. Nos níveis com série, ela falta em só 0,2%;
-- **valores implausíveis:** 7 pesos ao nascer, como 100 g e 225 g com 35 semanas. O peso não entra nos indicadores.
+- **valores implausíveis:** 7 pesos ao nascer, como 100 g e 225 g com 35 semanas. O peso não entra nos indicadores;
+- **`CONSPRENAT` vazio:** os 252 casos têm `CONSULTAS = 1` (nenhuma consulta), ou seja, o vazio quer dizer zero.
 
 **O problema crítico: o bairro.** Os arquivos públicos não trazem `CODBAIRES` nem nenhum outro campo de endereço. O único dado territorial é o município. Sem o bairro não há análise por bairro nem por região do OP. Isso está em aberto em `decisoes.md` ("Fonte do bairro de residência"):
 - o pedido à SMS foi enviado pelo GAT05 em 2026-10-17;
@@ -73,9 +74,13 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
   - mulheres de 15–19 anos, que são o denominador da taxa;
   - alfabetização por idade;
   - renda média e mediana do responsável pelo domicílio (2022);
-  - características do domicílio.
+  - características do domicílio;
+  - entorno: moradores em face de quadra sem pavimentação, bueiro, iluminação ou calçada.
 - **Valores suprimidos:** nenhum nos 94 bairros de Porto Alegre.
-- **O que não existe por bairro:** nível de instrução e favelas. A escolaridade do bairro será medida pela alfabetização de 15 anos ou mais (decisão de 2026-10-18).
+- **Favelas:** os agregados por bairro não as marcam, mas os setores sim. Somando os setores de favela por bairro, são 175.519 pessoas (13,17% da cidade) em 38 bairros. A soma de todos os setores bate com a população publicada nos 94 bairros.
+- **O que não existe por bairro:**
+  - nível de instrução. A escolaridade do bairro será medida pela alfabetização de 15 anos ou mais (decisão de 2026-10-18);
+  - rendimento por sexo. A razão de rendimento entre homens e mulheres saiu do escopo (decisão de 2026-10-18).
 
 ## Período
 
@@ -86,5 +91,5 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 
 1. **Fonte do bairro:** resposta da SMS ao pedido do GAT05. Ela também decide o início do período.
 2. **Atraso escolar:** a regra (idade esperada para cada série) é definida na etapa 25.
-3. **Pesos implausíveis:** manter ou anular é decidido na etapa 25.
+3. **Pesos implausíveis e `CONSPRENAT` vazio:** o tratamento é decidido na etapa 25.
 4. **Taxa do triênio:** a prévia usa a média anual dos nascimentos de 2021–2023 sobre a população de 2022, o cálculo usual para triênios. A confirmação fica para a etapa 32.
