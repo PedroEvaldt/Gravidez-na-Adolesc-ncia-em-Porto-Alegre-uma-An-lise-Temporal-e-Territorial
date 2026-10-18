@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # só aceita conexões da própria máquina
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    volumes:
+      # a partir do Postgres 18 o volume é montado em /var/lib/postgresql (não em .../data)
+      - dados_pg:/var/lib/postgresql
+      # os .sql daqui rodam em ordem alfabética, só quando o volume está vazio
+      - ./sql/ddl:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dados_pg:
