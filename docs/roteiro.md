@@ -72,7 +72,8 @@ Os mapas ficam na página do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/map
 
 O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/`.
 
-- [ ] 9. **Baixar por script** o dicionário (o `.xlsx` na raiz da pasta) e os CSVs de `Agregados_por_Bairro_csv/`, para `data/raw/ibge_censo2022/`.
+- [x] 9. **Baixar por script** o dicionário (o `.xlsx` na raiz da pasta) e os CSVs de `Agregados_por_Bairro_csv/`, para `data/raw/ibge_censo2022/`.
+  - **2026-10-18:** `etl/validacao/baixar_censo.py` baixou o dicionário e os 13 temas por bairro (27 MB, zips guardados como vieram). Não existe tema de renda, nem por bairro nem por setor.
 - [ ] 10. **Explorar os agregados por bairro de Porto Alegre:** quais variáveis existem (mulheres de 15–19, alfabetização e escolaridade, renda, favelas) e como vêm os valores suprimidos por sigilo.
 - [ ] 11. **Comparar os bairros do Censo com os 94 oficiais**, usando a função da etapa 8. Se baterem, a tabela `setor_censitario` sai do modelo.
 - [ ] 12. **Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.

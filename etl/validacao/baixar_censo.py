@@ -1,0 +1,46 @@
+from ftplib import FTP
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[2]
+DESTINO = BASE / "data" / "raw" / "ibge_censo2022"
+
+PASTA = "/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/"
+# Nomes exatos: quando o IBGE republica um arquivo, a data no nome muda e o
+# download falha, em vez de trocar o dado sem ninguém perceber.
+DICIONARIO = "dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx"
+BAIRROS = [
+    "Agregados_por_bairros_alfabetizacao_BR.zip",
+    "Agregados_por_bairros_basico_BR_20260520.zip",
+    "Agregados_por_bairros_caracteristicas_domicilio1_BR.zip",
+    "Agregados_por_bairros_caracteristicas_domicilio2_BR_20250417.zip",
+    "Agregados_por_bairros_caracteristicas_domicilio3_BR_20250417.zip",
+    "Agregados_por_bairros_cor_ou_raca_BR.zip",
+    "Agregados_por_bairros_demografia_BR.zip",
+    "Agregados_por_bairros_domicilios_indigenas_BR.zip",
+    "Agregados_por_bairros_domicilios_quilombolas_BR.zip",
+    "Agregados_por_bairros_obitos_BR.zip",
+    "Agregados_por_bairros_parentesco_BR.zip",
+    "Agregados_por_bairros_pessoas_indigenas_BR.zip",
+    "Agregados_por_bairros_pessoas_quilombolas_BR.zip",
+]
+ARQUIVOS = {DICIONARIO: PASTA, **{nome: PASTA + "Agregados_por_Bairro_csv/" for nome in BAIRROS}}
+
+
+def salvar(arquivos: dict[str, str], destino: Path = DESTINO) -> None:
+    destino.mkdir(parents=True, exist_ok=True)
+    with FTP("ftp.ibge.gov.br", timeout=120) as ftp:
+        ftp.login()  # acesso anônimo
+        for nome, pasta in arquivos.items():
+            arquivo = destino / nome
+            if arquivo.exists():  # não baixa de novo o que já existe
+                continue
+            parcial = destino / f"{nome}.part"  # mesmo esquema do baixar_sinasc.py
+            ftp.cwd(pasta)
+            with open(parcial, "wb") as f:
+                ftp.retrbinary(f"RETR {nome}", f.write)
+            parcial.replace(arquivo)
+            print("baixado:", nome)
+
+
+if __name__ == "__main__":
+    salvar(ARQUIVOS, DESTINO)

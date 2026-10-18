@@ -9,10 +9,12 @@ data/raw/sinasc/DNRS{ano}.dbc                    # bruto, imutável (2017–2024
 data/raw/observapoa/bairros_vigentes.zip         # shapefile dos bairros, lido de dentro do zip
 data/raw/observapoa/rop.zip                      # shapefile das regiões do OP, lido de dentro do zip
 data/raw/observapoa/Pop_Bairro_Censo_2022.csv    # população por bairro
+data/raw/ibge_censo2022/dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx
+data/raw/ibge_censo2022/Agregados_por_bairros_{tema}_BR*.zip   # 13 temas, um CSV por zip, lido sem extrair
 data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl/validacao/explorar_sinasc.py
 ```
 
-Nenhum arquivo do Censo 2022 (IBGE) nem do CNES foi baixado até 2026-10-18.
+Nenhum arquivo do CNES foi baixado até 2026-10-18.
 
 ## Território (ObservaPOA)
 

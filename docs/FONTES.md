@@ -26,7 +26,33 @@ cd90645b1fc4e2fb55c5aea91dc18d65edff1d1ed937af8ba27530982b410b9d  DNRS2023.dbc
 
 ## Censo 2022 (IBGE)
 
-Ainda não baixado (etapas 9–12 do roteiro).
+Agregados por setores censitários, publicados em `ftp://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/`. Baixados em 2026-10-18 por `etl/validacao/baixar_censo.py` (`ftplib`, acesso anônimo).
+
+| Arquivo | Pasta no FTP | Observações |
+|---|---|---|
+| `ibge_censo2022/dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx` | raiz | Dicionário das variáveis, versão de 2026-05-20. Vale para setor, bairro e demais recortes. |
+| `ibge_censo2022/Agregados_por_bairros_*_BR*.zip` (13 arquivos) | `Agregados_por_Bairro_csv/` | Um zip por tema, cada um com um CSV do Brasil inteiro. |
+
+- **Os nomes mudam quando o IBGE republica.** Alguns arquivos levam a data da versão no nome: `basico` é de 2026-05-20, e `caracteristicas_domicilio2` e `3` são de 2025-04-17. Os outros são de 2024-11-12. O script usa os nomes exatos: se o IBGE trocar um arquivo, o download falha em vez de mudar o dado sem aviso.
+- **Não há tema de renda** entre os agregados por bairro, nem entre os por setor, em 2026-10-18.
+- **Não baixados:** os agregados por setor (`Agregados_por_Setor_csv/`, etapa 12, só se necessário) e as malhas (`malha_com_atributos/`).
+
+```
+0b8aedece57f6125d785b6aa2234cfd587e92dfb6ce5ca6ace8c67f140831344  dicionario_de_dados_agregados_por_setores_censitarios_20260520.xlsx
+0bbdffdb0011182c4845173952548c29993a0832bac18fd1db7a559e0affcf2c  Agregados_por_bairros_alfabetizacao_BR.zip
+c84bea0184477b8eb750948e50f87a7a57d2af4cfb71b1b061729e2f0a6b9a52  Agregados_por_bairros_basico_BR_20260520.zip
+a020c3d29761cb10838ce7db90018c049515eeab400468fdab7ecf73e2d2517d  Agregados_por_bairros_caracteristicas_domicilio1_BR.zip
+4a4f570003df6e9b549ca3c122713372b420cae251b5f7f0dfe8dacb5a7c186d  Agregados_por_bairros_caracteristicas_domicilio2_BR_20250417.zip
+f307f0ddda961db062a81f70334c82c342d48956f0219f2f8181544cf97122a2  Agregados_por_bairros_caracteristicas_domicilio3_BR_20250417.zip
+f4c1589bef59f80d3815d9fe8e2291ddce7887aa0ba7a62791eba36521e5631f  Agregados_por_bairros_cor_ou_raca_BR.zip
+b2b405df497ee73edff15db569dc077861e4a46e9cee1e49acb70e23d03d81e1  Agregados_por_bairros_demografia_BR.zip
+b920bd257bcd425b71d9db9944c354eb64a7111ac4b36f9c9fc162ebd77a5ca5  Agregados_por_bairros_domicilios_indigenas_BR.zip
+d183f720781a683b9164f4cce9ff929edc0bf9e1cdcceda3cb99ba1f4bde188c  Agregados_por_bairros_domicilios_quilombolas_BR.zip
+8b38d2403b088692c42923dc50026f55709a93188604354c5c49ad6e89d7560b  Agregados_por_bairros_obitos_BR.zip
+91919e1f6bf22e281f90df9fdde4e257429565c1ca3690334b7ae03c61c53489  Agregados_por_bairros_parentesco_BR.zip
+b9d41e8c2af9394a0e8e04394793859222b0565a9028bb541de30e531f656156  Agregados_por_bairros_pessoas_indigenas_BR.zip
+5a2d2b7fbe7ba9658efa71d49ef485225fc12528c676d2048c706925a10ef49c  Agregados_por_bairros_pessoas_quilombolas_BR.zip
+```
 
 ## ObservaPOA
 
