@@ -77,12 +77,12 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 10. **Explorar os agregados por bairro de Porto Alegre:** quais variáveis existem (mulheres de 15–19, alfabetização e escolaridade, renda, favelas) e como vêm os valores suprimidos por sigilo.
   - **2026-10-18:** feito por `etl/validacao/explorar_censo.py`.
     - **Disponíveis:** mulheres de 15–19 (`V01023`), alfabetização e renda média e mediana do responsável.
-    - **Não existem por bairro:** nível de instrução e favelas. A escolaridade do bairro ficou em aberto em `decisoes.md`.
+    - **Não existem por bairro:** nível de instrução e favelas. A escolaridade do bairro será medida pela alfabetização de 15 anos ou mais (`decisoes.md`).
     - **Valores marcados:** nenhum em Porto Alegre.
 - [x] 11. **Comparar os bairros do Censo com os 94 oficiais**, usando a função da etapa 8. Se baterem, a tabela `setor_censitario` sai do modelo.
-  - **2026-10-18:** bateram no nome (94 de 94), na população (igual à do ObservaPOA) e no desenho (99,6% de sobreposição mediana). O código do IBGE é diferente do oficial. A saída de `setor_censitario` aguarda confirmação do Pedro (`decisoes.md`).
-- [ ] 12. **Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.
-  - **2026-10-18:** a etapa 11 fechou. Se o Pedro confirmar a saída dos setores, esta etapa não é feita.
+  - **2026-10-18:** bateram no nome (94 de 94), na população (igual à do ObservaPOA) e no desenho (99,6% de sobreposição mediana). O código do IBGE é diferente do oficial. A saída de `setor_censitario` foi confirmada pelo Pedro (`decisoes.md`).
+- [x] 12. ~~**Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.~~
+  - **2026-10-18:** dispensada. A etapa 11 fechou, e o Pedro confirmou a saída dos setores (`decisoes.md`).
 - [x] 13. **ObservaPOA:** baixar a população por bairro do Censo 2022 e procurar a renda por bairro, verificando de que ano ela é. Casar os nomes com os bairros oficiais.
   - **2026-10-18:** a população por bairro foi baixada, e os 94 nomes casam. A renda por bairro do Censo 2022 foi encontrada no próprio IBGE (etapa 10), com média e mediana. A proposta de usar o IBGE como fonte está em `decisoes.md`.
 

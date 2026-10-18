@@ -11,7 +11,7 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
   - 25 dos 94 bairros tocam uma segunda região, quase sempre com menos de 0,1% da área, o que é só diferença de traçado;
   - o único caso relevante é o Sarandi: 97,8% na Norte e 2,2% na Noroeste. Ele fica na Norte.
 - **Efeito:** a menor fatia na região atribuída é de 97,8%. Na prática, nenhum bairro tem população relevante fora da sua região.
-- **Situação:** aplicada em 2026-10-18, aguardando confirmação do Pedro.
+- **Situação:** aplicada e confirmada pelo Pedro em 2026-10-18.
 
 ### Normalização de nomes de bairro
 

@@ -35,36 +35,16 @@ Registro das decisões do grupo. Uma decisão só entra como **decidida** depois
   - **fim em 2024:** confirmado. Em 2026-10-17, `DNRS2024` estava na pasta de dados consolidados do DATASUS, e só 2025 e 2026 estavam em `PRELIM`;
   - **início em 2017:** ainda depende da fonte do bairro. A justificativa era ser o primeiro ano com a codificação nova de bairros, o que só vale se a fonte do bairro usar essa codificação.
 
-### Tirar `setor_censitario` do modelo
-
-- **Aberta em:** 2026-10-18
-- **Proposta:** tirar a tabela de setores censitários do modelo e carregar o Censo 2022 direto por bairro.
-- **Motivo:** a decisão "Território" previa isso caso os agregados do Censo por bairro batessem com os 94 bairros oficiais. Na etapa 11 eles bateram nos três critérios (ver `dados.md`):
-  - **nome:** os 94 casam depois de `normalizar_nome`, sem sobra dos dois lados;
-  - **população:** igual à do ObservaPOA nos 94 bairros;
-  - **desenho:** a sobreposição mediana entre o bairro do IBGE e o oficial é de 99,6%. A maior diferença é o Arquipélago, onde o IBGE inclui a água entre as ilhas.
-- **Consequências:**
-  - o território fica `regiao_op` ← `bairro`;
-  - a etapa 12 do roteiro deixa de ser necessária;
-  - o código do IBGE (`CD_BAIRRO`) não é o mesmo do shapefile oficial (`CODIGO`), então a tabela `bairro` precisa guardar os dois.
-- **Decisão afetada:** "Território".
-
-### Escolaridade da população do bairro
-
-- **Aberta em:** 2026-10-18
-- **Problema:** a decisão "Escolaridade" prevê a escolaridade da população do bairro pelo Censo 2022, mas o Censo só publica por bairro a **alfabetização**. O nível de instrução vem do questionário da amostra, e o menor recorte dele é a área de ponderação, que não coincide com os bairros.
-- **Como a alfabetização se comporta:** a taxa de 15 anos ou mais é de 98,26% na cidade e vai de 93,26% a 99,83% entre os bairros. Ela varia pouco, porque quase todo mundo em Porto Alegre é alfabetizado.
-- **Opções levantadas:**
-  - **A. Usar a taxa de alfabetização de 15 anos ou mais por bairro.** É dado do universo, por bairro, sem conversão. A desvantagem é a pouca variação entre bairros.
-  - **B. Usar o nível de instrução por área de ponderação, redistribuído para os bairros.** Mede melhor a escolaridade, mas exige baixar os microdados da amostra (2026-09) e a malha das áreas de ponderação, e repartir os valores por área ou população. O resultado é uma estimativa, e o bairro deixa de ser medido de forma direta.
-  - **C. Usar a renda do responsável como principal indicador social do bairro, e a alfabetização como complemento.** A renda varia muito mais (mediana de R$ 1.212 a R$ 15.000).
-- **Decisão afetada:** "Escolaridade".
-
 ### Fonte da população e da renda por bairro
 
 - **Aberta em:** 2026-10-18
 - **Situação:** o roteiro previa buscar a renda por bairro no ObservaPOA (etapa 13). O IBGE publica, por bairro, a renda média e a **renda mediana** do responsável pelo domicílio (Censo 2022, versão de 2026-05-08). A população por bairro do IBGE é idêntica à do ObservaPOA.
 - **Proposta:** usar o IBGE para os dados por bairro (população, faixa etária, alfabetização, renda). O ObservaPOA continua como fonte dos mapas de bairros e regiões.
+- **Busca no ObservaPOA** (pedida pelo Pedro, feita em 2026-10-18):
+  - **página de mapas** (`prefeitura.poa.br/smpg/observapoa/mapas`): o único arquivo por bairro com dados de pessoas é a população do Censo 2022. "Áreas de Vulnerabilidade" é só um mapa do Google My Maps, sem tabela;
+  - **página do Censo 2022** (`/smpg/observapoa/censo-2022`): não tem arquivo para baixar;
+  - **Porto Alegre em Análise** (`portoalegreemanalise.procempa.com.br`), o painel de indicadores do ObservaPOA: os indicadores de renda vêm dos Censos até 2010, do Atlas de 2013, da PNAD Contínua e do CadÚnico. Nenhum é renda por bairro do Censo 2022;
+  - **conclusão:** o ObservaPOA não publica renda por bairro do Censo 2022. O IBGE é a única fonte encontrada.
 - **Decisão afetada:** "Fontes". O ObservaPOA continua na lista, só com papel menor.
 
 ## Decididas
@@ -80,10 +60,34 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 | Indicador secundário | Taxa de fecundidade: nascidos vivos de mães de 15–19 ÷ mulheres de 15–19 × 1000, só no triênio 2021–2023 | O denominador vem do Censo 2022 |
 | Recorte temporal | Série por região do OP (17 regiões) | — |
 | Recorte territorial | Bairro (94 oficiais), triênio 2021–2023 somado | Números pequenos por bairro em cada ano |
-| Território | `regiao_op` ← `bairro` ← `setor_censitario`; o bairro integra as fontes | Os setores podem sair se os agregados do Censo por bairro baterem com os 94 bairros (etapa 11 do roteiro) |
+| Território | `regiao_op` ← `bairro`; o bairro integra as fontes. Os setores saíram em 2026-10-18 (ver abaixo) | Os setores podiam sair se os agregados do Censo por bairro batessem com os 94 bairros (etapa 11 do roteiro) |
 | Sem bairro válido | Registro "Não informado": entra nos totais da cidade, fica fora das análises territoriais | — |
 | Mãe | Não é entidade; os dados dela são atributos do nascimento | O SINASC não identifica a mãe |
 | Medianas | Não são agregadas de setor para bairro; usa-se o valor publicado por bairro | Mediana não se soma |
 | Fontes | SINASC, Censo 2022, ObservaPOA, CNES. INEP fora | — |
-| Escolaridade | Atraso escolar das mães adolescentes (SINASC) e escolaridade da população do bairro (Censo 2022) | — |
+| Escolaridade | Atraso escolar das mães adolescentes (SINASC) e escolaridade da população do bairro (Censo 2022), medida pela alfabetização de 15 anos ou mais desde 2026-10-18 (ver abaixo) | — |
 | Visualização | Power BI consumindo views SQL; a lógica dos indicadores fica no Postgres, nunca em DAX | — |
+
+## Decididas em 2026-10-18
+
+### Sem a tabela `setor_censitario`
+
+- **Decisão:** a tabela de setores censitários sai do modelo. O território fica `regiao_op` ← `bairro`, e o Censo 2022 é carregado direto por bairro.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:** a decisão "Território" previa a saída caso os agregados do Censo por bairro batessem com os 94 bairros oficiais. Na etapa 11 eles bateram em três critérios (ver `dados.md`):
+  - **nome:** os 94 casam depois de `normalizar_nome`;
+  - **população:** igual à do ObservaPOA nos 94 bairros;
+  - **desenho:** 99,6% de sobreposição mediana.
+- **Alternativa descartada:** manter a tabela de setores sem uso imediato, o que daria trabalho de carga sem ganho para as análises.
+- **Consequências:**
+  - a etapa 12 do roteiro não é feita;
+  - a tabela `bairro` precisa guardar o código do IBGE (`CD_BAIRRO`) além do código oficial (`CODIGO`), porque os dois são diferentes.
+
+### Escolaridade do bairro pela alfabetização
+
+- **Decisão:** a escolaridade da população do bairro é medida pela **taxa de alfabetização das pessoas de 15 anos ou mais** (Censo 2022, universo). A **renda do responsável** é o principal indicador social do bairro, e a alfabetização entra como complemento.
+- **Confirmada por:** Pedro, em 2026-10-18.
+- **Motivo:** o Censo 2022 só publica a alfabetização por bairro. O nível de instrução vem da amostra, por área de ponderação, que não coincide com os bairros. A alfabetização varia pouco entre os bairros (de 93,26% a 99,83%), e a renda varia muito mais (mediana de R$ 1.212 a R$ 15.000).
+- **Alternativas descartadas:**
+  - nível de instrução por área de ponderação redistribuído para os bairros: daria uma estimativa, e não uma medida direta do bairro, e exigiria baixar os microdados da amostra;
+  - tirar a escolaridade do bairro do escopo, ficando só com o atraso escolar das mães.
