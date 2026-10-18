@@ -5,11 +5,51 @@ O que existe em `data/`, em que formato e o que já se sabe de cada arquivo. A o
 ## Organização das pastas
 
 ```
-data/raw/sinasc/DNRS{ano}.dbc        # bruto, imutável (2017–2024)
-data/processed/sinasc/DNRS{ano}.dbf  # descompactado; gerado por etl/validacao/explorar_sinasc.py
+data/raw/sinasc/DNRS{ano}.dbc                    # bruto, imutável (2017–2024)
+data/raw/observapoa/bairros_vigentes.zip         # shapefile dos bairros, lido de dentro do zip
+data/raw/observapoa/rop.zip                      # shapefile das regiões do OP, lido de dentro do zip
+data/raw/observapoa/Pop_Bairro_Censo_2022.csv    # população por bairro
+data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl/validacao/explorar_sinasc.py
 ```
 
-Nenhum arquivo do Censo 2022, do ObservaPOA ou do CNES foi baixado até 2026-10-17.
+Nenhum arquivo do Censo 2022 (IBGE) nem do CNES foi baixado até 2026-10-18.
+
+## Território (ObservaPOA)
+
+Conferido em 2026-10-18 com `etl/validacao/explorar_territorio.py`.
+
+### Bairros oficiais — `bairros_vigentes.zip`
+
+- **Leitura:** `gpd.read_file("data/raw/observapoa/bairros_vigentes.zip!bairros_vigentes/bairros_vigentes.shp")`, sem extrair.
+- **Conteúdo:** 128 polígonos que formam **94 bairros**. `CODIGO` (inteiro) e `NOME` são únicos por bairro e não têm nulos.
+- **Bairros com mais de um polígono:** Arquipélago (código 104, 34 ilhas) e Boa Vista do Sul (código 203, 2 partes). Para ter uma linha por bairro, os polígonos precisam ser unidos (`dissolve("CODIGO")`).
+- **Outras colunas:**
+  - `OBJECTID`, `EDITOR` (vazio) e `DATA_EDICA` (2016-10-20 nos polígonos olhados, coerente com a Lei dos Bairros de 2016);
+  - `SHAPE_AREA` e `SHAPE_LEN`, que vêm zeradas, então a área precisa ser calculada da geometria.
+- **Nomes:** em maiúsculas e com acento, como `CEL. APARÍCIO BORGES` e `MONTSERRAT`.
+- **Coordenadas:** `EPSG:10665` (TM-POA, a projeção local da prefeitura, sobre o SIRGAS 2000), em metros. A área total é de 472,28 km². As 128 geometrias são válidas.
+
+### Regiões do OP — `rop.zip`
+
+- **Conteúdo:** 50 polígonos que formam **17 regiões**, com `NUM` de 1 a 17 e `NOME`. A região Ilhas (17) tem 34 partes.
+- **`NUM_RP`:** número da Região de Planejamento, com 8 valores distintos. Não faz parte do recorte do projeto.
+- **Coordenadas:** o mesmo sistema dos bairros (`EPSG:10665`), cobrindo a mesma área total.
+- **Relação com os bairros:**
+  - 69 bairros caem inteiros numa só região;
+  - 25 tocam uma segunda região, quase sempre com menos de 0,1% da área, o que é diferença de traçado entre os dois mapas;
+  - a única sobreposição relevante é a do Sarandi: 97,8% na Norte e 2,2% na Noroeste;
+  - todas as 17 regiões têm pelo menos um bairro.
+
+  A regra adotada está em `tratamento.md`.
+
+### População por bairro — `Pop_Bairro_Censo_2022.csv`
+
+- **Formato:** latin-1, separador `;`, quebras de linha CRLF.
+- **Estrutura:**
+  - a 1ª linha é um título e a 2ª é o cabeçalho (`Bairro;Número;Percentual;`);
+  - em seguida vêm 94 bairros, uma linha `Total` (1.332.845) e duas linhas de rodapé (fonte e elaboração).
+- **Números:** a população usa ponto como separador de milhar (`62.448`), e o percentual usa vírgula decimal (`4,69`).
+- **Nomes:** escritos com maiúscula só na inicial, como `Coronel Aparício Borges` e `Mont'Serrat`. Depois de `normalizar_nome`, os **94 casam com os 94 do shapefile**.
 
 ## SINASC — `DNRS{ano}`
 

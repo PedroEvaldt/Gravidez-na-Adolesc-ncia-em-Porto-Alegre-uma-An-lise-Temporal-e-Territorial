@@ -57,12 +57,16 @@ Os arquivos públicos do SINASC não têm bairro. O pedido à SMS foi enviado pe
 
 ## Fase 2 — Território
 
-Os mapas ficam na página do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/mapas`), com os shapefiles hospedados no Google Drive. O download é manual, e cada arquivo vai para `FONTES.md`.
+Os mapas ficam na página do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/mapas`), com os shapefiles hospedados no Google Drive. O download é feito por `etl/validacao/baixar_observapoa.py`, e a exploração por `etl/validacao/explorar_territorio.py`.
 
-- [ ] 5. **Bairros oficiais:** baixar o shapefile para `data/raw/observapoa/bairros_oficiais/` e explorar com geopandas: número de polígonos (o esperado é 94), colunas, sistema de coordenadas e nomes.
-- [ ] 6. **Regiões do OP:** baixar para `data/raw/observapoa/regioes_op/` e explorar (o esperado é 17).
-- [ ] 7. **Bairro → região:** descobrir a região de cada bairro, por uma tabela se existir ou por junção espacial. Conferir se algum bairro cai em mais de uma região.
-- [ ] 8. **Normalização de nomes:** escrever uma função que normaliza nomes de bairro (acentos, maiúsculas, espaços), num módulo reaproveitável de `etl/`. Vai ser a primeira função com testes.
+- [x] 5. **Bairros oficiais:** baixar o shapefile e explorar com geopandas: número de polígonos (o esperado é 94), colunas, sistema de coordenadas e nomes.
+  - **2026-10-18:** são 94 bairros em 128 polígonos, no sistema TM-POA (`EPSG:10665`). O zip fica guardado como veio (`bairros_vigentes.zip`), sem extrair.
+- [x] 6. **Regiões do OP:** baixar e explorar (o esperado é 17).
+  - **2026-10-18:** são 17 regiões em 50 polígonos (`rop.zip`).
+- [x] 7. **Bairro → região:** descobrir a região de cada bairro, por uma tabela se existir ou por junção espacial. Conferir se algum bairro cai em mais de uma região.
+  - **2026-10-18:** feito por interseção de áreas. Cada bairro vai para a região onde está a maior parte da sua área. O único caso relevante é o Sarandi (97,8% na Norte). A regra está em `tratamento.md`.
+- [x] 8. **Normalização de nomes:** escrever uma função que normaliza nomes de bairro (acentos, maiúsculas, espaços), num módulo reaproveitável de `etl/`. Vai ser a primeira função com testes.
+  - **2026-10-18:** `etl/normalizacao.py`, testada em `tests/test_normalizacao.py`. Os 94 nomes do CSV de população casam com os do shapefile.
 
 ## Fase 3 — Censo 2022 e ObservaPOA
 
@@ -73,6 +77,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [ ] 11. **Comparar os bairros do Censo com os 94 oficiais**, usando a função da etapa 8. Se baterem, a tabela `setor_censitario` sai do modelo.
 - [ ] 12. **Só se a etapa 11 não fechar:** baixar os setores de 2022 (shapefile do ObservaPOA e `Agregados_por_Setor_csv/`) e planejar a agregação por bairro.
 - [ ] 13. **ObservaPOA:** baixar a população por bairro do Censo 2022 e procurar a renda por bairro, verificando de que ano ela é. Casar os nomes com os bairros oficiais.
+  - **2026-10-18:** a população por bairro já foi baixada e os 94 nomes casam. Falta a renda.
 
 ## Fase 4 — Fechamento da validação
 

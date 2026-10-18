@@ -30,7 +30,23 @@ Ainda não baixado (etapas 9–12 do roteiro).
 
 ## ObservaPOA
 
-Ainda não baixado (etapas 5, 6, 12 e 13 do roteiro).
+Os links vêm da página de mapas do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/mapas`), atualizada em 2024-11-28. Os arquivos foram baixados por `etl/validacao/baixar_observapoa.py`.
+
+| Arquivo | URL | Download | Observações |
+|---|---|---|---|
+| `observapoa/bairros_vigentes.zip` | Google Drive, id `1uv0Gi4oU51K9akQCg5NX087EsXTv-V5D` ("Bairros Oficiais – SHP") | 2026-10-18 | Shapefile dos 94 bairros oficiais. Arquivos internos de 2023-08-16; os polígonos têm data de edição de 2016-10-20. |
+| `observapoa/rop.zip` | Google Drive, id `1AFBiIhs1qL1pfJqO-i2JMNllyi_7pG7K` ("Regiões do OP – SHP") | 2026-10-18 | Shapefile das 17 regiões do Orçamento Participativo. Arquivos internos de 2023-09-01. |
+| `observapoa/Pop_Bairro_Censo_2022.csv` | `https://prefeitura.poa.br/sites/default/files/usu_doc/hotsites/smpae/observapoa/Pop_Bairro_Censo_2022.csv` | 2026-10-18 | População residente por bairro, Censo 2022 (fonte IBGE, elaboração SMPAE/PMPA). |
+
+Os arquivos do Google Drive são baixados por `https://drive.usercontent.google.com/download?export=download&confirm=t&id=<id>`.
+
+```
+e0caf5c468210409dfa3b5359a06dd8f876e940e95c05882f2848a6ed98f9864  bairros_vigentes.zip
+78b0ddd002ed005b60b5c40bbd40aa6cafcf932affb4a4e82bbe4cf7e6e751f9  rop.zip
+2a2f639c4f3e1a92b99a8c13e7d908f8211498c22278f62a193c948e526fe3c2  Pop_Bairro_Censo_2022.csv
+```
+
+Ainda não baixados: os setores censitários de 2022 (etapa 12, só se necessário) e a renda por bairro (etapa 13).
 
 ## CNES
 
