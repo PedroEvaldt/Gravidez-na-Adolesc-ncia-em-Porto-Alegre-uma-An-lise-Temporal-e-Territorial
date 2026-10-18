@@ -49,10 +49,11 @@ Os arquivos públicos do SINASC não têm bairro. O pedido à SMS foi enviado pe
   - `.env.example` versionado e `.env` local.
   - **Pronto quando:** `docker compose up -d` sobe o banco, e `SELECT postgis_full_version();` responde.
   - **2026-10-18:** feito com `postgis/postgis:18-3.6` (Postgres 18.6, PostGIS 3.6.4) na porta 5435, porque a 5432 estava ocupada na máquina do Pedro. Montar `sql/ddl` substitui o script da imagem que criaria o PostGIS, então foi preciso criar o `00_extensoes.sql`. Testados: a persistência depois de `down`/`up` e o reset com `down -v`.
-- [ ] 4. **Conexão do Python com o banco**
+- [x] 4. **Conexão do Python com o banco**
   - escolher o driver. Sugestão: `psycopg` 3 com SQLAlchemy e GeoAlchemy2, que o geopandas usa para gravar geometria;
   - criar um módulo em `etl/` com uma função que lê o `.env` e devolve a conexão.
   - **Pronto quando:** um teste marcado `banco` conecta e roda `SELECT 1`.
+  - **2026-10-18:** `etl/banco.py` (`psycopg` 3, SQLAlchemy e `python-dotenv`). O GeoAlchemy2 fica para a carga do território (etapa 23). Os testes estão em `tests/test_banco.py`, e os que precisam do banco são pulados se ele estiver desligado.
 
 ## Fase 2 — Território
 

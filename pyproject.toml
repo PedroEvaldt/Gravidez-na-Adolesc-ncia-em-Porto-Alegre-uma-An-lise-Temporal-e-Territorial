@@ -7,11 +7,22 @@ requires-python = ">=3.11"
 dependencies = [
     "dbfread>=2.0.7",
     "pandas>=2.3.3",
+    "psycopg[binary]>=3.3.6",
     "pyreaddbc>=2.0.4",
     "pysus>=2.11.7",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.4",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "banco: precisa do banco no ar (docker compose up -d); pulado se ele estiver desligado",
 ]
