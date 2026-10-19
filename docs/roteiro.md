@@ -109,7 +109,8 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **2026-10-18:** antes da lista, quatro decisões de escopo e de modelo foram confirmadas pelo Pedro (`decisoes.md`): favelas e entorno entram, a razão de rendimento por sexo sai, o Censo fica no formato longo, e faixa etária e atraso escolar são calculados nas views.
   - **2026-10-18:** a lista está em `modelo.md` e aguarda a aprovação do Pedro.
   - **2026-10-19:** o Pedro aprovou a lista do `modelo.md`.
-- [ ] 17. Montar o DER conceitual, como figura para o artigo.
+- [x] 17. Montar o DER conceitual, como figura para o artigo.
+  - **2026-10-19:** a figura está em `docs/figuras/der_conceitual.png` (e `.svg`), na notação de Heuser, gerada por `docs/figuras/gerar_der.py`. A leitura e as diferenças para o modelo lógico estão em `modelo.md`.
 - [ ] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
 - [ ] 20. Escrever `sql/ddl/02_dominios.sql`.

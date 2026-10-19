@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Entidades, atributos e relacionamentos do banco. É a base do DER (etapa 17) e do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
+Entidades, atributos e relacionamentos do banco, com o DER conceitual (etapa 17). É a base do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
 **Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. Nada disto está em `sql/ddl` ainda.
 
@@ -120,6 +120,25 @@ Formato longo (decisão de 2026-10-18): uma linha por bairro e variável.
 | `id_bairro` (FK) | inteiro pequeno | sim  | endereço do CNES |
 
 A FK de `nascimento.cnes_estabelecimento` para cá só pode existir se a tabela tiver todos os estabelecimentos citados, inclusive os de fora de POA. Se a etapa 37 não for feita, a coluna fica só como dado.
+
+## DER conceitual (etapa 17)
+
+![DER conceitual](figuras/der_conceitual.png)
+
+A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Para mudar o desenho, edite o script e gere de novo; não edite o SVG à mão.
+
+**Notação:** a de Heuser (*Projeto de Banco de Dados*), usada na disciplina:
+- retângulo é entidade, losango é relacionamento;
+- círculo é atributo, e o círculo cheio marca o identificador;
+- a cardinalidade `(mín,máx)` fica junto da entidade e diz quantas ocorrências dela se ligam a uma ocorrência da outra ponta. Por exemplo, o `(0,1)` junto de Bairro, em "mãe reside em", quer dizer que cada nascimento tem no máximo um bairro, e pode não ter nenhum.
+
+**O que o conceitual mostra diferente do banco.** O DER descreve o problema; o modelo lógico (etapa 18) decide como gravar. As diferenças são:
+- **Bairro desconhecido:** no DER, o nascimento tem `(0,1)` bairro. No banco, isso vira o registro "Não informado", e a FK fica `NOT NULL`;
+- **Identificador do nascimento:** no DER é `(ano, contador)`, que é o que identifica um nascimento no SINASC. No banco, `id_nascimento` é a chave primária, e `(ano, contador)` fica como chave única. O ano sai da data de nascimento;
+- **Domínios:** cada relacionamento com Escolaridade, Raça/cor, Faixa de consultas e Tipo de parto vira uma FK em `nascimento`;
+- **Censo 2022:** é um relacionamento N:N entre Bairro e Variável do Censo, com o atributo `valor`. No banco, ele vira a tabela `censo_bairro`;
+- **Faixa etária:** não tem relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe;
+- **Estabelecimento:** tracejado porque é opcional (etapa 37). Sem ele, o código CNES fica só como coluna de `nascimento`.
 
 ## Em aberto para a etapa 18
 

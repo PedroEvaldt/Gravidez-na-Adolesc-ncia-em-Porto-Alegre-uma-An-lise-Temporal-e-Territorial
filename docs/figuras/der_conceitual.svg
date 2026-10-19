@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="890" viewBox="20 60 1840 890" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<rect x="20" y="60" width="1840" height="890" fill="white"/>
+<rect x="580.0" y="447" width="240" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="700.0" y="470.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Nascimento</text>
+<line x1="695.9" y1="447.0" x2="671.3" y2="307.5" stroke="black" stroke-width="1.3"/>
+<circle cx="670.5" cy="302.6" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="661.5" y="302.6" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >ano</text>
+<line x1="685.6" y1="447.0" x2="612.6" y2="330.1" stroke="black" stroke-width="1.3"/>
+<circle cx="609.9" cy="325.8" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="600.9" y="325.8" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >data de nascimento</text>
+<line x1="668.3" y1="447.0" x2="566.5" y2="373.0" stroke="black" stroke-width="1.3"/>
+<circle cx="562.5" cy="370.1" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="553.5" y="370.1" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >idade da mãe</text>
+<line x1="607.8" y1="447.0" x2="539.9" y2="430.1" stroke="black" stroke-width="1.3"/>
+<circle cx="535.0" cy="428.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="526.0" y="428.9" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >série escolar da mãe</text>
+<line x1="704.1" y1="447.0" x2="728.7" y2="307.5" stroke="black" stroke-width="1.3"/>
+<circle cx="729.5" cy="302.6" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="738.5" y="302.6" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >contador</text>
+<line x1="712.2" y1="447.0" x2="777.5" y2="324.3" stroke="black" stroke-width="1.3"/>
+<circle cx="779.8" cy="319.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="788.8" y="319.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >consultas de pré-natal</text>
+<line x1="723.8" y1="447.0" x2="818.7" y2="355.4" stroke="black" stroke-width="1.3"/>
+<circle cx="822.3" cy="351.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="831.3" y="351.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >semanas de gestação</text>
+<line x1="747.2" y1="447.0" x2="848.3" y2="397.7" stroke="black" stroke-width="1.3"/>
+<circle cx="852.8" cy="395.5" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="861.8" y="395.5" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >peso ao nascer</text>
+<rect x="225.0" y="447" width="150" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="300.0" y="470.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Faixa etária</text>
+<line x1="293.8" y1="447.0" x2="272.8" y2="368.6" stroke="black" stroke-width="1.3"/>
+<circle cx="271.5" cy="363.7" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="262.5" y="363.7" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="280.7" y1="447.0" x2="232.5" y2="389.6" stroke="black" stroke-width="1.3"/>
+<circle cx="229.3" cy="385.7" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="220.3" y="385.7" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >rótulo</text>
+<line x1="250.7" y1="447.0" x2="204.8" y2="425.6" stroke="black" stroke-width="1.3"/>
+<circle cx="200.3" cy="423.5" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="191.3" y="423.5" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >idade mínima</text>
+<line x1="225.0" y1="470.0" x2="195.0" y2="470.0" stroke="black" stroke-width="1.3"/>
+<circle cx="190.0" cy="470.0" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="181.0" y="470.0" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >idade máxima</text>
+<line x1="375.0" y1="470.0" x2="580.0" y2="470.0" stroke="black" stroke-width="1.3" stroke-dasharray="2,4"/>
+<text x="477.5" y="485.4" font-size="11" text-anchor="middle" dominant-baseline="central" fill="black" >pela idade da mãe</text>
+<text x="477.5" y="498.6" font-size="11" text-anchor="middle" dominant-baseline="central" fill="black" >(calculada nas views)</text>
+<rect x="45.0" y="837" width="170" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="130.0" y="860.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Escolaridade</text>
+<polygon points="70.0,690 130,656 190.0,690 130,724" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="130.0" y="682.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">escolaridade</text>
+<text x="130.0" y="697.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">da mãe</text>
+<line x1="600.0" y1="493.0" x2="164.5" y2="675.5" stroke="black" stroke-width="1.3"/>
+<text x="582.9" y="514.3" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="130.0" y1="837.0" x2="130.0" y2="724.0" stroke="black" stroke-width="1.3"/>
+<text x="117.0" y="813.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="113.9" y1="883.0" x2="95.6" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="92.7" cy="913.2" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="83.7" y="913.2" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="146.1" y1="883.0" x2="164.4" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="167.3" cy="913.2" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="176.3" y="913.2" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
+<rect x="270.0" y="837" width="140" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="340.0" y="860.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Raça/cor</text>
+<polygon points="280.0,690 340,656 400.0,690 340,724" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="340.0" y="682.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">raça/cor</text>
+<text x="340.0" y="697.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">da mãe</text>
+<line x1="660.0" y1="493.0" x2="368.8" y2="672.3" stroke="black" stroke-width="1.3"/>
+<text x="646.4" y="516.7" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="340.0" y1="837.0" x2="340.0" y2="724.0" stroke="black" stroke-width="1.3"/>
+<text x="327.0" y="813.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="323.9" y1="883.0" x2="305.6" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="302.7" cy="913.2" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="293.7" y="913.2" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="356.1" y1="883.0" x2="374.4" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="377.3" cy="913.2" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="386.3" y="913.2" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
+<rect x="465.0" y="837" width="170" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="550.0" y="860.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Faixa de consultas</text>
+<polygon points="490.0,690 550,656 610.0,690 550,724" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="550.0" y="682.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">consultas de</text>
+<text x="550.0" y="697.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">pré-natal</text>
+<line x1="720.0" y1="493.0" x2="569.7" y2="667.2" stroke="black" stroke-width="1.3"/>
+<text x="714.2" y="519.7" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="550.0" y1="837.0" x2="550.0" y2="724.0" stroke="black" stroke-width="1.3"/>
+<text x="537.0" y="813.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="533.9" y1="883.0" x2="515.6" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="512.7" cy="913.2" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="503.7" y="913.2" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="566.1" y1="883.0" x2="584.4" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="587.3" cy="913.2" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="596.3" y="913.2" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
+<rect x="685.0" y="837" width="150" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="760.0" y="860.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Tipo de parto</text>
+<polygon points="700.0,690 760,656 820.0,690 760,724" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="760.0" y="682.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">via de</text>
+<text x="760.0" y="697.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">parto</text>
+<line x1="780.0" y1="493.0" x2="763.3" y2="657.8" stroke="black" stroke-width="1.3"/>
+<text x="790.5" y="518.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="760.0" y1="837.0" x2="760.0" y2="724.0" stroke="black" stroke-width="1.3"/>
+<text x="747.0" y="813.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="743.9" y1="883.0" x2="725.6" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="722.7" cy="913.2" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="713.7" y="913.2" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="776.1" y1="883.0" x2="794.4" y2="909.1" stroke="black" stroke-width="1.3"/>
+<circle cx="797.3" cy="913.2" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="806.3" y="913.2" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
+<rect x="1165.0" y="447" width="150" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1240.0" y="470.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Bairro</text>
+<polygon points="940.0,470 1010,436 1080.0,470 1010,504" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1010.0" y="470.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">mãe reside em</text>
+<line x1="820.0" y1="470.0" x2="940.0" y2="470.0" stroke="black" stroke-width="1.3"/>
+<text x="844.0" y="457.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="1165.0" y1="470.0" x2="1080.0" y2="470.0" stroke="black" stroke-width="1.3"/>
+<text x="1141.0" y="457.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="1247.5" y1="447.0" x2="1281.7" y2="341.6" stroke="black" stroke-width="1.3"/>
+<circle cx="1283.3" cy="336.9" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="1292.3" y="336.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >código oficial</text>
+<line x1="1258.0" y1="447.0" x2="1323.1" y2="363.6" stroke="black" stroke-width="1.3"/>
+<circle cx="1326.2" cy="359.7" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1335.2" y="359.7" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >código IBGE</text>
+<line x1="1276.8" y1="447.0" x2="1354.5" y2="398.5" stroke="black" stroke-width="1.3"/>
+<circle cx="1358.7" cy="395.8" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1367.7" y="395.8" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >nome</text>
+<line x1="1315.0" y1="454.1" x2="1372.0" y2="441.9" stroke="black" stroke-width="1.3"/>
+<circle cx="1376.9" cy="440.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1385.9" y="440.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >contorno</text>
+<rect x="1160.0" y="137" width="160" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1240.0" y="160.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Região do OP</text>
+<polygon points="1180.0,315 1240,281 1300.0,315 1240,349" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1240.0" y="315.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">pertence a</text>
+<line x1="1240.0" y1="183.0" x2="1240.0" y2="281.0" stroke="black" stroke-width="1.3"/>
+<text x="1253.0" y="207.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(1,1)</text>
+<line x1="1240.0" y1="447.0" x2="1240.0" y2="349.0" stroke="black" stroke-width="1.3"/>
+<text x="1227.0" y="423.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(1,n)</text>
+<line x1="1279.8" y1="137.0" x2="1326.6" y2="110.0" stroke="black" stroke-width="1.3"/>
+<circle cx="1330.9" cy="107.5" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="1339.9" y="107.5" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >número</text>
+<line x1="1320.0" y1="160.0" x2="1340.0" y2="160.0" stroke="black" stroke-width="1.3"/>
+<circle cx="1345.0" cy="160.0" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1354.0" y="160.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >nome</text>
+<line x1="1279.8" y1="183.0" x2="1326.6" y2="210.0" stroke="black" stroke-width="1.3"/>
+<circle cx="1330.9" cy="212.5" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1339.9" y="212.5" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >contorno</text>
+<rect x="1610.0" y="447" width="180" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1700.0" y="470.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Variável do Censo</text>
+<polygon points="1415.0,470 1480,436 1545.0,470 1480,504" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1480.0" y="470.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">Censo 2022</text>
+<line x1="1315.0" y1="470.0" x2="1415.0" y2="470.0" stroke="black" stroke-width="1.3"/>
+<text x="1339.0" y="483.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(1,n)</text>
+<line x1="1610.0" y1="470.0" x2="1545.0" y2="470.0" stroke="black" stroke-width="1.3"/>
+<text x="1586.0" y="483.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(1,n)</text>
+<line x1="1480.0" y1="436.0" x2="1480.0" y2="395.0" stroke="black" stroke-width="1.3"/>
+<circle cx="1480.0" cy="390.0" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1480.0" y="376.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >valor</text>
+<line x1="1686.7" y1="493.0" x2="1657.5" y2="543.6" stroke="black" stroke-width="1.3"/>
+<circle cx="1655.0" cy="547.9" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="1646.0" y="547.9" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >código</text>
+<line x1="1700.0" y1="493.0" x2="1700.0" y2="555.0" stroke="black" stroke-width="1.3"/>
+<circle cx="1700.0" cy="560.0" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1700.0" y="575.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >tema</text>
+<line x1="1713.3" y1="493.0" x2="1742.5" y2="543.6" stroke="black" stroke-width="1.3"/>
+<circle cx="1745.0" cy="547.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1754.0" y="547.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
+<rect x="1155.0" y="777" width="170" height="46" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="1240.0" y="800.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#666666" font-weight="bold">Estabelecimento</text>
+<polygon points="1185.0,635 1240,601 1295.0,635 1240,669" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="1240.0" y="635.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" font-style="italic">fica em</text>
+<line x1="1240.0" y1="493.0" x2="1240.0" y2="601.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
+<text x="1227.0" y="517.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,1)</text>
+<line x1="1240.0" y1="777.0" x2="1240.0" y2="669.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
+<text x="1253.0" y="753.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,n)</text>
+<polygon points="950.0,800 1010,766 1070.0,800 1010,834" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="1010.0" y="800.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" font-style="italic">nasce em</text>
+<line x1="820.0" y1="488.0" x2="994.6" y2="774.7" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
+<text x="843.6" y="501.7" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,n)</text>
+<line x1="1155.0" y1="800.0" x2="1070.0" y2="800.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
+<text x="1131.0" y="787.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,1)</text>
+<line x1="1223.9" y1="823.0" x2="1202.7" y2="853.2" stroke="#666666" stroke-width="1.3"/>
+<circle cx="1199.8" cy="857.3" r="5" fill="#666666" stroke="#666666" stroke-width="1.3"/>
+<text x="1190.8" y="857.3" font-size="12" text-anchor="end" dominant-baseline="central" fill="#666666" >CNES</text>
+<line x1="1256.1" y1="823.0" x2="1277.3" y2="853.2" stroke="#666666" stroke-width="1.3"/>
+<circle cx="1280.2" cy="857.3" r="5" fill="white" stroke="#666666" stroke-width="1.3"/>
+<text x="1289.2" y="857.3" font-size="12" text-anchor="start" dominant-baseline="central" fill="#666666" >nome</text>
+<rect x="1500" y="780" width="330" height="150" fill="white" stroke="#666666" stroke-width="1"/>
+<circle cx="1530" cy="802" r="5" fill="black"/>
+<text x="1570.0" y="802.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >atributo identificador</text>
+<circle cx="1530" cy="828" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1570.0" y="828.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >atributo</text>
+<text x="1530.0" y="854.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="black" >(mín,máx)</text>
+<text x="1570.0" y="854.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >cardinalidade, junto da entidade</text>
+<line x1="1512.0" y1="880.0" x2="1550.0" y2="880.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
+<text x="1570.0" y="880.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >opcional (CNES, etapa 37)</text>
+<line x1="1512.0" y1="906.0" x2="1550.0" y2="906.0" stroke="black" stroke-width="1.3" stroke-dasharray="2,4"/>
+<text x="1570.0" y="906.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >ligação calculada nas views, sem FK</text>
+</svg>
