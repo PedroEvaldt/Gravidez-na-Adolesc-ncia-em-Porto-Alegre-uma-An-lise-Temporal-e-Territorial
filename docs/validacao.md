@@ -2,17 +2,17 @@
 
 Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-18 (etapas 0 a 14 do roteiro). O objetivo era responder se as fontes previstas permitem o projeto como foi desenhado. Os detalhes de cada arquivo estão em `dados.md`, e as origens em `FONTES.md`.
 
-**Situação:** rascunho do Claude, aguardando revisão do Pedro.
+**Situação:** revisado e aprovado pelo Pedro em 2026-10-19.
 
 ## Resumo
 
-| Pergunta | Resposta |
-|---|---|
-| O SINASC tem os nascimentos de Porto Alegre de 2017 a 2024? | Sim. São 122.621 nascimentos de mães residentes, com totais que batem com a SMS. |
-| As variáveis do SINASC são confiáveis? | Sim. As principais passam de 99% de preenchimento, e os códigos seguem o dicionário. |
-| O SINASC tem o bairro de residência? | **Não.** Os arquivos públicos não têm nenhum campo de endereço. O pedido à SMS está em andamento. |
-| Existe um mapa oficial dos 94 bairros e das 17 regiões do OP? | Sim, no ObservaPOA. Cada bairro foi ligado a uma região. |
-| O Censo 2022 tem dados para os 94 bairros oficiais? | Sim. Os bairros do IBGE são os mesmos em nome, população e desenho. |
+| Pergunta                                                         | Resposta                                                                                                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O SINASC tem os nascimentos de Porto Alegre de 2017 a 2024?      | Sim. São 122.621 nascimentos de mães residentes, com totais que batem com a SMS.                                                                                     |
+| As variáveis do SINASC são confiáveis?                           | Sim. As principais passam de 99% de preenchimento, e os códigos seguem o dicionário.                                                                                 |
+| O SINASC tem o bairro de residência?                             | **Não.** Os arquivos públicos não têm nenhum campo de endereço. O pedido à SMS está em andamento.                                                                    |
+| Existe um mapa oficial dos 94 bairros e das 17 regiões do OP?    | Sim, no ObservaPOA. Cada bairro foi ligado a uma região.                                                                                                             |
+| O Censo 2022 tem dados para os 94 bairros oficiais?              | Sim. Os bairros do IBGE são os mesmos em nome, população e desenho.                                                                                                  |
 | O Censo 2022 tem o denominador da taxa e os indicadores sociais? | Sim para mulheres de 15–19, renda, alfabetização e entorno. A população em favelas sai da soma dos setores. Não há nível de instrução nem renda por sexo por bairro. |
 
 ## SINASC
@@ -20,26 +20,28 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 **Arquivos.** São os `DNRS2017` a `DNRS2024` do FTP do DATASUS, com o RS inteiro. Porto Alegre sai de `CODMUNRES = '431490'`. As 61 colunas são as mesmas nos 8 anos.
 
 **Volume e conferência com a SMS:**
+
 - **total:** o arquivo de 2021 tem 14.153 nascimentos, contra 14.149 informados pela SMS (diferença de 0,03%). O de 2023 tem 13.663, igual ao boletim epidemiológico da SMS de set/2025;
 - **proporção:** a de nascidos vivos de mães de 10–19 anos em 2023, calculada no arquivo, é de **6,41%**. O mesmo boletim (Tabela 1) informa 6,41%.
 
 **Prévia dos indicadores na cidade.** É uma conta direta no arquivo, para conferir a ordem de grandeza. Os valores oficiais saem das views da Fase 7.
 
-| Ano | Nascimentos | Mães 10–14 | Mães 15–19 | Proporção 10–19 |
-|---|---|---|---|---|
-| 2017 | 18.490 | 68 | 2.120 | 11,83% |
-| 2018 | 17.579 | 67 | 1.703 | 10,07% |
-| 2019 | 16.520 | 53 | 1.576 | 9,86% |
-| 2020 | 15.687 | 46 | 1.417 | 9,33% |
-| 2021 | 14.153 | 39 | 1.087 | 7,96% |
-| 2022 | 13.679 | 33 | 909 | 6,89% |
-| 2023 | 13.663 | 24 | 852 | 6,41% |
-| 2024 | 12.850 | 26 | 740 | 5,96% |
+| Ano  | Nascimentos | Mães 10–14 | Mães 15–19 | Proporção 10–19 |
+| ---- | ----------- | ---------- | ---------- | --------------- |
+| 2017 | 18.490      | 68         | 2.120      | 11,83%          |
+| 2018 | 17.579      | 67         | 1.703      | 10,07%          |
+| 2019 | 16.520      | 53         | 1.576      | 9,86%           |
+| 2020 | 15.687      | 46         | 1.417      | 9,33%           |
+| 2021 | 14.153      | 39         | 1.087      | 7,96%           |
+| 2022 | 13.679      | 33         | 909        | 6,89%           |
+| 2023 | 13.663      | 24         | 852        | 6,41%           |
+| 2024 | 12.850      | 26         | 740        | 5,96%           |
 
 - **Tendência:** a proporção cai pela metade no período.
 - **Taxa de fecundidade de 15–19 no triênio 2021–2023:** são 2.848 nascimentos, uma média de 949 por ano. Sobre as 37.105 mulheres de 15–19 do Censo 2022, isso dá cerca de **25,6 por 1.000**. A prévia usa a média anual do triênio. A definição final fica para a etapa 32.
 
 **Qualidade das variáveis:**
+
 - **preenchimento:** `IDADEMAE`, `ESCMAE2010`, `RACACORMAE`, `CONSULTAS`, `CONSPRENAT`, `SEMAGESTAC`, `PESO` e `PARTO` passam de 99% em todos os anos;
 - **códigos:** todos os encontrados constam do dicionário oficial (12/2019). O que vale como "ignorado" em cada variável foi conferido no dicionário e nos arquivos do TabNet. A regra de conversão para ausente está em `tratamento.md`;
 - **idade da mãe:** `IDADEMAE` bate com a idade calculada por `DTNASCMAE` em 99,98% dos registros;
@@ -48,6 +50,7 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 - **`CONSPRENAT` vazio:** os 252 casos têm `CONSULTAS = 1` (nenhuma consulta), ou seja, o vazio quer dizer zero.
 
 **O problema crítico: o bairro.** Os arquivos públicos não trazem `CODBAIRES` nem nenhum outro campo de endereço. O único dado territorial é o município. Sem o bairro não há análise por bairro nem por região do OP. Isso está em aberto em `decisoes.md` ("Fonte do bairro de residência"):
+
 - o pedido à SMS foi enviado pelo GAT05 em 2026-10-17;
 - até a resposta, os nascimentos entram no registro "Não informado".
 
@@ -69,6 +72,7 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
   - **desenho:** 99,6% de sobreposição mediana.
 
   Por isso a tabela de setores censitários saiu do modelo (decisão de 2026-10-18).
+
 - **Código:** o do IBGE é diferente do código oficial. A tabela `bairro` guarda os dois.
 - **Variáveis por bairro:**
   - mulheres de 15–19 anos, que são o denominador da taxa;
