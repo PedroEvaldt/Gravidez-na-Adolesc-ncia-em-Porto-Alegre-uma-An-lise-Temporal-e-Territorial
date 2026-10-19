@@ -111,18 +111,19 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **2026-10-19:** o Pedro aprovou a lista do `modelo.md`.
 - [x] 17. Montar o DER conceitual, como figura para o artigo.
   - **2026-10-19:** a figura está em `docs/figuras/der_conceitual.png` (e `.svg`), na notação de Heuser, gerada por `docs/figuras/gerar_der.py`. A leitura e as diferenças para o modelo lógico estão em `modelo.md`.
-- [ ] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
+- [x] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
   - **2026-10-19:** antes do modelo, duas decisões confirmadas pelo Pedro (`decisoes.md`): geometrias em `EPSG:31982` e só o número de consultas (o `CONSULTAS` é a faixa do `CONSPRENAT` em 100% dos registros e feria a 3FN).
   - **2026-10-19:** o modelo lógico está em `modelo.md`, com os `CHECK`, as FKs, os índices e a justificativa da 3FN. As restrições menos comuns foram testadas no banco. Aguarda a aprovação do Pedro, e a decisão de onde gravar os valores fixos, antes do `sql/ddl`.
+  - **2026-10-19:** o Pedro aprovou o modelo lógico e decidiu que os valores fixos (o "Não informado", os domínios e as faixas) são gravados pelo próprio `sql/ddl` (`decisoes.md`).
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
 - [ ] 20. Escrever `sql/ddl/02_dominios.sql`.
-- [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro` e o registro "Não informado".
+- [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro`, que aponta para o "Não informado" quando não há bairro.
 - [ ] 22. Escrever `sql/ddl/04_indicadores.sql`, para os indicadores do Censo por bairro (IBGE).
 
 ## Fase 6 — ETL
 
-- [ ] 23. Carregar o território: regiões, bairros com geometria e o registro "Não informado".
-- [ ] 24. Carregar os domínios.
+- [ ] 23. Carregar o território: regiões e bairros com geometria. O registro "Não informado" já vem do `sql/ddl` (`decisoes.md`, 2026-10-19).
+- [ ] 24. Conferir os domínios e as faixas, que o `sql/ddl` já grava (`decisoes.md`, 2026-10-19).
 - [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária e a faixa de consultas também são calculadas em view, e o `CONSPRENAT` vazio vira 0 (`decisoes.md`, 2026-10-18 e 2026-10-19).
 - [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS.
 - [ ] 27. Censo: carregar por bairro (os temas, a renda e o entorno) e a população em favelas somada dos setores, com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.

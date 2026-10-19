@@ -184,3 +184,18 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
   - sai a FK `cod_faixa_consultas` de `nascimento`, e `faixa_consultas` ganha o mínimo e o máximo de cada faixa;
   - o tratamento do `CONSPRENAT` vazio, que estava em aberto para a etapa 25, fica resolvido;
   - o indicador de pré-natal insuficiente (menos de 7 consultas) usa o número.
+
+### Valores fixos gravados pelo `sql/ddl`
+
+- **Decisão:** os valores que não vêm de nenhum arquivo são gravados com `INSERT` nos próprios arquivos de `sql/ddl/`, e o banco já sobe com eles:
+  - o bairro "Não informado" (`id_bairro = 0`), em `01_territorio.sql`;
+  - os domínios (escolaridade, raça/cor e tipo de parto) e as faixas (etária e de consultas), em `02_dominios.sql`.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:**
+  - são constantes do dicionário do SINASC e de decisões do grupo, e não dados de uma fonte;
+  - com eles no esquema, a FK `nascimento.id_bairro`, que tem 0 como padrão, funciona desde o primeiro `INSERT`;
+  - os testes do esquema conferem os valores junto com as tabelas.
+- **Alternativa descartada:** gravá-los pelo ETL, com as listas num módulo Python (a etapa 24 original, "Carregar os domínios").
+- **Consequências:**
+  - a etapa 24 vira só uma conferência;
+  - mudar um domínio ou uma faixa é mudar o arquivo `.sql` e recriar o banco, como qualquer outra mudança de esquema.

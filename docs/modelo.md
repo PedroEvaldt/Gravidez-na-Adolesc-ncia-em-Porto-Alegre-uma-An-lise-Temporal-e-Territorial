@@ -2,7 +2,7 @@
 
 Entidades, atributos e relacionamentos do banco: a lista da etapa 16, o DER conceitual (etapa 17) e o modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
-**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`). Nada disto está em `sql/ddl` ainda.
+**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`), e o Pedro aprovou o modelo lógico (etapa 18).
 
 ## Visão geral
 
@@ -142,7 +142,9 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 
 ## Modelo lógico (etapa 18)
 
-São as tabelas do PostgreSQL, em 3FN. É o que os arquivos de `sql/ddl/` vão criar nas etapas 19 a 22. As construções menos comuns (faixas sem sobreposição, `ano` gerado e as restrições de geometria) foram testadas no banco do projeto em 2026-10-19.
+São as tabelas do PostgreSQL, em 3FN. É o que os arquivos de `sql/ddl/` criam nas etapas 19 a 22. As construções menos comuns (faixas sem sobreposição, `ano` gerado e as restrições de geometria) foram testadas no banco do projeto em 2026-10-19.
+
+**Valores fixos:** o "Não informado", os domínios e as faixas são gravados pelos próprios arquivos de `sql/ddl/` (`decisoes.md`, 2026-10-19). O "Não informado" fica em `01_territorio.sql`, e os domínios e as faixas em `02_dominios.sql`.
 
 ### Território (`01_territorio.sql`)
 
@@ -272,11 +274,6 @@ Ficam sem índice:
 ## Em aberto
 
 - **Pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.
-- **Onde gravar os valores fixos (proposta do Claude):** o "Não informado", os domínios e as faixas não vêm de arquivo. São constantes do dicionário do SINASC e de decisões do grupo. A proposta é gravá-los com `INSERT` nos próprios arquivos de `sql/ddl/`, para o banco já subir com eles:
-  - o "Não informado" em `01_territorio.sql`;
-  - os domínios e as faixas em `02_dominios.sql`.
-
-  Assim a etapa 24 ("Carregar os domínios") vira só uma conferência.
 
 ## Diagrama (dbdiagram.io)
 
@@ -285,7 +282,7 @@ Para ver o diagrama, cole o código em [dbdiagram.io](https://dbdiagram.io). O t
 ```dbml
 Project gravidez_adolescencia_poa {
   database_type: 'PostgreSQL'
-  Note: 'Modelo lógico da etapa 18 (2026-10-19). Restrições CHECK e EXCLUDE estão no modelo.md.'
+  Note: 'Modelo lógico da etapa 18, aprovado em 2026-10-19. Restrições CHECK e EXCLUDE estão no modelo.md.'
 }
 
 // ---------- Território (mapas do ObservaPOA, código do IBGE) ----------
