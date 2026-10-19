@@ -6,7 +6,10 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 pytestmark = pytest.mark.banco
 
-TABELAS = {"regiao_op", "bairro"}
+TABELAS = {
+    "regiao_op", "bairro",
+    "escolaridade_mae", "raca_cor", "tipo_parto", "faixa_etaria", "faixa_consultas",
+}
 
 # um quadrado de 1 km em UTM 22S, dentro de Porto Alegre
 QUADRADO = (
@@ -116,3 +119,74 @@ def test_geometria_em_outro_srid_e_recusada(banco_novo):
             "INSERT INTO regiao_op VALUES (1, 'Humaitá/Navegantes', "
             "ST_GeomFromText('MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)))', 10665))"
         ))
+
+
+# ---------- domínios e faixas (02_dominios.sql) ----------
+
+DOMINIOS = {
+    "escolaridade_mae": {
+        0: "Sem escolaridade", 1: "Fundamental I", 2: "Fundamental II", 3: "Médio",
+        4: "Superior incompleto", 5: "Superior completo",
+    },
+    "raca_cor": {1: "Branca", 2: "Preta", 3: "Amarela", 4: "Parda", 5: "Indígena"},
+    "tipo_parto": {1: "Vaginal", 2: "Cesário"},
+    "faixa_etaria": {
+        1: ("10–14", 10, 14), 2: ("15–19", 15, 19), 3: ("20–34", 20, 34), 4: ("35+", 35, None),
+    },
+    "faixa_consultas": {
+        1: ("Nenhuma", 0, 0), 2: ("De 1 a 3", 1, 3), 3: ("De 4 a 6", 4, 6),
+        4: ("Sete ou mais", 7, None),
+    },
+}
+
+# tabela de faixa → colunas (mínimo, máximo) e os valores que precisam de faixa. As idades
+# abaixo de 10 ficam sem faixa de propósito: não existem em POA (dados.md).
+FAIXAS = {
+    "faixa_etaria": ("idade_min", "idade_max", range(10, 66)),
+    "faixa_consultas": ("consultas_min", "consultas_max", range(0, 99)),
+}
+
+
+@pytest.mark.parametrize("tabela", DOMINIOS)
+def test_dominios_vem_gravados(banco_novo, tabela):
+    """Protege os códigos do dicionário do SINASC e as faixas decididas pelo grupo."""
+    with banco_novo.connect() as conexao:
+        linhas = conexao.execute(text(f"SELECT * FROM {tabela} ORDER BY 1")).all()
+    gravado = {
+        linha[0]: linha[1] if len(linha) == 2 else tuple(linha[1:]) for linha in linhas
+    }
+    assert gravado == DOMINIOS[tabela]
+
+
+@pytest.mark.parametrize("tabela", FAIXAS)
+def test_cada_valor_cai_em_uma_faixa_so(banco_novo, tabela):
+    """Protege as views: nenhum nascimento fica sem faixa ou é contado em duas."""
+    minimo, maximo, valores = FAIXAS[tabela]
+    with banco_novo.connect() as conexao:
+        contagem = dict(conexao.execute(text(f"""
+            SELECT v, count(f.*)
+            FROM generate_series(0, 120) AS v
+            LEFT JOIN {tabela} f ON v <@ int4range(f.{minimo}, f.{maximo}, '[]')
+            GROUP BY v
+        """)).all())
+    assert [v for v in valores if contagem[v] != 1] == []
+
+
+@pytest.mark.parametrize("tabela", FAIXAS)
+def test_faixa_sobreposta_e_recusada(banco_novo, tabela):
+    """Protege o EXCLUDE: uma faixa nova que invade outra não entra."""
+    recusa(
+        banco_novo,
+        f"{tabela}_sem_sobreposicao",
+        f"INSERT INTO {tabela} VALUES (9, 'Invade', 5, 12)",
+    )
+
+
+@pytest.mark.parametrize("tabela", FAIXAS)
+def test_faixa_com_maximo_menor_que_minimo_e_recusada(banco_novo, tabela):
+    """Protege contra faixas digitadas ao contrário, que ficariam vazias."""
+    recusa(
+        banco_novo,
+        f"{tabela}_limites_check",
+        f"INSERT INTO {tabela} VALUES (9, 'Invertida', 90, 80)",
+    )

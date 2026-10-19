@@ -92,7 +92,7 @@ Uma linha por nascido vivo. A mãe não é entidade: os dados dela são atributo
 | `faixa_etaria`     | `id_faixa_etaria` (PK), `rotulo`, `idade_min`, `idade_max` | 10–14, 15–19, 20–34, 35+ (`idade_max` nulo)                                                                |
 
 - Os códigos são os do dicionário do SINASC (`dados.md`), e o código de ignorado não entra: ele vira `NULL` no nascimento.
-- `faixa_etaria` e `faixa_consultas` não têm FK. As views ligam cada nascimento pela idade (`idade_mae BETWEEN idade_min AND idade_max`) e pelo número de consultas. Assim as faixas ficam num lugar só, e mudar uma faixa não exige recarregar nada. Os códigos de `faixa_consultas` são os do `CONSULTAS` do SINASC, para bater com as tabulações do DATASUS.
+- `faixa_etaria` e `faixa_consultas` não têm FK. As views ligam cada nascimento pela idade (`idade_mae <@ int4range(idade_min, idade_max, '[]')`) e pelo número de consultas. O `int4range` trata o máximo nulo como sem limite; um `BETWEEN` deixaria a faixa 35+ vazia. Assim as faixas ficam num lugar só, e mudar uma faixa não exige recarregar nada. Os códigos de `faixa_consultas` são os do `CONSULTAS` do SINASC, para bater com as tabulações do DATASUS.
 
 ### `variavel_censo` e `censo_bairro`
 

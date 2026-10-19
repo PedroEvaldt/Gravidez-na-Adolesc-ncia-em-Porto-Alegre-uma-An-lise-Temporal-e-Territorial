@@ -117,7 +117,8 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **2026-10-19:** o Pedro aprovou o modelo lógico e decidiu que os valores fixos (o "Não informado", os domínios e as faixas) são gravados pelo próprio `sql/ddl` (`decisoes.md`).
 - [x] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
   - **2026-10-19:** o arquivo cria `regiao_op` e `bairro` e grava o "Não informado". O esquema subiu limpo no container (`docker compose down -v` e `up`). Os testes ficam em `tests/test_ddl.py` e rodam num banco temporário (`teste_ddl`), criado do zero por `criar_esquema` (`etl/banco.py`), que o comando de reconstrução da etapa 29 vai reaproveitar.
-- [ ] 20. Escrever `sql/ddl/02_dominios.sql`.
+- [x] 20. Escrever `sql/ddl/02_dominios.sql`.
+  - **2026-10-19:** cria e grava os 3 domínios e as 2 faixas. Os testes conferem os valores, que cada idade de 10 a 65 e cada número de consultas de 0 a 98 cai em uma faixa só, e que uma faixa sobreposta ou invertida é recusada.
 - [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro`, que aponta para o "Não informado" quando não há bairro.
 - [ ] 22. Escrever `sql/ddl/04_indicadores.sql`, para os indicadores do Censo por bairro (IBGE).
 
