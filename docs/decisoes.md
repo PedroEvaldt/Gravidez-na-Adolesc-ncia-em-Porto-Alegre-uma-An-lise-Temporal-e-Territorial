@@ -149,3 +149,24 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Consequências:**
   - a etapa 25 continua definindo a regra do atraso escolar, mas a escreve em SQL;
   - os testes dessas regras passam a ser testes de view, comparados com casos calculados à mão.
+
+## Decididas em 2026-10-19
+
+### Geometrias em SIRGAS 2000 / UTM 22S (`EPSG:31982`)
+
+- **Decisão:** os mapas do ObservaPOA, que vêm no TM-POA (`EPSG:10665`), são convertidos na carga para `EPSG:31982`. As colunas de geometria são `geometry(MultiPolygon, 31982)`.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:**
+  - o PostGIS do projeto não conhece o `EPSG:10665`, e `ST_Transform` falha com ele (`dados.md`);
+  - o `EPSG:31982` já está na `spatial_ref_sys`, mede em metros e é a zona UTM de Porto Alegre;
+  - a conversão é feita pelo geopandas, que conhece o `EPSG:10665`.
+- **Conferência (2026-10-19):**
+  - a área total passa de 472,28 para 471,91 km². A diferença é de no máximo 0,079% por bairro, que é a deformação de escala da UTM;
+  - nenhuma geometria fica inválida;
+  - converter de volta para `EPSG:10665` devolve as coordenadas originais (desvio menor que 1 nanômetro).
+- **Alternativas descartadas:**
+  - registrar o `EPSG:10665` na `spatial_ref_sys`: os mapas ficariam como vieram, mas a definição do sistema teria que ser mantida à mão no banco;
+  - converter para `EPSG:4674` (latitude e longitude): medir área exigiria converter de novo a cada consulta.
+- **Consequências:**
+  - áreas calculadas no banco diferem em até 0,08% das do ObservaPOA;
+  - se o Power BI precisar de latitude e longitude, as views convertem com `ST_Transform(geom, 4326)`.

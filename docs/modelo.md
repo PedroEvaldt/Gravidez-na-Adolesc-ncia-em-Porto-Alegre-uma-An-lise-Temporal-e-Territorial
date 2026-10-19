@@ -142,7 +142,7 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 
 ## Em aberto para a etapa 18
 
-- **Sistema de coordenadas:** o PostGIS não conhece o `EPSG:10665` dos mapas (`dados.md`). As opções são registrar o sistema no `00_extensoes.sql`, ou converter na carga para `EPSG:4674` (SIRGAS 2000) ou `EPSG:31982` (UTM 22S).
+- ~~**Sistema de coordenadas**~~: decidido em 2026-10-19. As geometrias são convertidas na carga para `EPSG:31982` (`decisoes.md`).
 - **`CONSPRENAT` vazio e pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.
 
 ## Diagrama (dbdiagram.io)

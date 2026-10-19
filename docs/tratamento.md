@@ -47,6 +47,13 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **Efeito:** a menor fatia na região atribuída é de 97,8%. Na prática, nenhum bairro tem população relevante fora da sua região.
 - **Situação:** aplicada e confirmada pelo Pedro em 2026-10-18.
 
+### Sistema de coordenadas dos mapas
+
+- **Regra:** na carga, os bairros e as regiões do OP são unidos por código (`dissolve`), convertidos de `EPSG:10665` para `EPSG:31982` e gravados como `MultiPolygon`, mesmo quando o resultado tem uma parte só.
+- **Motivo:** o PostGIS não conhece o `EPSG:10665` (`decisoes.md`, 2026-10-19). Depois de unir as partes, 92 bairros e 14 regiões ficam como `Polygon`, e a coluna aceita um tipo só.
+- **Efeito:** a área de cada bairro muda no máximo 0,079%. Nenhuma geometria fica inválida.
+- **Situação:** decidida em 2026-10-19. Será aplicada na etapa 23.
+
 ### Normalização de nomes de bairro
 
 - **Regra:** `etl/normalizacao.py::normalizar_nome` gera uma chave de comparação, aplicando, nesta ordem:
