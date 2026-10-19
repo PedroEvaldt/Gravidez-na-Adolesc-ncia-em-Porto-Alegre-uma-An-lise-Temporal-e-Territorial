@@ -119,7 +119,9 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **2026-10-19:** o arquivo cria `regiao_op` e `bairro` e grava o "Não informado". O esquema subiu limpo no container (`docker compose down -v` e `up`). Os testes ficam em `tests/test_ddl.py` e rodam num banco temporário (`teste_ddl`), criado do zero por `criar_esquema` (`etl/banco.py`), que o comando de reconstrução da etapa 29 vai reaproveitar.
 - [x] 20. Escrever `sql/ddl/02_dominios.sql`.
   - **2026-10-19:** cria e grava os 3 domínios e as 2 faixas. Os testes conferem os valores, que cada idade de 10 a 65 e cada número de consultas de 0 a 98 cai em uma faixa só, e que uma faixa sobreposta ou invertida é recusada.
-- [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro`, que aponta para o "Não informado" quando não há bairro.
+- [x] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro`, que aponta para o "Não informado" quando não há bairro.
+  - **2026-10-19:** os testes conferem que um nascimento sem bairro vai para o 0, que o `ano` sai da data e não pode ser gravado à mão, que `(ano, contador)` não se repete, que cada código de ignorado é recusado e que os extremos reais de POA são aceitos.
+  - **Para a etapa 26:** o `id_nascimento` é numerado pelo banco na ordem de inserção. A carga deve inserir em ordem de `(ano, contador)`, para o banco reconstruído sair igual.
 - [ ] 22. Escrever `sql/ddl/04_indicadores.sql`, para os indicadores do Censo por bairro (IBGE).
 
 ## Fase 6 — ETL
@@ -127,7 +129,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [ ] 23. Carregar o território: regiões e bairros com geometria. O registro "Não informado" já vem do `sql/ddl` (`decisoes.md`, 2026-10-19).
 - [ ] 24. Conferir os domínios e as faixas, que o `sql/ddl` já grava (`decisoes.md`, 2026-10-19).
 - [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária e a faixa de consultas também são calculadas em view, e o `CONSPRENAT` vazio vira 0 (`decisoes.md`, 2026-10-18 e 2026-10-19).
-- [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS.
+- [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS, inserindo em ordem de `(ano, contador)` (ver a nota da etapa 21).
 - [ ] 27. Censo: carregar por bairro (os temas, a renda e o entorno) e a população em favelas somada dos setores, com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.
 - [x] 28. ~~ObservaPOA: carregar os indicadores por bairro.~~
   - **2026-10-18:** dispensada. Os dados por bairro vêm do IBGE, e o ObservaPOA fornece só os mapas, carregados na etapa 23 (`decisoes.md`).

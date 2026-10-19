@@ -9,6 +9,7 @@ pytestmark = pytest.mark.banco
 TABELAS = {
     "regiao_op", "bairro",
     "escolaridade_mae", "raca_cor", "tipo_parto", "faixa_etaria", "faixa_consultas",
+    "nascimento",
 }
 
 # um quadrado de 1 km em UTM 22S, dentro de Porto Alegre
@@ -190,3 +191,87 @@ def test_faixa_com_maximo_menor_que_minimo_e_recusada(banco_novo, tabela):
         f"{tabela}_limites_check",
         f"INSERT INTO {tabela} VALUES (9, 'Invertida', 90, 80)",
     )
+
+
+# ---------- nascimentos (03_nascimento.sql) ----------
+
+
+def nascimento(**colunas):
+    """INSERT de um nascimento de 2021 com contador 10, mais as colunas dadas."""
+    colunas = {"data_nascimento": "'2021-03-15'", "contador": "10", **colunas}
+    return f"INSERT INTO nascimento ({', '.join(colunas)}) VALUES ({', '.join(colunas.values())})"
+
+
+def test_nascimento_sem_bairro_vai_para_o_nao_informado(banco_novo):
+    """Protege o padrão 0 do bairro e o ano calculado pelo próprio banco."""
+    with banco_novo.connect() as conexao:
+        linha = conexao.execute(text(nascimento() + " RETURNING ano, id_bairro")).one()
+    assert tuple(linha) == (2021, 0)
+
+
+def test_ano_nao_pode_ser_gravado_a_mao(banco_novo):
+    """Protege a coluna gerada: ninguém grava um ano diferente da data."""
+    with banco_novo.connect() as conexao, pytest.raises(DBAPIError, match='column "ano"'):
+        conexao.execute(text(nascimento(ano="2020")))
+
+
+def test_mesmo_contador_no_mesmo_ano_e_recusado(banco_novo):
+    """Protege a chave natural (ano, contador): recarregar um ano não duplica nascimentos."""
+    recusa(
+        banco_novo,
+        "nascimento_ano_contador_key",
+        nascimento(data_nascimento="'2022-01-01'"),  # o mesmo contador em outro ano é aceito
+        nascimento(),
+        nascimento(data_nascimento="'2021-12-31'"),
+    )
+
+
+@pytest.mark.parametrize(
+    ("coluna", "valor", "restricao"),
+    [
+        ("idade_mae", "99", "nascimento_idade_mae_check"),
+        ("idade_mae", "0", "nascimento_idade_mae_check"),
+        ("serie_escolar_mae", "9", "nascimento_serie_escolar_mae_check"),
+        ("consultas_prenatal", "99", "nascimento_consultas_prenatal_check"),
+        ("semanas_gestacao", "99", "nascimento_semanas_gestacao_check"),
+        ("peso_g", "0", "nascimento_peso_g_check"),
+        ("peso_g", "9999", "nascimento_peso_g_check"),
+        ("cnes_estabelecimento", "'123'", "nascimento_cnes_estabelecimento_check"),
+        ("contador", "0", "nascimento_contador_check"),
+        ("cod_escolaridade", "9", "nascimento_cod_escolaridade_fkey"),
+        ("cod_raca_cor", "9", "nascimento_cod_raca_cor_fkey"),
+        ("cod_tipo_parto", "9", "nascimento_cod_tipo_parto_fkey"),
+        ("id_bairro", "999", "nascimento_id_bairro_fkey"),
+    ],
+)
+def test_codigo_de_ignorado_e_recusado(banco_novo, coluna, valor, restricao):
+    """Protege contra a carga gravar o código de ignorado (ou um código inexistente) como valor."""
+    recusa(banco_novo, restricao, nascimento(**{coluna: valor}))
+
+
+def test_extremos_de_poa_sao_aceitos(banco_novo):
+    """Protege contra limites apertados demais: os extremos reais de 2017–2024 entram (dados.md)."""
+    comum = {"cod_escolaridade": "2", "cod_raca_cor": "4", "cod_tipo_parto": "1"}
+    aceita(
+        banco_novo,
+        nascimento(idade_mae="12", serie_escolar_mae="1", consultas_prenatal="0",
+                   semanas_gestacao="19", peso_g="100", cnes_estabelecimento="'2237571'", **comum),
+        nascimento(contador="11", idade_mae="56", serie_escolar_mae="8", consultas_prenatal="41",
+                   semanas_gestacao="45", peso_g="6035", **comum),
+    )
+
+
+def test_bairro_com_nascimentos_nao_pode_ser_apagado(banco_novo):
+    """Protege a FK sem cascata: apagar o "Não informado" não leva os nascimentos junto."""
+    recusa(
+        banco_novo,
+        "nascimento_id_bairro_fkey",
+        nascimento(),
+        "DELETE FROM bairro WHERE id_bairro = 0",
+    )
+
+
+def test_indice_bairro_ano_existe(banco_novo):
+    """Protege o índice das análises territoriais, que as views por bairro e região usam."""
+    indices = inspect(banco_novo).get_indexes("nascimento")
+    assert ["id_bairro", "ano"] in [indice["column_names"] for indice in indices]
