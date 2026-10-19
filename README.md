@@ -25,7 +25,9 @@ O código Python se conecta ao banco por `etl/banco.py`, que lê as credenciais 
 | `docker compose down` | desliga o banco e **mantém** os dados |
 | `docker compose down -v` | desliga e **apaga** os dados; no próximo `up`, os scripts de `sql/ddl/` rodam de novo |
 
-Os arquivos de `sql/ddl/` só rodam quando o volume do banco está vazio. Depois de mudar um deles, use `docker compose down -v` e suba de novo.
+Os arquivos de `sql/ddl/` só rodam quando o volume do banco está vazio. Depois de mudar um deles, use `docker compose down -v` e suba de novo. Se você esquecer, o teste `test_banco_do_compose_tem_o_esquema_atual` avisa.
+
+Os testes do esquema (`tests/test_ddl.py`) não mexem no banco do projeto: eles criam um banco temporário, `teste_ddl`, no mesmo servidor, aplicam o `sql/ddl/` do zero e o apagam no fim.
 
 ## Organização
 
