@@ -2,12 +2,12 @@
 
 Entidades, atributos e relacionamentos do banco, com o DER conceitual (etapa 17). É a base do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
-**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. Nada disto está em `sql/ddl` ainda.
+**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`). Nada disto está em `sql/ddl` ainda.
 
 ## Visão geral
 
 ```
-regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, raça/cor, consultas, parto)
+regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, raça/cor, parto)
                       1──N censo_bairro N──1 variavel_censo
                       1──N estabelecimento 1──N nascimento   (opcional, etapa 37)
 ```
@@ -17,8 +17,8 @@ regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, 
 | `regiao_op`                                                     | Região do Orçamento Participativo                       | 17               | ObservaPOA (`rop.zip`)                               |
 | `bairro`                                                        | Bairro oficial, mais o registro "Não informado"         | 95               | ObservaPOA (`bairros_vigentes.zip`) e código do IBGE |
 | `nascimento`                                                    | Um nascido vivo de mãe residente em POA, de 2017 a 2024 | 122.621          | SINASC                                               |
-| `escolaridade_mae`, `raca_cor`, `faixa_consultas`, `tipo_parto` | Domínios: o significado de cada código do SINASC        | de 2 a 6 cada    | dicionário do SINASC                                 |
-| `faixa_etaria`                                                  | As faixas da mãe: 10–14, 15–19, 20–34 e 35+             | 4                | decisão do grupo                                     |
+| `escolaridade_mae`, `raca_cor`, `tipo_parto`                    | Domínios: o significado de cada código do SINASC        | de 2 a 6 cada    | dicionário do SINASC                                 |
+| `faixa_etaria`, `faixa_consultas`                               | Faixas usadas nas views: idade da mãe e consultas       | 4 cada           | decisão do grupo; dicionário do SINASC               |
 | `variavel_censo`                                                | Uma variável do Censo por bairro, com tema e descrição  | cerca de 3.500   | dicionários do IBGE                                  |
 | `censo_bairro`                                                  | O valor de uma variável num bairro                      | cerca de 330 mil | Censo 2022 por bairro                                |
 | `estabelecimento`                                               | Estabelecimento de saúde (opcional)                     | —                | CNES                                                 |
@@ -61,8 +61,7 @@ Uma linha por nascido vivo. A mãe não é entidade: os dados dela são atributo
 | `cod_escolaridade` (FK)    | inteiro pequeno | sim  | `ESCMAE2010`                         |
 | `serie_escolar_mae`        | inteiro pequeno | sim  | `SERIESCMAE`                         |
 | `cod_raca_cor` (FK)        | inteiro pequeno | sim  | `RACACORMAE`                         |
-| `cod_faixa_consultas` (FK) | inteiro pequeno | sim  | `CONSULTAS`                          |
-| `consultas_prenatal`       | inteiro pequeno | sim  | `CONSPRENAT`                         |
+| `consultas_prenatal`       | inteiro pequeno | sim  | `CONSPRENAT` (vazio vira 0)          |
 | `semanas_gestacao`         | inteiro pequeno | sim  | `SEMAGESTAC`                         |
 | `peso_g`                   | inteiro pequeno | sim  | `PESO`                               |
 | `cod_tipo_parto` (FK)      | inteiro pequeno | sim  | `PARTO`                              |
@@ -72,10 +71,11 @@ Uma linha por nascido vivo. A mãe não é entidade: os dados dela são atributo
 - **Índice:** `(id_bairro, ano)`, o filtro das análises territoriais.
 - **Nulos:** os códigos de ignorado viram `NULL` na carga (`tratamento.md`).
 - **`ano` gerado:** ele repete a informação de `data_nascimento`. Por isso é uma coluna gerada pelo próprio Postgres (`GENERATED ALWAYS AS ... STORED`), que nunca fica diferente da data.
-- **Duas colunas de consultas:** `CONSULTAS` é `CONSPRENAT` agrupada, mas não é redundante. Nos 252 casos com `CONSPRENAT` vazio, só ela diz que não houve consulta, e o indicador de pré-natal insuficiente (menos de 7 consultas) usa a faixa.
-- **Calculados nas views, não gravados:** faixa etária e atraso escolar (decisão de 2026-10-18).
-- **Colunas do SINASC que ficam de fora** (49 das 61):
+- **Só o número de consultas:** `CONSULTAS` é a faixa de `CONSPRENAT` em todos os registros, então não é guardada (decisão de 2026-10-19). O `CONSPRENAT` vazio vira 0, porque esses registros têm `CONSULTAS` = nenhuma.
+- **Calculados nas views, não gravados:** faixa etária, faixa de consultas e atraso escolar (decisões de 2026-10-18 e 2026-10-19).
+- **Colunas do SINASC que ficam de fora** (50 das 61):
   - `CODMUNRES`: é sempre 431490, o recorte;
+  - `CONSULTAS`: é a faixa de `CONSPRENAT`;
   - `ESCMAEAGR1`: é calculada a partir de `ESCMAE2010` e `SERIESCMAE`. A antiga `ESCMAE` também fica de fora;
   - `DTNASCMAE`: a idade já está em `IDADEMAE`, que bate com a data em 99,98%, e a data de nascimento da mãe identifica mais do que o projeto precisa;
   - dados do recém-nascido (sexo, Apgar, anomalias), administrativos (lote, versão, datas de cadastro e recebimento) e da mãe que nenhum indicador usa (estado civil, ocupação, naturalidade, filhos anteriores);
@@ -87,12 +87,12 @@ Uma linha por nascido vivo. A mãe não é entidade: os dados dela são atributo
 | ------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `escolaridade_mae` | `cod_escolaridade` (PK), `descricao`                       | 0 Sem escolaridade, 1 Fundamental I, 2 Fundamental II, 3 Médio, 4 Superior incompleto, 5 Superior completo |
 | `raca_cor`         | `cod_raca_cor` (PK), `descricao`                           | 1 Branca, 2 Preta, 3 Amarela, 4 Parda, 5 Indígena                                                          |
-| `faixa_consultas`  | `cod_faixa_consultas` (PK), `descricao`                    | 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais                                                          |
+| `faixa_consultas`  | `cod_faixa_consultas` (PK), `descricao`, `consultas_min`, `consultas_max` | 1 Nenhuma (0), 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais (`consultas_max` nulo)                     |
 | `tipo_parto`       | `cod_tipo_parto` (PK), `descricao`                         | 1 Vaginal, 2 Cesário                                                                                       |
 | `faixa_etaria`     | `id_faixa_etaria` (PK), `rotulo`, `idade_min`, `idade_max` | 10–14, 15–19, 20–34, 35+ (`idade_max` nulo)                                                                |
 
 - Os códigos são os do dicionário do SINASC (`dados.md`), e o código de ignorado não entra: ele vira `NULL` no nascimento.
-- `faixa_etaria` não tem FK. As views ligam cada nascimento pela idade (`idade_mae BETWEEN idade_min AND idade_max`). Assim as faixas ficam num lugar só, e mudar uma faixa não exige recarregar nada.
+- `faixa_etaria` e `faixa_consultas` não têm FK. As views ligam cada nascimento pela idade (`idade_mae BETWEEN idade_min AND idade_max`) e pelo número de consultas. Assim as faixas ficam num lugar só, e mudar uma faixa não exige recarregar nada. Os códigos de `faixa_consultas` são os do `CONSULTAS` do SINASC, para bater com as tabulações do DATASUS.
 
 ### `variavel_censo` e `censo_bairro`
 
@@ -135,15 +135,15 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 **O que o conceitual mostra diferente do banco.** O DER descreve o problema; o modelo lógico (etapa 18) decide como gravar. As diferenças são:
 - **Bairro desconhecido:** no DER, o nascimento tem `(0,1)` bairro. No banco, isso vira o registro "Não informado", e a FK fica `NOT NULL`;
 - **Identificador do nascimento:** no DER é `(ano, contador)`, que é o que identifica um nascimento no SINASC. No banco, `id_nascimento` é a chave primária, e `(ano, contador)` fica como chave única. O ano sai da data de nascimento;
-- **Domínios:** cada relacionamento com Escolaridade, Raça/cor, Faixa de consultas e Tipo de parto vira uma FK em `nascimento`;
+- **Domínios:** cada relacionamento com Escolaridade, Raça/cor e Tipo de parto vira uma FK em `nascimento`;
 - **Censo 2022:** é um relacionamento N:N entre Bairro e Variável do Censo, com o atributo `valor`. No banco, ele vira a tabela `censo_bairro`;
-- **Faixa etária:** não tem relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe;
+- **Faixa etária e faixa de consultas:** não têm relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe ou pelo número de consultas;
 - **Estabelecimento:** tracejado porque é opcional (etapa 37). Sem ele, o código CNES fica só como coluna de `nascimento`.
 
 ## Em aberto para a etapa 18
 
 - ~~**Sistema de coordenadas**~~: decidido em 2026-10-19. As geometrias são convertidas na carga para `EPSG:31982` (`decisoes.md`).
-- **`CONSPRENAT` vazio e pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.
+- **Pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo. O `CONSPRENAT` vazio foi decidido em 2026-10-19: vira 0.
 
 ## Diagrama (dbdiagram.io)
 
@@ -188,9 +188,11 @@ Table raca_cor {
 }
 
 Table faixa_consultas {
-  cod_faixa_consultas smallint [pk]
+  cod_faixa_consultas smallint [pk, note: 'código do CONSULTAS no SINASC']
   descricao varchar(20) [not null]
-  Note: 'CONSULTAS: 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais'
+  consultas_min smallint [not null]
+  consultas_max smallint [note: 'NULL = sem limite (7 ou mais)']
+  Note: 'Sem FK: as views ligam pelo número (consultas_prenatal entre consultas_min e consultas_max). 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais'
 }
 
 Table tipo_parto {
@@ -219,8 +221,7 @@ Table nascimento {
   cod_escolaridade smallint [ref: > escolaridade_mae.cod_escolaridade, note: 'ESCMAE2010']
   serie_escolar_mae smallint [note: 'SERIESCMAE; NULL também quando não se aplica']
   cod_raca_cor smallint [ref: > raca_cor.cod_raca_cor, note: 'RACACORMAE']
-  cod_faixa_consultas smallint [ref: > faixa_consultas.cod_faixa_consultas, note: 'CONSULTAS']
-  consultas_prenatal smallint [note: 'CONSPRENAT, número exato']
+  consultas_prenatal smallint [note: 'CONSPRENAT; vazio vira 0, 99 vira NULL']
   semanas_gestacao smallint [note: 'SEMAGESTAC']
   peso_g smallint [note: 'PESO, em gramas']
   cod_tipo_parto smallint [ref: > tipo_parto.cod_tipo_parto, note: 'PARTO']
@@ -229,7 +230,7 @@ Table nascimento {
     (ano, contador) [unique, note: 'chave natural: recarregar não duplica']
     (id_bairro, ano)
   }
-  Note: 'Todos os nascimentos de mães residentes em POA, 2017–2024. A mãe não é entidade. Faixa etária e atraso escolar são calculados nas views.'
+  Note: 'Todos os nascimentos de mães residentes em POA, 2017–2024. A mãe não é entidade. Faixas e atraso escolar são calculados nas views.'
 }
 
 // ---------- Censo 2022 por bairro (IBGE) ----------

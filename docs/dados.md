@@ -267,4 +267,4 @@ Os números abaixo somam os 122.621 nascimentos de POA de 2017 a 2024.
 
 - **Atraso escolar:** os dados permitem derivá-lo (`IDADEMAE` com `ESCMAE2010` e `SERIESCMAE`, ou `ESCMAEAGR1`). A regra (idade esperada para cada série) é decidida na etapa 25.
 - **Pesos implausíveis:** os 7 registros acima. O tratamento (manter ou anular) é decidido na etapa 25. O peso não entra em nenhum indicador do projeto.
-- **`CONSPRENAT` vazio:** a regra atual (`tratamento.md`) o transforma em `NULL`, mas o `CONSULTAS` mostra que ele quer dizer zero consultas. Trocar por 0 ou manter `NULL` é decidido na etapa 25. O indicador de pré-natal insuficiente usa o `CONSULTAS`, que não tem esse problema.
+- ~~**`CONSPRENAT` vazio**~~: decidido em 2026-10-19. Ele vira 0, e o `CONSULTAS` não é carregado (`decisoes.md`).

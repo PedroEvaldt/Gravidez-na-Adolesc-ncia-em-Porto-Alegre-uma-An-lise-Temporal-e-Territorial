@@ -121,7 +121,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 
 - [ ] 23. Carregar o território: regiões, bairros com geometria e o registro "Não informado".
 - [ ] 24. Carregar os domínios.
-- [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária também é calculada em view (`decisoes.md`, 2026-10-18).
+- [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária e a faixa de consultas também são calculadas em view, e o `CONSPRENAT` vazio vira 0 (`decisoes.md`, 2026-10-18 e 2026-10-19).
 - [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS.
 - [ ] 27. Censo: carregar por bairro (os temas, a renda e o entorno) e a população em favelas somada dos setores, com os valores marcados (`X` ou `.`) virando `NULL` e os decimais com vírgula ou com ponto.
 - [x] 28. ~~ObservaPOA: carregar os indicadores por bairro.~~

@@ -170,3 +170,17 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Consequências:**
   - áreas calculadas no banco diferem em até 0,08% das do ObservaPOA;
   - se o Power BI precisar de latitude e longitude, as views convertem com `ST_Transform(geom, 4326)`.
+
+### Só o número de consultas de pré-natal
+
+- **Decisão:** a tabela `nascimento` guarda só o número de consultas (`CONSPRENAT`). A faixa (`CONSULTAS`) não é carregada, e é calculada nas views pela tabela `faixa_consultas`, do mesmo jeito que a faixa etária. O `CONSPRENAT` vazio vira 0.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:**
+  - `CONSULTAS` é a faixa de `CONSPRENAT` em todos os 122.621 nascimentos (conferido em 2026-10-19). Ela bate nos 122.239 com número, os 252 com `CONSPRENAT` vazio têm `CONSULTAS = 1` (nenhuma) e os 130 com `CONSPRENAT = 99` têm `CONSULTAS = 9` (ignorado);
+  - guardar as duas seria uma dependência transitiva (número → faixa), que fere a 3ª forma normal;
+  - com o vazio virando 0, a faixa não traz nenhuma informação a mais.
+- **Alternativa descartada:** manter as duas colunas, como previa a lista da etapa 16, e justificar a redundância como fidelidade à fonte.
+- **Consequências:**
+  - sai a FK `cod_faixa_consultas` de `nascimento`, e `faixa_consultas` ganha o mínimo e o máximo de cada faixa;
+  - o tratamento do `CONSPRENAT` vazio, que estava em aberto para a etapa 25, fica resolvido;
+  - o indicador de pré-natal insuficiente (menos de 7 consultas) usa o número.

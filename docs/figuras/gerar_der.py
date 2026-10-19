@@ -161,9 +161,8 @@ def main():
     # Domínios do SINASC, embaixo
     dominios = [
         ("Escolaridade", "escolaridade\nda mãe", 130, 170),
-        ("Raça/cor", "raça/cor\nda mãe", 340, 140),
-        ("Faixa de consultas", "consultas de\npré-natal", 550, 170),
-        ("Tipo de parto", "via de\nparto", 760, 150),
+        ("Raça/cor", "raça/cor\nda mãe", 360, 140),
+        ("Tipo de parto", "via de\nparto", 590, 150),
     ]
     for i, (nome, rel_nome, x, largura) in enumerate(dominios):
         dominio = entidade(nome, x, 860, largura=largura)
@@ -172,6 +171,14 @@ def main():
         ligar(dominio, rel, "(0,1)", lado=-1)
         atributo(dominio, "código", 235, raio=65, identificador=True)
         atributo(dominio, "descrição", 305, raio=65)
+
+    # Faixa de consultas: como a faixa etária, ligada nas views pelo número de consultas
+    consultas = entidade("Faixa de consultas", 850, 860, largura=170)
+    linha(790, 493, consultas.x - 10, consultas.y - 23, PONTILHADO)
+    texto(800, 665, "pelo nº de consultas\n(calculada nas views)", 11, "end")
+    for nome, angulo, ident in [("código", 215, True), ("descrição", 245, False),
+                                ("mínimo", 295, False), ("máximo", 325, False)]:
+        atributo(consultas, nome, angulo, raio=70, identificador=ident)
 
     # Território, à direita
     bairro = entidade("Bairro", 1240, 470, largura=150)
