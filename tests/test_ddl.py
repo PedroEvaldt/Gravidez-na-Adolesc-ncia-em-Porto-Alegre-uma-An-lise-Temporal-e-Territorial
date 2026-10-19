@@ -9,7 +9,7 @@ pytestmark = pytest.mark.banco
 TABELAS = {
     "regiao_op", "bairro",
     "escolaridade_mae", "raca_cor", "tipo_parto", "faixa_etaria", "faixa_consultas",
-    "nascimento",
+    "nascimento", "variavel_censo", "censo_bairro",
 }
 
 # um quadrado de 1 km em UTM 22S, dentro de Porto Alegre
@@ -275,3 +275,42 @@ def test_indice_bairro_ano_existe(banco_novo):
     """Protege o índice das análises territoriais, que as views por bairro e região usam."""
     indices = inspect(banco_novo).get_indexes("nascimento")
     assert ["id_bairro", "ano"] in [indice["column_names"] for indice in indices]
+
+
+# ---------- Censo 2022 (04_indicadores.sql) ----------
+
+BAIRRO_101 = f"INSERT INTO bairro VALUES (101, '4314902001', 'Anchieta', 1, {QUADRADO})"
+VARIAVEL = "INSERT INTO variavel_censo VALUES ('V0001', 'basico', 'Total de pessoas')"
+
+
+def test_valor_suprimido_fica_nulo(banco_novo):
+    """Protege a regra de que o valor marcado pelo IBGE é gravado como NULL, e não recusado."""
+    aceita(
+        banco_novo, REGIAO_1, BAIRRO_101, VARIAVEL,
+        "INSERT INTO censo_bairro VALUES (101, 'V0001', NULL)",
+    )
+
+
+@pytest.mark.parametrize(
+    ("comando", "restricao"),
+    [
+        ("INSERT INTO censo_bairro VALUES (101, 'V0001', 1)", "censo_bairro_pkey"),
+        ("INSERT INTO censo_bairro VALUES (0, 'V0001', 1)", "censo_bairro_id_bairro_check"),
+        ("INSERT INTO censo_bairro VALUES (101, 'V9999', 1)", "censo_bairro_cod_variavel_fkey"),
+        ("INSERT INTO variavel_censo VALUES ('v0002', 'basico', 'x')", "variavel_censo_cod_variavel_check"),
+    ],
+)
+def test_censo_recusa_valor_repetido_e_codigos_errados(banco_novo, comando, restricao):
+    """Protege o formato longo: um valor por bairro e variável, só bairros reais e códigos em maiúsculas."""
+    recusa(
+        banco_novo, restricao,
+        REGIAO_1, BAIRRO_101, VARIAVEL,
+        "INSERT INTO censo_bairro VALUES (101, 'V0001', 1)",
+        comando,
+    )
+
+
+def test_indice_da_variavel_existe(banco_novo):
+    """Protege o índice que as views usam para buscar uma variável em todos os bairros."""
+    indices = inspect(banco_novo).get_indexes("censo_bairro")
+    assert ["cod_variavel"] in [indice["column_names"] for indice in indices]

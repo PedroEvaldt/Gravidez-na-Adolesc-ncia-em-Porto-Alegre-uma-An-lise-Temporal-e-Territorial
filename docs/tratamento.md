@@ -51,7 +51,7 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 ### Sistema de coordenadas dos mapas
 
 - **Regra:** na carga, os bairros e as regiões do OP são unidos por código (`dissolve`), convertidos de `EPSG:10665` para `EPSG:31982` e gravados como `MultiPolygon`, mesmo quando o resultado tem uma parte só.
-- **Motivo:** o PostGIS não conhece o `EPSG:10665` (`decisoes.md`, 2026-10-19). Depois de unir as partes, 92 bairros e 14 regiões ficam como `Polygon`, e a coluna aceita um tipo só.
+- **Motivo:** o PostGIS não conhece o `EPSG:10665` (`decisoes.md`, 2026-10-19). Depois de unir as partes, 92 bairros e 14 regiões ficam como `Polygon`. A coluna é `MultiPolygon`, e o PostGIS 3.6 até converte um `Polygon` sozinho ao gravar, mas a carga converte de forma explícita para não depender disso.
 - **Efeito:** a área de cada bairro muda no máximo 0,079%. Nenhuma geometria fica inválida.
 - **Situação:** decidida em 2026-10-19. Será aplicada na etapa 23.
 

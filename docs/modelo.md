@@ -2,7 +2,7 @@
 
 Entidades, atributos e relacionamentos do banco: a lista da etapa 16, o DER conceitual (etapa 17) e o modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
-**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`), e o Pedro aprovou o modelo lógico (etapa 18).
+**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`), e o Pedro aprovou o modelo lógico (etapa 18). O esquema está em `sql/ddl/` desde 2026-10-19 (etapas 19 a 22), testado em `tests/test_ddl.py`.
 
 ## Visão geral
 
