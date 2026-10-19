@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Entidades, atributos e relacionamentos do banco, com o DER conceitual (etapa 17). É a base do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
+Entidades, atributos e relacionamentos do banco: a lista da etapa 16, o DER conceitual (etapa 17) e o modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
 **Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. No mesmo dia, a faixa de consultas deixou de ser gravada (`decisoes.md`). Nada disto está em `sql/ddl` ainda.
 
@@ -140,10 +140,143 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 - **Faixa etária e faixa de consultas:** não têm relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe ou pelo número de consultas;
 - **Estabelecimento:** tracejado porque é opcional (etapa 37). Sem ele, o código CNES fica só como coluna de `nascimento`.
 
-## Em aberto para a etapa 18
+## Modelo lógico (etapa 18)
 
-- ~~**Sistema de coordenadas**~~: decidido em 2026-10-19. As geometrias são convertidas na carga para `EPSG:31982` (`decisoes.md`).
-- **Pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo. O `CONSPRENAT` vazio foi decidido em 2026-10-19: vira 0.
+São as tabelas do PostgreSQL, em 3FN. É o que os arquivos de `sql/ddl/` vão criar nas etapas 19 a 22. As construções menos comuns (faixas sem sobreposição, `ano` gerado e as restrições de geometria) foram testadas no banco do projeto em 2026-10-19.
+
+### Território (`01_territorio.sql`)
+
+**`regiao_op`**
+
+| Coluna | Tipo | Nulo | Restrição |
+|---|---|---|---|
+| `id_regiao_op` | `smallint` | não | PK |
+| `nome` | `varchar(40)` | não | `UNIQUE` |
+| `geom` | `geometry(MultiPolygon, 31982)` | não | `CHECK (ST_IsValid(geom))` |
+
+**`bairro`**
+
+| Coluna | Tipo | Nulo | Restrição |
+|---|---|---|---|
+| `id_bairro` | `smallint` | não | PK; 0 é o "Não informado" |
+| `codigo_ibge` | `char(10)` | sim | `UNIQUE`; `CHECK (codigo_ibge ~ '^4314902[0-9]{3}$')` |
+| `nome` | `varchar(60)` | não | `UNIQUE` |
+| `id_regiao_op` | `smallint` | sim | FK → `regiao_op` |
+| `geom` | `geometry(MultiPolygon, 31982)` | sim | `CHECK (ST_IsValid(geom))` |
+
+- **Restrição da tabela:** `CHECK (id_bairro = 0 OR (codigo_ibge IS NOT NULL AND id_regiao_op IS NOT NULL AND geom IS NOT NULL))`. Só o "Não informado" pode ficar sem código do IBGE, região e geometria.
+- **Tamanhos:** o maior nome de bairro tem 20 caracteres e o de região, 18.
+- **Geometria:** o tipo da coluna já recusa outro SRID e outro tipo de geometria. Um `Polygon` simples é convertido sozinho para `MultiPolygon` pelo PostGIS 3.6 ao gravar.
+
+### Domínios e faixas (`02_dominios.sql`)
+
+| Tabela | Colunas | Restrições |
+|---|---|---|
+| `escolaridade_mae`, `raca_cor`, `tipo_parto` | `cod_...` `smallint` PK; `descricao` `varchar(40)` não nulo | `descricao` é `UNIQUE` |
+| `faixa_etaria` | `id_faixa_etaria` `smallint` PK; `rotulo` `varchar(10)` não nulo; `idade_min` `smallint` não nulo; `idade_max` `smallint` | ver abaixo |
+| `faixa_consultas` | `cod_faixa_consultas` `smallint` PK; `descricao` `varchar(20)` não nulo; `consultas_min` `smallint` não nulo; `consultas_max` `smallint` | ver abaixo |
+
+As duas tabelas de faixas têm:
+- **o rótulo ou a descrição** como `UNIQUE`;
+- **o máximo maior ou igual ao mínimo:** `CHECK (idade_max IS NULL OR idade_max >= idade_min)`. O máximo nulo quer dizer sem limite;
+- **faixas sem sobreposição:** `EXCLUDE USING gist (int4range(idade_min, idade_max, '[]') WITH &&)`. Assim cada idade, ou cada número de consultas, cai em uma faixa no máximo, e a view nunca conta um nascimento duas vezes.
+
+### Nascimentos (`03_nascimento.sql`)
+
+| Coluna | Tipo | Nulo | Restrição |
+|---|---|---|---|
+| `id_nascimento` | `integer` | não | PK, `GENERATED ALWAYS AS IDENTITY` |
+| `data_nascimento` | `date` | não | |
+| `ano` | `smallint` | não | `GENERATED ALWAYS AS (extract(year FROM data_nascimento)::smallint) STORED` |
+| `contador` | `integer` | não | `CHECK (contador > 0)`; `UNIQUE (ano, contador)` |
+| `id_bairro` | `smallint` | não | FK → `bairro`; `DEFAULT 0` |
+| `idade_mae` | `smallint` | sim | `CHECK (idade_mae BETWEEN 1 AND 65)` |
+| `cod_escolaridade` | `smallint` | sim | FK → `escolaridade_mae` |
+| `serie_escolar_mae` | `smallint` | sim | `CHECK (serie_escolar_mae BETWEEN 1 AND 8)` |
+| `cod_raca_cor` | `smallint` | sim | FK → `raca_cor` |
+| `consultas_prenatal` | `smallint` | sim | `CHECK (consultas_prenatal BETWEEN 0 AND 98)` |
+| `semanas_gestacao` | `smallint` | sim | `CHECK (semanas_gestacao BETWEEN 1 AND 98)` |
+| `peso_g` | `smallint` | sim | `CHECK (peso_g BETWEEN 1 AND 8999)` |
+| `cod_tipo_parto` | `smallint` | sim | FK → `tipo_parto` |
+| `cnes_estabelecimento` | `char(7)` | sim | `CHECK (cnes_estabelecimento ~ '^[0-9]{7}$')` |
+
+- **Os `CHECK` repetem as regras do `tratamento.md`.** Os limites são os que sobram depois de trocar o código de ignorado por `NULL`: idade 00 e acima de 65, consultas 99, semanas 99, peso 0000 e de 9000 para cima. Se a carga esquecer uma regra, o `INSERT` falha em vez de gravar o código como número. Os dados de POA ficam bem dentro dos limites (idade de 12 a 56 anos, de 19 a 45 semanas, peso de 100 a 6.035 g e até 41 consultas).
+- **`ano` gerado:** o Postgres calcula a coluna a partir da data, e ninguém consegue gravar um ano diferente.
+- **Sem `CHECK` no período:** o início do período ainda depende da SMS (`decisoes.md`).
+
+### Censo 2022 (`04_indicadores.sql`)
+
+| Tabela | Coluna | Tipo | Nulo | Restrição |
+|---|---|---|---|---|
+| `variavel_censo` | `cod_variavel` | `varchar(10)` | não | PK; `CHECK (cod_variavel = upper(cod_variavel))` |
+| | `tema` | `varchar(40)` | não | |
+| | `descricao` | `text` | não | |
+| `censo_bairro` | `id_bairro` | `smallint` | não | PK; FK → `bairro`; `CHECK (id_bairro <> 0)` |
+| | `cod_variavel` | `varchar(10)` | não | PK; FK → `variavel_censo` |
+| | `valor` | `numeric` | sim | |
+
+### CNES (opcional, etapa 37)
+
+`estabelecimento`:
+- **colunas:** `cnes` `char(7)` PK, com o mesmo `CHECK` de sete dígitos; `nome` `varchar(120)` não nulo; `id_bairro` `smallint`, FK → `bairro`, com `CHECK (id_bairro <> 0)`;
+- **bairro nulo:** quando o estabelecimento fica fora de POA;
+- **FK do nascimento:** a de `nascimento.cnes_estabelecimento` só entra se a tabela tiver todos os estabelecimentos citados.
+
+### Chaves estrangeiras
+
+| De | Para |
+|---|---|
+| `bairro.id_regiao_op` | `regiao_op` |
+| `nascimento.id_bairro` | `bairro` |
+| `nascimento.cod_escolaridade`, `cod_raca_cor`, `cod_tipo_parto` | os domínios |
+| `censo_bairro.id_bairro` | `bairro` |
+| `censo_bairro.cod_variavel` | `variavel_censo` |
+| `estabelecimento.id_bairro` (opcional) | `bairro` |
+
+- **Ação ao apagar ou mudar:** todas usam a padrão (`NO ACTION`). Apagar ou mudar um código que está em uso dá erro.
+- **Sem cascata:** a carga recria tudo do zero, na ordem abaixo, e nunca precisa apagar um bairro que tem nascimentos.
+
+### Índices
+
+As chaves primárias e as restrições `UNIQUE` já criam índices. O de `(ano, contador)` também atende às consultas filtradas só pelo ano. Os índices a mais são:
+
+| Índice | Para quê |
+|---|---|
+| `nascimento (id_bairro, ano)` | séries por bairro e por região, o filtro das análises territoriais |
+| `censo_bairro (cod_variavel)` | as views buscam uma variável para todos os bairros, e a chave primária começa pelo bairro |
+
+Ficam sem índice:
+- **as geometrias:** com 17 e 95 linhas, ler a tabela inteira é mais rápido que usar um índice espacial;
+- **as FKs de domínio em `nascimento`:** os domínios nunca são apagados, e as consultas partem do nascimento;
+- **`idade_mae`:** as views percorrem os 122 mil nascimentos de qualquer jeito.
+
+### Normalização
+
+- **1FN:** todo atributo guarda um valor só. A geometria é um valor do tipo do PostGIS. O formato longo do Censo evita uma tabela com 3.511 colunas, que mudaria a cada variável nova.
+- **2FN:** a única chave primária composta é a de `censo_bairro`, e o `valor` depende do bairro e da variável juntos. Em `nascimento`, a chave candidata `(ano, contador)` também é composta, e nenhum atributo depende só de uma das partes: o contador se repete de um ano para outro, e o ano sozinho não identifica nada.
+- **3FN:** nenhum atributo que não é chave depende de outro que também não é:
+  - o nome da região fica em `regiao_op`, e não em `bairro`. O tema e a descrição de cada variável ficam em `variavel_censo`, e não em `censo_bairro`. A descrição de cada código fica no domínio;
+  - os valores derivados não são gravados. A faixa etária, a faixa de consultas e o atraso escolar são calculados nas views, e `CONSULTAS`, `ESCMAEAGR1` e `DTNASCMAE` ficam de fora;
+  - o único caso a explicar é o `ano`, que depende de `data_nascimento`. Ele faz parte da chave candidata `(ano, contador)`, e a 3FN aceita dependência quando o atributo dependente faz parte de uma chave. Por isso o modelo está em 3FN, mas não na forma normal de Boyce-Codd, que a disciplina não exige. Como coluna gerada, o `ano` nunca discorda da data.
+
+### Ordem de carga
+
+1. `regiao_op`;
+2. `bairro`, com o "Não informado";
+3. domínios e faixas;
+4. `nascimento`;
+5. `variavel_censo`;
+6. `censo_bairro`;
+7. `estabelecimento`, se a etapa 37 for feita.
+
+## Em aberto
+
+- **Pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.
+- **Onde gravar os valores fixos (proposta do Claude):** o "Não informado", os domínios e as faixas não vêm de arquivo. São constantes do dicionário do SINASC e de decisões do grupo. A proposta é gravá-los com `INSERT` nos próprios arquivos de `sql/ddl/`, para o banco já subir com eles:
+  - o "Não informado" em `01_territorio.sql`;
+  - os domínios e as faixas em `02_dominios.sql`.
+
+  Assim a etapa 24 ("Carregar os domínios") vira só uma conferência.
 
 ## Diagrama (dbdiagram.io)
 
@@ -152,7 +285,7 @@ Para ver o diagrama, cole o código em [dbdiagram.io](https://dbdiagram.io). O t
 ```dbml
 Project gravidez_adolescencia_poa {
   database_type: 'PostgreSQL'
-  Note: 'Etapa 16: proposta em 2026-10-18, aprovada em 2026-10-19.'
+  Note: 'Modelo lógico da etapa 18 (2026-10-19). Restrições CHECK e EXCLUDE estão no modelo.md.'
 }
 
 // ---------- Território (mapas do ObservaPOA, código do IBGE) ----------
@@ -160,7 +293,7 @@ Project gravidez_adolescencia_poa {
 Table regiao_op {
   id_regiao_op smallint [pk, note: 'NUM do shapefile rop.zip, de 1 a 17']
   nome varchar(40) [not null, unique]
-  geom "geometry(MultiPolygon)" [not null]
+  geom "geometry(MultiPolygon, 31982)" [not null]
   Note: '17 regiões do Orçamento Participativo'
 }
 
@@ -169,7 +302,7 @@ Table bairro {
   codigo_ibge char(10) [unique, note: 'CD_BAIRRO do Censo 2022, que usa outra numeração']
   nome varchar(60) [not null, unique, note: 'nome oficial, do shapefile']
   id_regiao_op smallint [ref: > regiao_op.id_regiao_op, note: 'região com a maior parte da área; NULL só no Não informado']
-  geom "geometry(MultiPolygon)" [note: 'NULL só no Não informado']
+  geom "geometry(MultiPolygon, 31982)" [note: 'NULL só no Não informado']
   Note: '94 bairros oficiais (Lei dos Bairros de 2016) mais o registro Não informado'
 }
 
@@ -177,19 +310,19 @@ Table bairro {
 
 Table escolaridade_mae {
   cod_escolaridade smallint [pk]
-  descricao varchar(40) [not null]
+  descricao varchar(40) [not null, unique]
   Note: 'ESCMAE2010: 0 Sem escolaridade, 1 Fundamental I, 2 Fundamental II, 3 Médio, 4 Superior incompleto, 5 Superior completo'
 }
 
 Table raca_cor {
   cod_raca_cor smallint [pk]
-  descricao varchar(20) [not null]
+  descricao varchar(40) [not null, unique]
   Note: 'RACACORMAE: 1 Branca, 2 Preta, 3 Amarela, 4 Parda, 5 Indígena'
 }
 
 Table faixa_consultas {
   cod_faixa_consultas smallint [pk, note: 'código do CONSULTAS no SINASC']
-  descricao varchar(20) [not null]
+  descricao varchar(20) [not null, unique]
   consultas_min smallint [not null]
   consultas_max smallint [note: 'NULL = sem limite (7 ou mais)']
   Note: 'Sem FK: as views ligam pelo número (consultas_prenatal entre consultas_min e consultas_max). 1 Nenhuma, 2 De 1 a 3, 3 De 4 a 6, 4 Sete ou mais'
@@ -197,7 +330,7 @@ Table faixa_consultas {
 
 Table tipo_parto {
   cod_tipo_parto smallint [pk]
-  descricao varchar(20) [not null]
+  descricao varchar(40) [not null, unique]
   Note: 'PARTO: 1 Vaginal, 2 Cesário'
 }
 
@@ -212,10 +345,10 @@ Table faixa_etaria {
 // ---------- Nascimentos (SINASC) ----------
 
 Table nascimento {
-  id_nascimento integer [pk, increment]
+  id_nascimento integer [pk, increment, note: 'GENERATED ALWAYS AS IDENTITY']
+  data_nascimento date [not null, note: 'DTNASC']
   ano smallint [not null, note: 'coluna gerada a partir de data_nascimento']
   contador integer [not null, note: 'CONTADOR do DATASUS, único dentro de cada ano']
-  data_nascimento date [not null, note: 'DTNASC']
   id_bairro smallint [not null, default: 0, ref: > bairro.id_bairro, note: 'todos 0 (Não informado) até a resposta da SMS']
   idade_mae smallint [note: 'IDADEMAE; NULL = ignorado']
   cod_escolaridade smallint [ref: > escolaridade_mae.cod_escolaridade, note: 'ESCMAE2010']
@@ -247,6 +380,7 @@ Table censo_bairro {
   valor numeric [note: 'NULL quando o IBGE marca o valor (X ou ponto), nunca zero']
   indexes {
     (id_bairro, cod_variavel) [pk]
+    cod_variavel [note: 'as views buscam uma variável para todos os bairros']
   }
   Note: 'Uma linha por bairro e variável (formato longo). As views viram isso em colunas.'
 }

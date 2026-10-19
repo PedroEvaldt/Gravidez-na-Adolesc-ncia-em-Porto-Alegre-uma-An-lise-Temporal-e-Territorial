@@ -112,6 +112,8 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 17. Montar o DER conceitual, como figura para o artigo.
   - **2026-10-19:** a figura está em `docs/figuras/der_conceitual.png` (e `.svg`), na notação de Heuser, gerada por `docs/figuras/gerar_der.py`. A leitura e as diferenças para o modelo lógico estão em `modelo.md`.
 - [ ] 18. Montar o modelo lógico em 3FN, com chaves, FKs e índices.
+  - **2026-10-19:** antes do modelo, duas decisões confirmadas pelo Pedro (`decisoes.md`): geometrias em `EPSG:31982` e só o número de consultas (o `CONSULTAS` é a faixa do `CONSPRENAT` em 100% dos registros e feria a 3FN).
+  - **2026-10-19:** o modelo lógico está em `modelo.md`, com os `CHECK`, as FKs, os índices e a justificativa da 3FN. As restrições menos comuns foram testadas no banco. Aguarda a aprovação do Pedro, e a decisão de onde gravar os valores fixos, antes do `sql/ddl`.
 - [ ] 19. Escrever `sql/ddl/01_territorio.sql` e ver o esquema subir limpo no container.
 - [ ] 20. Escrever `sql/ddl/02_dominios.sql`.
 - [ ] 21. Escrever `sql/ddl/03_nascimento.sql`, com a FK para `bairro` e o registro "Não informado".
