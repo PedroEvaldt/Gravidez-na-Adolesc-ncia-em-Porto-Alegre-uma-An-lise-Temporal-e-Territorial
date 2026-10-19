@@ -2,7 +2,7 @@
 
 Entidades, atributos e relacionamentos do banco. É a base do DER (etapa 17) e do modelo lógico (etapa 18). As decisões citadas estão em `decisoes.md`.
 
-**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aguardando aprovação do Pedro. Nada disto está em `sql/ddl` ainda.
+**Situação:** lista da etapa 16, proposta pelo Claude em 2026-10-18 e aprovada pelo Pedro em 2026-10-19. Nada disto está em `sql/ddl` ainda.
 
 ## Visão geral
 
@@ -133,7 +133,7 @@ Para ver o diagrama, cole o código em [dbdiagram.io](https://dbdiagram.io). O t
 ```dbml
 Project gravidez_adolescencia_poa {
   database_type: 'PostgreSQL'
-  Note: 'Etapa 16 (2026-10-18): proposta aguardando aprovação.'
+  Note: 'Etapa 16: proposta em 2026-10-18, aprovada em 2026-10-19.'
 }
 
 // ---------- Território (mapas do ObservaPOA, código do IBGE) ----------
