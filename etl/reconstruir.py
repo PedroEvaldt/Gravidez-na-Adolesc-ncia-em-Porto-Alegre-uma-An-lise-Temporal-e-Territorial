@@ -9,7 +9,7 @@ import time
 
 from sqlalchemy import Engine
 
-from etl import censo, sinasc, territorio
+from etl import censo, cnes, sinasc, territorio
 from etl.banco import conectar, criar_views, recriar_banco
 
 
@@ -17,8 +17,10 @@ def reconstruir(engine: Engine) -> None:
     inicio = time.perf_counter()
     recriar_banco(engine)
     print(f"banco {engine.url.database} recriado com o sql/ddl")
-    territorio.carregar(engine)  # antes do Censo, que liga os valores pelo código do IBGE do bairro
-    sinasc.carregar(engine)
+    territorio.carregar(engine)  # antes do Censo e do CNES, que usam os bairros
+    nascimentos = sinasc.ler_poa()  # lido uma vez só: o CNES precisa saber quais estabelecimentos são citados
+    cnes.carregar(engine, set(nascimentos["cnes_estabelecimento"].dropna()))  # antes do SINASC, pela FK
+    sinasc.carregar(engine, nascimentos)
     censo.carregar(engine)
     criar_views(engine)
     print(f"views criadas; banco reconstruído em {time.perf_counter() - inicio:.0f} s")

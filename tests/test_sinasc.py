@@ -134,3 +134,18 @@ def test_gravar_de_novo_atualiza_sem_mexer_no_bairro(banco_carga):
 
     sinasc.gravar(banco_carga, nascimentos(("01012021", "9", "17")))  # o DATASUS corrigiu a idade
     assert gravados(banco_carga)[0] == (1, 2021, 9, 17, 101, 0, None)
+
+
+def test_cnes_desconhecido_vira_ausente():
+    """Protege a decisão de 2026-10-20: código fora do CNES vira NULL; o conhecido e o vazio ficam."""
+    nascimentos = pd.DataFrame({"cnes_estabelecimento": ["2237571", "0000296", None]})
+    assert lista(sinasc.anular_cnes_desconhecidos(nascimentos, {"2237571"})["cnes_estabelecimento"]) == [
+        "2237571", None, None,
+    ]
+
+
+@pytest.mark.banco
+def test_carga_para_se_o_cnes_nao_foi_carregado(banco_carga):
+    """Protege a ordem de carga: com a tabela estabelecimento vazia, todos os códigos seriam anulados."""
+    with pytest.raises(ValueError, match="carregue o CNES antes"):
+        sinasc.ler_cnes_conhecidos(banco_carga)

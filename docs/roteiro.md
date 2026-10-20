@@ -178,5 +178,9 @@ Entra assim que a resposta chegar, mesmo que interrompa a ordem das fases.
 
 ## Fase 9 — Fechamento
 
-- [ ] 37. **CNES, se der tempo:** baixar os estabelecimentos de Porto Alegre e associar cada um a um bairro. Há duas fontes possíveis: a base completa do site do CNES, que costuma trazer bairro, CEP e coordenadas, e os arquivos mensais `STRS{aamm}` do PySUS.
+- [x] 37. **CNES, se der tempo:** baixar os estabelecimentos de Porto Alegre e associar cada um a um bairro. Há duas fontes possíveis: a base completa do site do CNES, que costuma trazer bairro, CEP e coordenadas, e os arquivos mensais `STRS{aamm}` do PySUS.
+  - **2026-10-20:** feita com a base completa de 2026-09 (`etl/validacao/baixar_cnes.py`), porque os arquivos `STRS` não trazem o nome do estabelecimento. A exploração (`etl/validacao/explorar_cnes.py`) está em `dados.md`.
+  - **2026-10-20:** duas decisões do Pedro (`decisoes.md`). O bairro do estabelecimento vem do texto do CNES, com as coordenadas de reserva, porque as duas fontes erram. E os 3 códigos citados que não existem no CNES (98 nascimentos) viram `NULL`.
+  - **2026-10-20:** `sql/ddl/05_estabelecimento.sql` cria a tabela e a FK do nascimento, e `etl/cnes.py` (`uv run python -m etl.cnes`) carrega os 157 estabelecimentos, 25 com bairro em POA. O CNES passou a ser carregado antes do SINASC, por causa da FK, e o `etl.reconstruir` lê o SINASC uma vez só para as duas cargas.
+  - **Conferência:** duas reconstruções seguidas deram o mesmo conteúdo, e `tests/test_qualidade.py` confere os 157 estabelecimentos, os 918 nascimentos sem estabelecimento e o bairro do Moinhos de Vento e da Santa Casa.
 - [ ] 38. Revisar o `tratamento.md`, que vira a seção de tratamento de dados do artigo.

@@ -232,3 +232,36 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
   - só 2022: numerador e denominador do mesmo ano, mas com números pequenos e instáveis por bairro (24,50 por mil na cidade);
   - soma do triênio sem dividir por 3: não é uma taxa anual e não se compara com nenhuma referência (76,76 por mil).
 - **Resultado na cidade:** 25,59 nascidos vivos por mil mulheres de 15–19 anos (média de 949,33 nascimentos por ano sobre 37.105 mulheres).
+
+### Bairro do estabelecimento pelo texto do CNES, com as coordenadas de reserva
+
+- **Decisão:** o estabelecimento de saúde fica em POA quando o CEP do endereço começa com 90 ou 91. O bairro dele é o bairro escrito no CNES (`NO_BAIRRO`), quando o nome normalizado casa com um bairro oficial. Se não casar, é o bairro onde caem as coordenadas, a não ser que elas sejam a coordenada padrão `-30.033, -51.23`. Os de fora de POA ficam sem bairro.
+- **Confirmada por:** Pedro, em 2026-10-20.
+- **Motivo:**
+  - nenhuma das duas fontes é confiável sozinha. Nos 26 estabelecimentos de POA citados pelos nascimentos, o texto e as coordenadas divergem em 9 (`dados.md`);
+  - as coordenadas do Hospital Moinhos de Vento (17.727 nascimentos) caem no Centro Histórico, e 26 estabelecimentos de POA têm a mesma coordenada padrão, um ponto no centro;
+  - o texto às vezes usa nomes antigos ("CENTRO", "SANTA TERESA"), que as coordenadas resolvem;
+  - a regra dá bairro a 25 dos 26, que recebem 120.915 dos 120.916 nascimentos em estabelecimentos de POA.
+- **Alternativas descartadas:**
+  - só as coordenadas: o Moinhos de Vento ficaria no Centro Histórico;
+  - só onde as duas concordam: 9 estabelecimentos, entre eles Moinhos, Santa Casa e Divina Providência, ficariam sem bairro;
+  - tirar o bairro do estabelecimento: mudaria o modelo lógico aprovado.
+- **Consequências:**
+  - erro conhecido: o Hospital Restinga e Extremo Sul (24 nascimentos) fica na Lomba do Pinheiro, como diz o texto do CNES, embora o endereço e as coordenadas sejam da Restinga;
+  - a Divina Providência e o Instituto de Cardiologia ficam com o bairro do texto (Cascata e Azenha), e as coordenadas dão bairros vizinhos (Glória e Santana);
+  - o bairro do estabelecimento não entra em nenhum indicador: ele diz onde a criança nasceu, e não onde a mãe mora.
+
+### Código de estabelecimento que não existe no CNES vira `NULL`
+
+- **Decisão:** na carga do SINASC, o `CODESTAB` que não existe no CNES é tratado como código inválido e vira `NULL`. A FK de `nascimento` para `estabelecimento` é mantida.
+- **Confirmada por:** Pedro, em 2026-10-20.
+- **Motivo:**
+  - 3 dos 160 códigos citados (`0000296`, `2227886` e `8007209`, com 98 nascimentos, 0,08%) não estão em nenhuma das bases consultadas: as bases completas de 2018-06 e 2026-09 e os arquivos mensais do RS (`STRS`) de junho de 2017, 2018, 2019, 2021 e 2023 (`dados.md`);
+  - os 98 nascimentos foram em hospital, segundo o próprio SINASC, então o mais provável é erro de digitação do código;
+  - com a FK, o banco recusa qualquer código desconhecido que apareça no futuro.
+- **Alternativas descartadas:**
+  - tirar a FK e deixar os códigos como vieram: mais fiel à fonte, mas o banco deixaria de garantir a ligação;
+  - procurar em mais bases completas (cerca de 500 MB cada): os arquivos mensais do RS indicam que os códigos nunca existiram.
+- **Consequências:**
+  - 918 nascimentos ficam sem estabelecimento: os 820 com `CODESTAB` vazio e os 98 com código inexistente;
+  - o CNES tem que ser carregado antes do SINASC, e a carga do SINASC para com erro se a tabela `estabelecimento` estiver vazia.

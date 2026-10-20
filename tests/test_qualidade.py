@@ -44,24 +44,26 @@ def test_referencias_da_sms(banco_carregado):
     assert (total_2023, float(pct_10_19)) == (13_663, 6.41)
 
 
-# (tabela, coluna) → tabela referenciada; as 7 FKs do modelo lógico
+# (tabela, coluna) → (tabela referenciada, coluna referenciada); as 9 FKs do modelo lógico
 FKS = [
-    ("bairro", "id_regiao_op", "regiao_op"),
-    ("nascimento", "id_bairro", "bairro"),
-    ("nascimento", "cod_escolaridade", "escolaridade_mae"),
-    ("nascimento", "cod_raca_cor", "raca_cor"),
-    ("nascimento", "cod_tipo_parto", "tipo_parto"),
-    ("censo_bairro", "id_bairro", "bairro"),
-    ("censo_bairro", "cod_variavel", "variavel_censo"),
+    ("bairro", "id_regiao_op", "regiao_op", "id_regiao_op"),
+    ("nascimento", "id_bairro", "bairro", "id_bairro"),
+    ("nascimento", "cod_escolaridade", "escolaridade_mae", "cod_escolaridade"),
+    ("nascimento", "cod_raca_cor", "raca_cor", "cod_raca_cor"),
+    ("nascimento", "cod_tipo_parto", "tipo_parto", "cod_tipo_parto"),
+    ("nascimento", "cnes_estabelecimento", "estabelecimento", "cnes"),
+    ("censo_bairro", "id_bairro", "bairro", "id_bairro"),
+    ("censo_bairro", "cod_variavel", "variavel_censo", "cod_variavel"),
+    ("estabelecimento", "id_bairro", "bairro", "id_bairro"),
 ]
 
 
-@pytest.mark.parametrize(("tabela", "coluna", "referencia"), FKS)
-def test_nenhuma_fk_orfa(banco_carregado, tabela, coluna, referencia):
+@pytest.mark.parametrize(("tabela", "coluna", "referencia", "coluna_ref"), FKS)
+def test_nenhuma_fk_orfa(banco_carregado, tabela, coluna, referencia, coluna_ref):
     """Protege a integridade, inclusive se alguém desligar uma FK para carregar mais rápido."""
     (orfas,), = consultar(banco_carregado, f"""
         SELECT count(*) FROM {tabela} t
-        WHERE t.{coluna} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {referencia} r WHERE r.{coluna} = t.{coluna})
+        WHERE t.{coluna} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {referencia} r WHERE r.{coluna_ref} = t.{coluna})
     """)
     assert orfas == 0
 
@@ -73,7 +75,7 @@ def test_todas_as_fks_existem_e_estao_validadas(banco_carregado):
         FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
         WHERE contype = 'f'
     """)
-    assert sorted(fks) == sorted((t, c, r, True) for t, c, r in FKS)
+    assert sorted(fks) == sorted((t, c, r, True) for t, c, r, _ in FKS)
 
 
 def test_censo_completo_em_todos_os_bairros(banco_carregado):
@@ -126,3 +128,17 @@ def test_taxa_de_fecundidade_da_cidade(banco_carregado):
         banco_carregado, "SELECT nascidos_maes_15_19, mulheres_15_19, taxa_por_mil FROM vw_taxa_fecundidade_cidade"
     )
     assert (nascidos, int(mulheres), float(taxa)) == (2_848, 37_105, 25.59)
+
+
+def test_estabelecimentos_do_cnes(banco_carregado):
+    """Protege a carga do CNES e as duas decisões de 2026-10-20 com os números reais."""
+    (total, com_bairro, sem_estabelecimento), = consultar(banco_carregado, """
+        SELECT (SELECT count(*) FROM estabelecimento), (SELECT count(id_bairro) FROM estabelecimento),
+               (SELECT count(*) FROM nascimento WHERE cnes_estabelecimento IS NULL)
+    """)
+    assert (total, com_bairro, sem_estabelecimento) == (157, 25, 820 + 98)  # vazios + inexistentes no CNES
+    bairros = dict(consultar(banco_carregado, """
+        SELECT e.cnes, b.nome FROM estabelecimento e JOIN bairro b USING (id_bairro) WHERE e.cnes IN ('3006522', '2237253')
+    """))
+    # o texto vence as coordenadas erradas do Moinhos; o nome antigo "CENTRO" da Santa Casa cai nas coordenadas
+    assert bairros == {"3006522": "MOINHOS DE VENTO", "2237253": "CENTRO HISTÓRICO"}

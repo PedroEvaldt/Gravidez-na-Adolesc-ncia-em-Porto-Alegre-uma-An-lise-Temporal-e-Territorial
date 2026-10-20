@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 from dbfread import DBF
 from pyreaddbc import dbc2dbf
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from etl.banco import conectar
 
@@ -143,10 +143,30 @@ def gravar(engine: Engine, nascimentos: pd.DataFrame) -> None:
         """)
 
 
-def carregar(engine: Engine) -> None:
-    nascimentos = ler_poa()
+def anular_cnes_desconhecidos(nascimentos: pd.DataFrame, conhecidos: set[str]) -> pd.DataFrame:
+    """CODESTAB que não existe no CNES vira NULL, como código inválido (decisoes.md, 2026-10-20)."""
+    codigos = nascimentos["cnes_estabelecimento"]
+    return nascimentos.assign(cnes_estabelecimento=codigos.where(codigos.isna() | codigos.isin(conhecidos)))
+
+
+def ler_cnes_conhecidos(engine: Engine) -> set[str]:
+    """Os CNES da tabela estabelecimento; vazia, a carga pararia anulando todos os códigos."""
+    with engine.connect() as conexao:
+        conhecidos = set(conexao.execute(text("SELECT cnes FROM estabelecimento")).scalars())
+    if not conhecidos:
+        raise ValueError("a tabela estabelecimento está vazia: carregue o CNES antes (uv run python -m etl.cnes)")
+    return conhecidos
+
+
+def carregar(engine: Engine, nascimentos: pd.DataFrame | None = None) -> None:
+    """Carrega os nascimentos; o etl.reconstruir passa os já lidos, para não ler o SINASC duas vezes."""
+    if nascimentos is None:
+        nascimentos = ler_poa()
+    antes = nascimentos["cnes_estabelecimento"].notna().sum()
+    nascimentos = anular_cnes_desconhecidos(nascimentos, ler_cnes_conhecidos(engine))
     gravar(engine, nascimentos)
-    print(f"SINASC: {len(nascimentos)} nascimentos gravados")
+    print(f"SINASC: {len(nascimentos)} nascimentos gravados; "
+          f"{antes - nascimentos['cnes_estabelecimento'].notna().sum()} com CODESTAB inexistente no CNES, anulado")
 
 
 if __name__ == "__main__":

@@ -28,6 +28,14 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **`SERIESCMAE` vazia:** nos níveis sem série (sem escolaridade e superior) ela significa "não se aplica", e não falta de dado. A diferença importa para o atraso escolar, cuja regra é decidida na etapa 25.
 - **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário, e escrita em `etl/sinasc.py` na etapa 25 (2026-10-19). Aplicada aos 122.621 nascimentos, carregados na etapa 26, deu os mesmos números de ausentes do `dados.md`.
 
+### Código de estabelecimento inexistente vira ausente
+
+- **Regra:** o `CODESTAB` que não está na tabela `estabelecimento` vira `NULL` na carga do SINASC.
+- **Motivo:** 3 códigos citados (`0000296`, `2227886` e `8007209`, em 98 nascimentos) não existem em nenhuma base do CNES consultada (`decisoes.md`, 2026-10-20). Os 98 nascimentos foram em hospital, então o mais provável é erro de digitação.
+- **Efeito:** 918 nascimentos ficam sem estabelecimento: 820 com o campo vazio e 98 com código inexistente.
+- **Proteção:** a carga para com erro se a tabela `estabelecimento` estiver vazia, para não anular todos os códigos quando o CNES não foi carregado antes.
+- **Situação:** aplicada na etapa 37, em 2026-10-20.
+
 ### Atraso escolar das mães adolescentes
 
 - **Regra:** calculada na view `vw_nascimento`, em dois passos:
@@ -113,3 +121,14 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **Regra:** o nome gravado é o `NOME` do shapefile oficial, em maiúsculas e com acento, como vem. A carga só tira os espaços repetidos e os das pontas.
 - **Motivo:** o único caso é `VILA  ASSUNÇÃO`, com espaço duplo, que atrapalharia filtros e buscas pelo nome. O resto do nome oficial fica como está, inclusive `CEL. APARICIO BORGES`, que vem abreviado e sem acento.
 - **Situação:** aplicada na etapa 23, em 2026-10-19.
+
+## CNES
+
+### Estabelecimentos de saúde
+
+- **Quais:** só os citados pelos nascimentos, inclusive os de fora de POA. Saem da base completa do CNES de 2026-09, que tem 157 dos 160 citados.
+- **Nome:** o nome fantasia (`NO_FANTASIA`), que é o nome pelo qual o estabelecimento é conhecido e vem preenchido em todos.
+- **Em POA:** quando o CEP do endereço começa com 90 ou 91. São 26, os mesmos do município gestor 431490.
+- **Bairro:** o escrito no CNES, quando o nome normalizado casa com um bairro oficial. Se não casar, é o bairro onde caem as coordenadas, sem a coordenada padrão `-30.033, -51.23` (`decisoes.md`, 2026-10-20). Dos 26, 25 ficam com bairro.
+- **Erros conhecidos:** o Hospital Restinga e Extremo Sul (24 nascimentos) fica na Lomba do Pinheiro, como diz o texto, embora o endereço seja na Restinga. A Divina Providência e o Instituto de Cardiologia ficam com o bairro do texto (Cascata e Azenha), e as coordenadas dão bairros vizinhos.
+- **Situação:** aplicada na etapa 37, em 2026-10-20.

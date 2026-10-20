@@ -9,7 +9,7 @@ Entidades, atributos e relacionamentos do banco: a lista da etapa 16, o DER conc
 ```
 regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, raça/cor, parto)
                       1──N censo_bairro N──1 variavel_censo
-                      1──N estabelecimento 1──N nascimento   (opcional, etapa 37)
+                      1──N estabelecimento 1──N nascimento   (etapa 37)
 ```
 
 | Entidade                                                        | O que é                                                 | Linhas           | Fonte                                                |
@@ -21,7 +21,7 @@ regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, 
 | `faixa_etaria`, `faixa_consultas`                               | Faixas usadas nas views: idade da mãe e consultas       | 4 cada           | decisão do grupo; dicionário do SINASC               |
 | `variavel_censo`                                                | Uma variável do Censo por bairro, com tema e descrição  | 3.512            | dicionários do IBGE                                  |
 | `censo_bairro`                                                  | O valor de uma variável num bairro                      | 330.128          | Censo 2022 por bairro                                |
-| `estabelecimento`                                               | Estabelecimento de saúde (opcional)                     | —                | CNES                                                 |
+| `estabelecimento`                                               | Estabelecimento de saúde citado pelos nascimentos       | 157              | CNES                                                 |
 
 ## Entidades e atributos
 
@@ -111,15 +111,15 @@ Formato longo (decisão de 2026-10-18): uma linha por bairro e variável.
 - **A população em favelas** entra como uma variável a mais, calculada na carga: `FCU_V0001`, de tema `favelas`, com a soma do `v0001` dos setores de favela (`tratamento.md`).
 - **O "Não informado"** não tem linhas no Censo.
 
-### `estabelecimento` (opcional, etapa 37)
+### `estabelecimento` (etapa 37)
 
 | Atributo         | Tipo            | Nulo | Origem           |
 | ---------------- | --------------- | ---- | ---------------- |
 | `cnes` (PK)      | texto de 7      | não  | código CNES      |
-| `nome`           | texto           | não  | CNES             |
-| `id_bairro` (FK) | inteiro pequeno | sim  | endereço do CNES |
+| `nome`           | texto           | não  | `NO_FANTASIA` do CNES |
+| `id_bairro` (FK) | inteiro pequeno | sim  | texto ou coordenadas do CNES (`decisoes.md`, 2026-10-20) |
 
-A FK de `nascimento.cnes_estabelecimento` para cá só pode existir se a tabela tiver todos os estabelecimentos citados, inclusive os de fora de POA. Se a etapa 37 não for feita, a coluna fica só como dado.
+A tabela tem os 157 estabelecimentos citados pelos nascimentos que existem no CNES, inclusive os de fora de POA. Os outros 3 códigos citados não existem e viram `NULL` no nascimento (`decisoes.md`, 2026-10-20). Por isso a FK de `nascimento.cnes_estabelecimento` existe.
 
 ## DER conceitual (etapa 17)
 
@@ -138,7 +138,7 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 - **Domínios:** cada relacionamento com Escolaridade, Raça/cor e Tipo de parto vira uma FK em `nascimento`;
 - **Censo 2022:** é um relacionamento N:N entre Bairro e Variável do Censo, com o atributo `valor`. No banco, ele vira a tabela `censo_bairro`;
 - **Faixa etária e faixa de consultas:** não têm relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe ou pelo número de consultas;
-- **Estabelecimento:** tracejado porque é opcional (etapa 37). Sem ele, o código CNES fica só como coluna de `nascimento`.
+- **Estabelecimento:** tracejado porque era opcional (etapa 37). A etapa foi feita em 2026-10-20, e o estabelecimento entrou no banco com a FK do nascimento.
 
 ## Modelo lógico (etapa 18)
 
@@ -217,12 +217,12 @@ As duas tabelas de faixas têm:
 | | `cod_variavel` | `varchar(10)` | não | PK; FK → `variavel_censo` |
 | | `valor` | `numeric` | sim | |
 
-### CNES (opcional, etapa 37)
+### CNES (`05_estabelecimento.sql`, etapa 37)
 
 `estabelecimento`:
 - **colunas:** `cnes` `char(7)` PK, com o mesmo `CHECK` de sete dígitos; `nome` `varchar(120)` não nulo; `id_bairro` `smallint`, FK → `bairro`, com `CHECK (id_bairro <> 0)`;
-- **bairro nulo:** quando o estabelecimento fica fora de POA;
-- **FK do nascimento:** a de `nascimento.cnes_estabelecimento` só entra se a tabela tiver todos os estabelecimentos citados.
+- **bairro nulo:** quando o estabelecimento fica fora de POA, ou quando nem o texto nem as coordenadas do CNES dão um bairro (1 caso, o PA Saúde Restinga);
+- **FK do nascimento:** o arquivo também cria a de `nascimento.cnes_estabelecimento`, com `ALTER TABLE`, porque `nascimento` vem antes no `sql/ddl`.
 
 ### Chaves estrangeiras
 
@@ -233,7 +233,8 @@ As duas tabelas de faixas têm:
 | `nascimento.cod_escolaridade`, `cod_raca_cor`, `cod_tipo_parto` | os domínios |
 | `censo_bairro.id_bairro` | `bairro` |
 | `censo_bairro.cod_variavel` | `variavel_censo` |
-| `estabelecimento.id_bairro` (opcional) | `bairro` |
+| `nascimento.cnes_estabelecimento` | `estabelecimento` |
+| `estabelecimento.id_bairro` | `bairro` |
 
 - **Ação ao apagar ou mudar:** todas usam a padrão (`NO ACTION`). Apagar ou mudar um código que está em uso dá erro.
 - **Sem cascata:** a carga recria tudo do zero, na ordem abaixo, e nunca precisa apagar um bairro que tem nascimentos.
@@ -266,10 +267,12 @@ Ficam sem índice:
 1. `regiao_op`;
 2. `bairro`, com o "Não informado";
 3. domínios e faixas;
-4. `nascimento`;
-5. `variavel_censo`;
-6. `censo_bairro`;
-7. `estabelecimento`, se a etapa 37 for feita.
+4. `estabelecimento`, que precisa dos bairros e vem antes do nascimento, pela FK;
+5. `nascimento`;
+6. `variavel_censo`;
+7. `censo_bairro`.
+
+Os passos 2 e 3 já vêm do `sql/ddl`, e o `etl.reconstruir` faz o resto nessa ordem.
 
 ## Views (`sql/views/`)
 
@@ -395,13 +398,13 @@ Table censo_bairro {
   Note: 'Uma linha por bairro e variável (formato longo). As views viram isso em colunas.'
 }
 
-// ---------- CNES (opcional, etapa 37) ----------
+// ---------- CNES (etapa 37) ----------
 
 Table estabelecimento {
   cnes char(7) [pk]
   nome varchar(120) [not null]
   id_bairro smallint [ref: > bairro.id_bairro]
-  Note: 'Só se der tempo. A FK de nascimento exige todos os estabelecimentos citados, inclusive os de fora de POA.'
+  Note: 'Os 157 estabelecimentos citados que existem no CNES, inclusive os de fora de POA; bairro só para os de POA.'
 }
 
 Ref: nascimento.cnes_estabelecimento > estabelecimento.cnes

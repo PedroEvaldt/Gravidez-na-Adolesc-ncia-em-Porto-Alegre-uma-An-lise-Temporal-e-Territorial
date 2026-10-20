@@ -19,10 +19,10 @@ data/raw/ibge_censo2022/RS_bairros_CD2022.gpkg   # desenho dos bairros usado pel
 data/raw/ibge_censo2022/dicionarios_de_dados_entorno.zip
 data/raw/ibge_censo2022/Agregados_por_bairros_entorno_{domicílios,faces,moradores}_BR.zip  # entorno por bairro
 data/raw/ibge_censo2022/Agregados_por_setores_basico_BR_20260520.zip  # setores, só para somar as favelas
-data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl/validacao/explorar_sinasc.py
+data/raw/cnes/BASE_DE_DADOS_CNES_202609.ZIP     # base completa do CNES, Brasil inteiro; a carga lê só o tbEstabelecimento
+data/raw/cnes/BASE_DE_DADOS_CNES_201806.ZIP     # base de 2018, baixada só para procurar os códigos que faltavam
+data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl.sinasc.ler_ano
 ```
-
-Nenhum arquivo do CNES foi baixado até 2026-10-18.
 
 ## Território (ObservaPOA)
 
@@ -268,3 +268,40 @@ Os números abaixo somam os 122.621 nascimentos de POA de 2017 a 2024.
 - ~~**Atraso escolar**~~: decidido em 2026-10-19, pela distorção idade-série do INEP (`decisoes.md`). A regra está em `tratamento.md`.
 - ~~**Pesos implausíveis**~~: decidido em 2026-10-19. Os 7 registros são mantidos como vieram (`decisoes.md`).
 - ~~**`CONSPRENAT` vazio**~~: decidido em 2026-10-19. Ele vira 0, e o `CONSULTAS` não é carregado (`decisoes.md`).
+
+## CNES — base completa
+
+Conferido em 2026-10-20 com `etl/validacao/explorar_cnes.py` (rodar com `uv run python -m etl.validacao.explorar_cnes`, com o banco carregado).
+
+### Formato e leitura
+
+- **Um zip por competência** (mês), com 109 CSVs do Brasil inteiro. O que interessa é o `tbEstabelecimento{aaaamm}.csv`, lido de dentro do zip.
+- **CSV:** latin-1, separador `;`, valores entre aspas. O de 2026-09 tem 640.122 estabelecimentos, um por `CO_CNES`, sem repetição.
+- **Colunas usadas:** `CO_CNES` (7 dígitos), `NO_FANTASIA`, `NO_BAIRRO`, `CO_CEP`, `NU_LATITUDE` e `NU_LONGITUDE` (SIRGAS 2000 geográfico, com ponto decimal). As colunas de data vêm com o nome da função que as gerou, como `TO_CHAR(DT_ATUALIZACAO,'DD/MM/YYYY')`.
+
+### Estabelecimentos citados pelos nascimentos
+
+- **160 códigos** aparecem no `CODESTAB` dos nascimentos de 2017–2024. Por ano, são de 38 a 77.
+- **157 estão na base de 2026-09.** Todos têm nome fantasia, com no máximo 55 caracteres, e coordenadas. 5 estão desabilitados (`CO_MOTIVO_DESAB` preenchido), mas continuam na base.
+- **3 não existem:** `0000296` (70 nascimentos em 2017–2018, num hospital de POA), `2227886` (25, em 2017–2023, município de parto 431840) e `8007209` (3, em 2018–2019, município 432300). Eles não estão na base de 2018-06 nem nos arquivos mensais do RS (`STRS`) de junho de 2017, 2018, 2019, 2021 e 2023. O mais provável é erro de digitação no SINASC (`decisoes.md`, 2026-10-20).
+- **Em POA:** 26, pelo CEP (90 ou 91) e pelo município gestor (431490), que dão os mesmos. Eles recebem 120.916 dos 121.703 nascimentos com estabelecimento conhecido; os 131 de fora recebem só 787.
+- **Concentração:** 9 hospitais de POA recebem 99,3% dos nascimentos com estabelecimento conhecido. O que mais recebe é o Conceição (21.689), seguido do Moinhos de Vento (17.727) e do Clínicas (16.216). O São Lucas da PUCRS aparece só até 2020.
+
+### Bairro dos estabelecimentos de POA
+
+O texto (`NO_BAIRRO`) e as coordenadas dão o mesmo bairro oficial em 17 dos 26. Nos 9 restantes:
+
+| Estabelecimento | Nascimentos | Texto | Coordenadas | O que se vê |
+|---|---|---|---|---|
+| Hospital Moinhos de Vento | 17.727 | Moinhos de Vento | Centro Histórico | as coordenadas estão erradas: o endereço é a Ramiro Barcelos, 910 |
+| Santa Casa | 14.893 | "CENTRO" | Centro Histórico | o texto usa o nome antigo do bairro |
+| Hospital Divina Providência | 9.989 | Cascata | Glória | bairros vizinhos; não deu para confirmar |
+| Hospital Restinga e Extremo Sul | 24 | Lomba do Pinheiro | Restinga | o texto está errado: o endereço é na Restinga |
+| Instituto de Cardiologia | 22 | Azenha | Santana | bairros vizinhos; não deu para confirmar |
+| PA Cruzeiro do Sul | 4 | "SANTA TERESA" | Santa Tereza | grafia diferente do nome oficial |
+| UAA Hospital de Clínicas | 2 | Rio Branco | — | coordenada padrão |
+| PA Saúde Restinga | 1 | "RESTINGA NOVA" | — | coordenada padrão, e o texto não é um bairro oficial |
+| US Aparício Borges | 1 | Cel. Aparício Borges | Glória | bairros vizinhos |
+
+- **Coordenada padrão:** `-30.033, -51.23` aparece em 26 dos 10.158 estabelecimentos com município gestor POA. É um ponto no centro, usado quando falta a localização, e cai no Centro Histórico.
+- A regra decidida está em `tratamento.md` e em `decisoes.md` (2026-10-20).

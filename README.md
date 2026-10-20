@@ -39,12 +39,13 @@ uv run python -m etl.reconstruir   # apaga o banco, cria o esquema, carrega as f
 
 Ele derruba quem estiver conectado ao banco (o Power BI, um cliente SQL). Rodar de novo dá exatamente o mesmo banco.
 
-Cada fonte também tem um módulo próprio em `etl/`, que lê de `data/raw/` e grava no banco sem duplicar nada:
+Cada fonte também tem um módulo próprio em `etl/`, que lê de `data/raw/` e grava no banco sem duplicar nada. Rodados à mão, eles vão na ordem da tabela:
 
 | Comando | O que carrega |
 |---|---|
 | `uv run python -m etl.territorio` | as 17 regiões do OP e os 94 bairros, com os mapas e o código do IBGE |
-| `uv run python -m etl.sinasc` | os 122.621 nascimentos de mães residentes em POA, de 2017 a 2024 (cerca de 40 s) |
+| `uv run python -m etl.cnes` | os 157 estabelecimentos de saúde citados pelos nascimentos (precisa do território) |
+| `uv run python -m etl.sinasc` | os 122.621 nascimentos de mães residentes em POA, de 2017 a 2024 (cerca de 40 s; precisa do CNES) |
 | `uv run python -m etl.censo` | os 17 temas do Censo 2022 por bairro e a população em favelas (precisa do território) |
 | `uv run python -m etl.banco` | cria ou atualiza as views de `sql/views/`, que o Docker não cria sozinho |
 

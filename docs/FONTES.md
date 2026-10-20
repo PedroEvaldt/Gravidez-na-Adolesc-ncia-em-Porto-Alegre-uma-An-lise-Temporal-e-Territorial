@@ -98,6 +98,18 @@ e0caf5c468210409dfa3b5359a06dd8f876e940e95c05882f2848a6ed98f9864  bairros_vigent
 
 Não baixado: o shapefile dos setores censitários de 2022 (a etapa 12 foi dispensada). A renda por bairro foi encontrada no IBGE (ver acima), então não foi procurada no ObservaPOA.
 
-## CNES
+## CNES (DATASUS)
 
-Ainda não baixado (etapa 37 do roteiro).
+Bases completas do CNES, em `ftp://ftp.datasus.gov.br/cnes/`, com uma por mês de 2017-01 a 2026-09. Baixadas por `etl/validacao/baixar_cnes.py` (`ftplib`, acesso anônimo).
+
+| Arquivo | Download | Observações |
+|---|---|---|
+| `cnes/BASE_DE_DADOS_CNES_202609.ZIP` | 2026-10-20 | Base mais recente, 745 MB, publicada em 2026-10-15. É a que a carga usa. |
+| `cnes/BASE_DE_DADOS_CNES_201806.ZIP` | 2026-10-20 | 365 MB. Baixada só para procurar os 3 códigos que faltavam na de 2026-09; não tinha nenhum, e a carga não a usa. |
+
+```
+cd74a6be52427028ffa13f586266b38510e1a63ff51190b4b371bbb14ef99208  BASE_DE_DADOS_CNES_202609.ZIP
+051b02a85ff0b9bcb0d2ea63d47d9f5aed4b953584b8f040dd52cb8d3f665fac  BASE_DE_DADOS_CNES_201806.ZIP
+```
+
+Também foram consultados, e não guardados, os arquivos mensais do RS `STRS1706`, `STRS1806`, `STRS1906`, `STRS2106` e `STRS2306.dbc`, de `ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Dados/ST/`. Eles não trazem o nome do estabelecimento, então não servem para a carga, mas confirmaram que os 3 códigos nunca existiram no RS.

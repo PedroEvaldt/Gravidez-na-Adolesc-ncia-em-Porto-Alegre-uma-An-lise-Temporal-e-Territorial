@@ -9,7 +9,7 @@ pytestmark = pytest.mark.banco
 TABELAS = {
     "regiao_op", "bairro",
     "escolaridade_mae", "raca_cor", "tipo_parto", "faixa_etaria", "faixa_consultas",
-    "nascimento", "variavel_censo", "censo_bairro",
+    "nascimento", "variavel_censo", "censo_bairro", "estabelecimento",
 }
 
 # um quadrado de 1 km em UTM 22S, dentro de Porto Alegre
@@ -257,6 +257,7 @@ def test_extremos_de_poa_sao_aceitos(banco_novo):
     comum = {"cod_escolaridade": "2", "cod_raca_cor": "4", "cod_tipo_parto": "1"}
     aceita(
         banco_novo,
+        "INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL NOSSA SENHORA DA CONCEICAO', NULL)",
         nascimento(idade_mae="12", serie_escolar_mae="1", consultas_prenatal="0",
                    semanas_gestacao="19", peso_g="100", cnes_estabelecimento="'2237571'", **comum),
         nascimento(contador="11", idade_mae="56", serie_escolar_mae="8", consultas_prenatal="41",
@@ -317,3 +318,20 @@ def test_indice_da_variavel_existe(banco_novo):
     """Protege o índice que as views usam para buscar uma variável em todos os bairros."""
     indices = inspect(banco_novo).get_indexes("censo_bairro")
     assert ["cod_variavel"] in [indice["column_names"] for indice in indices]
+
+
+# ---------- CNES (05_estabelecimento.sql) ----------
+
+
+@pytest.mark.parametrize(
+    ("comando", "restricao"),
+    [
+        ("INSERT INTO estabelecimento VALUES ('123', 'HOSPITAL', NULL)", "estabelecimento_cnes_check"),
+        ("INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL', 0)", "estabelecimento_id_bairro_check"),
+        ("INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL', 999)", "estabelecimento_id_bairro_fkey"),
+        (nascimento(cnes_estabelecimento="'2237571'"), "nascimento_cnes_estabelecimento_fkey"),
+    ],
+)
+def test_estabelecimento_recusa_codigo_errado_e_cnes_desconhecido(banco_novo, comando, restricao):
+    """Protege o CNES de 7 dígitos, o bairro real (nunca o "Não informado") e a FK do nascimento."""
+    recusa(banco_novo, restricao, comando)
