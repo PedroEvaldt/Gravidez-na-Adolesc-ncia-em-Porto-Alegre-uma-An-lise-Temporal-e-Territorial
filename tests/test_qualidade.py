@@ -142,3 +142,25 @@ def test_estabelecimentos_do_cnes(banco_carregado):
     """))
     # o texto vence as coordenadas erradas do Moinhos; o nome antigo "CENTRO" da Santa Casa cai nas coordenadas
     assert bairros == {"3006522": "MOINHOS DE VENTO", "2237253": "CENTRO HISTÓRICO"}
+
+
+def test_indicadores_bairro_batem_com_a_exploracao(banco_carregado):
+    """Protege a view dos eixos sociais com os números reais do dados.md (etapa 10 e entorno)."""
+    (bairros, populacao, alf_min, alf_max, renda_min, renda_max, favela_max, pav, bueiro, ilum, calcada), = consultar(
+        banco_carregado, """
+        SELECT count(*), sum(populacao), min(pct_alfabetizados_15_mais), max(pct_alfabetizados_15_mais),
+               min(renda_mediana_responsavel), max(renda_mediana_responsavel), round(max(pct_favela), 1),
+               max(pct_sem_pavimentacao), max(pct_sem_bueiro), max(pct_sem_iluminacao), max(pct_sem_calcada)
+        FROM vw_indicadores_bairro
+    """)
+    assert (bairros, populacao) == (94, 1_332_845)
+    assert [float(v) for v in (alf_min, alf_max, renda_min, renda_max, favela_max)] == [93.26, 99.83, 1212, 15000, 70.3]
+    assert [float(v) for v in (pav, bueiro, ilum, calcada)] == [92.86, 96.39, 25.73, 89.14]
+    # as contagens recompõem os percentuais da cidade: alfabetização, sem pavimentação e favelas
+    (alf, sem_pav, favela), = consultar(banco_carregado, """
+        SELECT round(100 * sum(alfabetizadas_15_mais) / sum(pessoas_15_mais), 2),
+               round(100 * sum(moradores_sem_pavimentacao) / sum(moradores_entorno), 2),
+               round(100 * sum(populacao_favela) / sum(populacao), 2)
+        FROM vw_indicadores_bairro
+    """)
+    assert [float(v) for v in (alf, sem_pav, favela)] == [98.26, 10.93, 13.17]

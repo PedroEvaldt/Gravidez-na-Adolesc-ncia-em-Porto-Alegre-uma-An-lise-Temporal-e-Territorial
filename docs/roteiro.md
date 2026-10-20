@@ -166,6 +166,9 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **Resultado:** a proporção cai de 11,83% em 2017 para 5,96% em 2024, quase à metade.
 - [x] 32. View da taxa de fecundidade de 15–19 anos na cidade, no triênio 2021–2023.
   - **2026-10-19:** o Pedro confirmou a média anual dos nascimentos do triênio (`decisoes.md`). A view é `vw_taxa_fecundidade_cidade` (`sql/views/03_vw_taxa_fecundidade_cidade.sql`), testada com um caso feito à mão e com os números reais: **25,59 por mil** (2.848 nascimentos em 3 anos sobre 37.105 mulheres), igual à prévia do `validacao.md`.
+- [x] 32a. View dos eixos sociais por bairro, do Censo 2022 (etapa acrescentada em 2026-10-20, a pedido do Pedro).
+  - **2026-10-20:** `vw_indicadores_bairro` (`sql/views/04_vw_indicadores_bairro.sql`): uma linha por bairro oficial, com a região, a população, as mulheres de 15–19, a renda média e mediana do responsável, a alfabetização de 15+, a população em favelas e os quatro itens do entorno, em contagem e em %. Vai ser juntada aos nascimentos por bairro na etapa 36.
+  - **Conferência:** um caso feito à mão e os números reais do `dados.md`: alfabetização de 93,26% a 99,83%, renda mediana de R$ 1.212 a R$ 15.000, Serraria com 70,3% em favelas e os máximos do entorno. Somando as contagens, a view recompõe os percentuais da cidade (98,26% de alfabetização, 10,93% sem pavimentação e 13,17% em favelas).
 
 ## Fase 8 — Quando chegar o dado da SMS
 

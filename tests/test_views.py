@@ -129,3 +129,36 @@ def test_taxa_fecundidade_caso_feito_a_mao(banco_novo):
         "trienio": "2021–2023", "nascidos_maes_15_19": 4, "media_anual_nascidos": Decimal("1.33"),
         "mulheres_15_19": 300, "taxa_por_mil": Decimal("4.44"),
     }
+
+
+# ---------- vw_indicadores_bairro ----------
+
+
+def test_indicadores_bairro_caso_feito_a_mao(banco_novo):
+    """Protege a virada do formato longo em colunas e cada percentual dos eixos sociais."""
+    quadrado = "ST_Multi(ST_MakeEnvelope(0, 0, 1, 1, 31982))"
+    valores = {
+        "V0001": 1000, "V01023": 40, "V06004": 2500.5, "V06006": 1500,
+        "V00644": 100, "V00645": 200, "V00748": 90, "V00749": 196,  # 286 de 300 alfabetizadas
+        "FCU_V0001": 250, "V05200": 900, "V05207": 90, "V05210": 0, "V05213": 9, "V05222": 450,
+    }
+    with banco_novo.connect() as conexao:
+        conexao.execute(text(f"INSERT INTO regiao_op VALUES (1, 'CENTRO', {quadrado})"))
+        conexao.execute(text(f"INSERT INTO bairro VALUES (101, '4314902001', 'ANCHIETA', 1, {quadrado})"))
+        for codigo, valor in valores.items():
+            conexao.execute(text("INSERT INTO variavel_censo VALUES (:c, 'teste', 'teste')"), {"c": codigo})
+            conexao.execute(text("INSERT INTO censo_bairro VALUES (101, :c, :v)"), {"c": codigo, "v": valor})
+        linhas = conexao.execute(text("SELECT * FROM vw_indicadores_bairro")).mappings().all()
+    assert len(linhas) == 1  # o "Não informado" não aparece
+    linha = linhas[0]
+    assert (linha["bairro"], linha["regiao_op"], linha["populacao"], linha["mulheres_15_19"]) == ("ANCHIETA", "CENTRO", 1000, 40)
+    assert (linha["renda_media_responsavel"], linha["renda_mediana_responsavel"]) == (Decimal("2500.5"), 1500)
+    assert (linha["pessoas_15_mais"], linha["alfabetizadas_15_mais"]) == (300, 286)
+    assert {k: float(v) for k, v in linha.items() if k.startswith("pct_")} == {
+        "pct_alfabetizados_15_mais": 95.33,  # 286 / 300
+        "pct_favela": 25.0,                  # 250 / 1000
+        "pct_sem_pavimentacao": 10.0,        # 90 / 900
+        "pct_sem_bueiro": 0.0,
+        "pct_sem_iluminacao": 1.0,           # 9 / 900
+        "pct_sem_calcada": 50.0,             # 450 / 900
+    }
