@@ -1,5 +1,7 @@
 """Testes das views de sql/views, com casos calculados à mão num banco criado do zero."""
 
+from decimal import Decimal
+
 import pytest
 from sqlalchemy import text
 
@@ -98,3 +100,32 @@ def test_proporcao_cidade_caso_feito_a_mao(banco_novo):
         {"ano": 2022, "nascidos_vivos": 1, "nascidos_maes_10_19": 0, "nascidos_maes_10_14": 0,
          "nascidos_maes_15_19": 0, "proporcao_10_19": 0, "proporcao_10_14": 0, "proporcao_15_19": 0},
     ]
+
+
+# ---------- vw_taxa_fecundidade_cidade ----------
+
+
+def test_taxa_fecundidade_caso_feito_a_mao(banco_novo):
+    """Protege a média anual do triênio (decisoes.md, 2026-10-19): só 2021–2023 e só mães de 15–19."""
+    quadrado = "ST_Multi(ST_MakeEnvelope(0, 0, 1, 1, 31982))"
+    with banco_novo.connect() as conexao:
+        conexao.execute(text(f"INSERT INTO regiao_op VALUES (1, 'CENTRO', {quadrado})"))
+        conexao.execute(text(f"INSERT INTO bairro VALUES (101, '4314902001', 'A', 1, {quadrado}), (102, '4314902002', 'B', 1, {quadrado})"))
+        conexao.execute(text("INSERT INTO variavel_censo VALUES ('V01023', 'demografia', 'Mulheres de 15 a 19 anos')"))
+        conexao.execute(text("INSERT INTO censo_bairro VALUES (101, 'V01023', 100), (102, 'V01023', 200)"))
+        for contador, (data, idade) in enumerate([
+            ("2021-06-01", 16), ("2021-07-01", 18), ("2022-06-01", 15), ("2023-06-01", 19),
+            ("2023-07-01", 25),  # fora da faixa
+            ("2020-06-01", 17),  # fora do triênio
+            ("2023-08-01", 14),  # fora da faixa
+        ], start=1):
+            conexao.execute(
+                text("INSERT INTO nascimento (data_nascimento, contador, idade_mae) VALUES (:d, :c, :i)"),
+                {"d": data, "c": contador, "i": idade},
+            )
+        linha = conexao.execute(text("SELECT * FROM vw_taxa_fecundidade_cidade")).mappings().one()
+    # 4 nascimentos em 3 anos = 1,33 por ano, sobre 300 mulheres: 1000 × 4 / 3 / 300 = 4,44
+    assert dict(linha) == {
+        "trienio": "2021–2023", "nascidos_maes_15_19": 4, "media_anual_nascidos": Decimal("1.33"),
+        "mulheres_15_19": 300, "taxa_por_mil": Decimal("4.44"),
+    }

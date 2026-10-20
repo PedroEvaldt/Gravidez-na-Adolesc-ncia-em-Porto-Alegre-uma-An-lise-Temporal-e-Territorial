@@ -164,7 +164,8 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 31. View da proporção de nascidos vivos de mães de 10–19 anos, por ano, na cidade (2017–2024).
   - **2026-10-19:** `vw_proporcao_cidade` (`sql/views/02_vw_proporcao_cidade.sql`), com as contagens e as proporções de 10–19, 10–14 e 15–19. O denominador inclui a idade ignorada, como faz a SMS. Testada com um caso feito à mão e com os números reais: 6,41% em 2023, como no boletim da SMS.
   - **Resultado:** a proporção cai de 11,83% em 2017 para 5,96% em 2024, quase à metade.
-- [ ] 32. View da taxa de fecundidade de 15–19 anos na cidade, no triênio 2021–2023.
+- [x] 32. View da taxa de fecundidade de 15–19 anos na cidade, no triênio 2021–2023.
+  - **2026-10-19:** o Pedro confirmou a média anual dos nascimentos do triênio (`decisoes.md`). A view é `vw_taxa_fecundidade_cidade` (`sql/views/03_vw_taxa_fecundidade_cidade.sql`), testada com um caso feito à mão e com os números reais: **25,59 por mil** (2.848 nascimentos em 3 anos sobre 37.105 mulheres), igual à prévia do `validacao.md`.
 
 ## Fase 8 — Quando chegar o dado da SMS
 

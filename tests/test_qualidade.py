@@ -118,3 +118,11 @@ def test_view_da_proporcao_bate_com_a_sms(banco_carregado):
     linhas = consultar(banco_carregado, "SELECT ano, nascidos_vivos, proporcao_10_19 FROM vw_proporcao_cidade")
     assert {ano: total for ano, total, _ in linhas} == TOTAL_POR_ANO
     assert {ano: float(pct) for ano, _, pct in linhas}[2023] == 6.41
+
+
+def test_taxa_de_fecundidade_da_cidade(banco_carregado):
+    """Protege a view da taxa com os números reais: 2.848 nascimentos e 37.105 mulheres (validacao.md)."""
+    (nascidos, mulheres, taxa), = consultar(
+        banco_carregado, "SELECT nascidos_maes_15_19, mulheres_15_19, taxa_por_mil FROM vw_taxa_fecundidade_cidade"
+    )
+    assert (nascidos, int(mulheres), float(taxa)) == (2_848, 37_105, 25.59)

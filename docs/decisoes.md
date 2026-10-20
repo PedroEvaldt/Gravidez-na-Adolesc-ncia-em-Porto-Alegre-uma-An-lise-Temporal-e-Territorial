@@ -219,3 +219,16 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Confirmada por:** Pedro, em 2026-10-19.
 - **Motivo:** o peso não entra em nenhum indicador do projeto, e anular esses valores exigiria uma regra criada só para 7 registros.
 - **Alternativa descartada:** anular na carga os pesos abaixo de 500 g com 30 semanas ou mais, ou sem idade gestacional.
+
+### Taxa do triênio pela média anual dos nascimentos
+
+- **Decisão:** a taxa de fecundidade de 15–19 anos no triênio 2021–2023 é a **média anual** dos nascidos vivos de mães de 15–19 anos nos três anos ÷ mulheres de 15–19 anos do Censo 2022 × 1000. A mesma regra vale para a cidade e para os bairros.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:**
+  - continua sendo uma taxa anual, comparável com outras cidades e com o Brasil;
+  - somar três anos reduz a oscilação dos números pequenos por bairro, que é o motivo do triênio;
+  - o Censo de 2022 fica no meio do triênio.
+- **Alternativas descartadas:**
+  - só 2022: numerador e denominador do mesmo ano, mas com números pequenos e instáveis por bairro (24,50 por mil na cidade);
+  - soma do triênio sem dividir por 3: não é uma taxa anual e não se compara com nenhuma referência (76,76 por mil).
+- **Resultado na cidade:** 25,59 nascidos vivos por mil mulheres de 15–19 anos (média de 949,33 nascimentos por ano sobre 37.105 mulheres).
