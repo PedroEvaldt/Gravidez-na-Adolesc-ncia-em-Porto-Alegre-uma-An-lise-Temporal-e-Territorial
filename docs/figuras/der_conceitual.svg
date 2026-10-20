@@ -162,35 +162,33 @@
 <line x1="1713.3" y1="493.0" x2="1742.5" y2="543.6" stroke="black" stroke-width="1.3"/>
 <circle cx="1745.0" cy="547.9" r="5" fill="white" stroke="black" stroke-width="1.3"/>
 <text x="1754.0" y="547.9" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >descrição</text>
-<rect x="1155.0" y="777" width="170" height="46" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
-<text x="1240.0" y="800.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#666666" font-weight="bold">Estabelecimento</text>
-<polygon points="1185.0,635 1240,601 1295.0,635 1240,669" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
-<text x="1240.0" y="635.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" font-style="italic">fica em</text>
-<line x1="1240.0" y1="493.0" x2="1240.0" y2="601.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
-<text x="1227.0" y="517.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,1)</text>
-<line x1="1240.0" y1="777.0" x2="1240.0" y2="669.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
-<text x="1253.0" y="753.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,n)</text>
-<polygon points="950.0,800 1010,766 1070.0,800 1010,834" fill="white" stroke="#666666" stroke-width="1.6" stroke-dasharray="7,5"/>
-<text x="1010.0" y="800.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" font-style="italic">nasce em</text>
-<line x1="820.0" y1="488.0" x2="994.6" y2="774.7" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
-<text x="843.6" y="501.7" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,n)</text>
-<line x1="1155.0" y1="800.0" x2="1070.0" y2="800.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
-<text x="1131.0" y="787.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#666666" >(0,1)</text>
-<line x1="1223.9" y1="823.0" x2="1202.7" y2="853.2" stroke="#666666" stroke-width="1.3"/>
-<circle cx="1199.8" cy="857.3" r="5" fill="#666666" stroke="#666666" stroke-width="1.3"/>
-<text x="1190.8" y="857.3" font-size="12" text-anchor="end" dominant-baseline="central" fill="#666666" >CNES</text>
-<line x1="1256.1" y1="823.0" x2="1277.3" y2="853.2" stroke="#666666" stroke-width="1.3"/>
-<circle cx="1280.2" cy="857.3" r="5" fill="white" stroke="#666666" stroke-width="1.3"/>
-<text x="1289.2" y="857.3" font-size="12" text-anchor="start" dominant-baseline="central" fill="#666666" >nome</text>
-<rect x="1500" y="780" width="330" height="150" fill="white" stroke="#666666" stroke-width="1"/>
+<rect x="1155.0" y="777" width="170" height="46" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1240.0" y="800.0" font-size="14" text-anchor="middle" dominant-baseline="central" fill="black" font-weight="bold">Estabelecimento</text>
+<polygon points="1185.0,635 1240,601 1295.0,635 1240,669" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1240.0" y="635.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">fica em</text>
+<line x1="1240.0" y1="493.0" x2="1240.0" y2="601.0" stroke="black" stroke-width="1.3"/>
+<text x="1227.0" y="517.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="1240.0" y1="777.0" x2="1240.0" y2="669.0" stroke="black" stroke-width="1.3"/>
+<text x="1253.0" y="753.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<polygon points="950.0,800 1010,766 1070.0,800 1010,834" fill="white" stroke="black" stroke-width="1.6"/>
+<text x="1010.0" y="800.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" font-style="italic">nasce em</text>
+<line x1="820.0" y1="488.0" x2="994.6" y2="774.7" stroke="black" stroke-width="1.3"/>
+<text x="843.6" y="501.7" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,n)</text>
+<line x1="1155.0" y1="800.0" x2="1070.0" y2="800.0" stroke="black" stroke-width="1.3"/>
+<text x="1131.0" y="787.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="black" >(0,1)</text>
+<line x1="1223.9" y1="823.0" x2="1202.7" y2="853.2" stroke="black" stroke-width="1.3"/>
+<circle cx="1199.8" cy="857.3" r="5" fill="black" stroke="black" stroke-width="1.3"/>
+<text x="1190.8" y="857.3" font-size="12" text-anchor="end" dominant-baseline="central" fill="black" >CNES</text>
+<line x1="1256.1" y1="823.0" x2="1277.3" y2="853.2" stroke="black" stroke-width="1.3"/>
+<circle cx="1280.2" cy="857.3" r="5" fill="white" stroke="black" stroke-width="1.3"/>
+<text x="1289.2" y="857.3" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >nome</text>
+<rect x="1500" y="780" width="330" height="124" fill="white" stroke="#666666" stroke-width="1"/>
 <circle cx="1530" cy="802" r="5" fill="black"/>
 <text x="1570.0" y="802.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >atributo identificador</text>
 <circle cx="1530" cy="828" r="5" fill="white" stroke="black" stroke-width="1.3"/>
 <text x="1570.0" y="828.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >atributo</text>
 <text x="1530.0" y="854.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="black" >(mín,máx)</text>
 <text x="1570.0" y="854.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >cardinalidade, junto da entidade</text>
-<line x1="1512.0" y1="880.0" x2="1550.0" y2="880.0" stroke="#666666" stroke-width="1.3" stroke-dasharray="7,5"/>
-<text x="1570.0" y="880.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >opcional (CNES, etapa 37)</text>
-<line x1="1512.0" y1="906.0" x2="1550.0" y2="906.0" stroke="black" stroke-width="1.3" stroke-dasharray="2,4"/>
-<text x="1570.0" y="906.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >ligação calculada nas views, sem FK</text>
+<line x1="1512.0" y1="880.0" x2="1550.0" y2="880.0" stroke="black" stroke-width="1.3" stroke-dasharray="2,4"/>
+<text x="1570.0" y="880.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="black" >ligação calculada nas views, sem FK</text>
 </svg>

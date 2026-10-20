@@ -138,7 +138,7 @@ A figura é gerada por `figuras/gerar_der.py` (comando no início do script). Pa
 - **Domínios:** cada relacionamento com Escolaridade, Raça/cor e Tipo de parto vira uma FK em `nascimento`;
 - **Censo 2022:** é um relacionamento N:N entre Bairro e Variável do Censo, com o atributo `valor`. No banco, ele vira a tabela `censo_bairro`;
 - **Faixa etária e faixa de consultas:** não têm relacionamento. A linha pontilhada indica que as views ligam cada nascimento a uma faixa pela idade da mãe ou pelo número de consultas;
-- **Estabelecimento:** tracejado porque era opcional (etapa 37). A etapa foi feita em 2026-10-20, e o estabelecimento entrou no banco com a FK do nascimento.
+- **Estabelecimento:** era opcional e aparecia tracejado. Entrou no banco na etapa 37 (2026-10-20), com a FK do nascimento, e a figura foi refeita com traço contínuo. No DER, o `(0,1)` junto do Estabelecimento cobre os nascimentos sem estabelecimento: os com `CODESTAB` vazio e os com código inexistente no CNES.
 
 ## Modelo lógico (etapa 18)
 

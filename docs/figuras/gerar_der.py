@@ -15,7 +15,6 @@ SAIDA = Path(__file__).with_name("der_conceitual.svg")
 RECORTE = (20, 60, 1840, 890)
 FONTE = "DejaVu Sans, Arial, Helvetica, sans-serif"
 CINZA = "#666666"
-TRACEJADO = "7,5"  # opcional (etapa 37)
 PONTILHADO = "2,4"  # ligação calculada nas views, sem chave estrangeira
 
 svg: list[str] = []
@@ -56,26 +55,22 @@ def linha(x1, y1, x2, y2, traco=None, cor="black"):
                f'stroke-width="1.3"{tracos}/>')
 
 
-def entidade(nome, x, y, largura=160, opcional=False) -> Forma:
-    cor = CINZA if opcional else "black"
-    tracos = f' stroke-dasharray="{TRACEJADO}"' if opcional else ""
+def entidade(nome, x, y, largura=160) -> Forma:
     svg.append(f'<rect x="{x - largura / 2:.1f}" y="{y - 23}" width="{largura}" height="46" fill="white" '
-               f'stroke="{cor}" stroke-width="1.6"{tracos}/>')
-    texto(x, y, nome, 14, estilo='font-weight="bold"', cor=cor)
+               f'stroke="black" stroke-width="1.6"/>')
+    texto(x, y, nome, 14, estilo='font-weight="bold"')
     return Forma(x, y, largura / 2, 23)
 
 
-def relacionamento(nome, x, y, largura=140, opcional=False) -> Forma:
-    cor = CINZA if opcional else "black"
-    tracos = f' stroke-dasharray="{TRACEJADO}"' if opcional else ""
+def relacionamento(nome, x, y, largura=140) -> Forma:
     m, a = largura / 2, 34
     svg.append(f'<polygon points="{x - m},{y} {x},{y - a} {x + m},{y} {x},{y + a}" fill="white" '
-               f'stroke="{cor}" stroke-width="1.6"{tracos}/>')
-    texto(x, y, nome, 12, estilo='font-style="italic"', cor=cor)
+               f'stroke="black" stroke-width="1.6"/>')
+    texto(x, y, nome, 12, estilo='font-style="italic"')
     return Forma(x, y, m, a, losango=True)
 
 
-def ligar(ent: Forma, rel: Forma, cardinalidade, lado=1, ancora=None, opcional=False):
+def ligar(ent: Forma, rel: Forma, cardinalidade, lado=1, ancora=None):
     """Linha entre entidade e relacionamento, com a cardinalidade (mín,máx) junto da entidade.
 
     `lado` escolhe de que lado da linha fica a cardinalidade; `ancora` fixa o ponto de saída
@@ -83,17 +78,16 @@ def ligar(ent: Forma, rel: Forma, cardinalidade, lado=1, ancora=None, opcional=F
     """
     x1, y1 = ancora or ent.borda(rel.x - ent.x, rel.y - ent.y)
     x2, y2 = rel.borda(x1 - rel.x, y1 - rel.y)
-    cor = CINZA if opcional else "black"
-    linha(x1, y1, x2, y2, TRACEJADO if opcional else None, cor)
+    linha(x1, y1, x2, y2)
     dx, dy = x2 - x1, y2 - y1
     n = hypot(dx, dy)
     ux, uy = dx / n, dy / n
     # 24 px ao longo da linha e 13 px para o lado
     cx, cy = x1 + 24 * ux - 13 * lado * uy, y1 + 24 * uy + 13 * lado * ux
-    texto(cx, cy, cardinalidade, 12, cor=cor)
+    texto(cx, cy, cardinalidade, 12)
 
 
-def atributo(forma: Forma, nome, angulo, raio=110, identificador=False, rotulo=None, opcional=False):
+def atributo(forma: Forma, nome, angulo, raio=110, identificador=False, rotulo=None):
     """Atributo como pirulito: linha da borda até um círculo, cheio se for identificador.
 
     O ângulo é em graus, no sentido anti-horário a partir da direita. O rótulo fica à
@@ -103,10 +97,9 @@ def atributo(forma: Forma, nome, angulo, raio=110, identificador=False, rotulo=N
     cx, cy = forma.x + raio * cos(a), forma.y - raio * sin(a)
     x1, y1 = forma.borda(cx - forma.x, cy - forma.y)
     n = hypot(cx - x1, cy - y1)
-    cor = CINZA if opcional else "black"
-    linha(x1, y1, cx - 5 * (cx - x1) / n, cy - 5 * (cy - y1) / n, cor=cor)
-    preenchimento = cor if identificador else "white"
-    svg.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{preenchimento}" stroke="{cor}" stroke-width="1.3"/>')
+    linha(x1, y1, cx - 5 * (cx - x1) / n, cy - 5 * (cy - y1) / n)
+    preenchimento = "black" if identificador else "white"
+    svg.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{preenchimento}" stroke="black" stroke-width="1.3"/>')
     rotulo = rotulo or ("esquerda" if cos(a) < -1e-9 else "direita" if cos(a) > 1e-9 else "acima")
     x, y, ancora = {
         "esquerda": (cx - 9, cy, "end"),
@@ -114,23 +107,21 @@ def atributo(forma: Forma, nome, angulo, raio=110, identificador=False, rotulo=N
         "acima": (cx, cy - 14, "middle"),
         "abaixo": (cx, cy + 15, "middle"),
     }[rotulo]
-    texto(x, y, nome, 12, ancora, cor=cor)
+    texto(x, y, nome, 12, ancora)
 
 
 def legenda(x, y):
-    svg.append(f'<rect x="{x}" y="{y}" width="330" height="150" fill="white" stroke="{CINZA}" stroke-width="1"/>')
+    svg.append(f'<rect x="{x}" y="{y}" width="330" height="124" fill="white" stroke="{CINZA}" stroke-width="1"/>')
     itens = [
         lambda yy: svg.append(f'<circle cx="{x + 30}" cy="{yy}" r="5" fill="black"/>'),
         lambda yy: svg.append(f'<circle cx="{x + 30}" cy="{yy}" r="5" fill="white" stroke="black" stroke-width="1.3"/>'),
         lambda yy: texto(x + 30, yy, "(mín,máx)", 11),
-        lambda yy: linha(x + 12, yy, x + 50, yy, TRACEJADO, CINZA),
         lambda yy: linha(x + 12, yy, x + 50, yy, PONTILHADO),
     ]
     descricoes = [
         "atributo identificador",
         "atributo",
         "cardinalidade, junto da entidade",
-        "opcional (CNES, etapa 37)",
         "ligação calculada nas views, sem FK",
     ]
     for i, (desenho, descricao) in enumerate(zip(itens, descricoes)):
@@ -206,16 +197,16 @@ def main():
     atributo(variavel, "tema", 270, raio=90, rotulo="abaixo")
     atributo(variavel, "descrição", 300, raio=90)
 
-    # CNES, opcional (etapa 37)
-    estab = entidade("Estabelecimento", 1240, 800, largura=170, opcional=True)
-    fica = relacionamento("fica em", 1240, 635, largura=110, opcional=True)
-    ligar(bairro, fica, "(0,1)", lado=1, opcional=True)
-    ligar(estab, fica, "(0,n)", lado=1, opcional=True)
-    nasce = relacionamento("nasce em", 1010, 800, largura=120, opcional=True)
-    ligar(nascimento, nasce, "(0,n)", lado=-1, ancora=(820, 488), opcional=True)
-    ligar(estab, nasce, "(0,1)", lado=1, opcional=True)
-    atributo(estab, "CNES", 235, raio=70, identificador=True, opcional=True)
-    atributo(estab, "nome", 305, raio=70, opcional=True)
+    # CNES (etapa 37)
+    estab = entidade("Estabelecimento", 1240, 800, largura=170)
+    fica = relacionamento("fica em", 1240, 635, largura=110)
+    ligar(bairro, fica, "(0,1)", lado=1)
+    ligar(estab, fica, "(0,n)", lado=1)
+    nasce = relacionamento("nasce em", 1010, 800, largura=120)
+    ligar(nascimento, nasce, "(0,n)", lado=-1, ancora=(820, 488))
+    ligar(estab, nasce, "(0,1)", lado=1)
+    atributo(estab, "CNES", 235, raio=70, identificador=True)
+    atributo(estab, "nome", 305, raio=70)
 
     legenda(1500, 780)
 
