@@ -149,11 +149,15 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 29. Criar um comando único, em Python, que reconstrói o banco do zero.
   - **2026-10-19:** `uv run python -m etl.reconstruir` (`etl/reconstruir.py`), em cerca de 55 s. Apaga e cria de novo o banco (`recriar_banco`, em `etl/banco.py`), aplica o `sql/ddl`, carrega território, SINASC e Censo, nessa ordem, e cria as views. Os testes usam a mesma função para montar os bancos temporários.
   - **Conferência:** o conteúdo de cada tabela e da `vw_nascimento` (comparado por um hash de todas as linhas) foi o mesmo no banco carregado etapa por etapa e em duas reconstruções seguidas.
-- [ ] 30. **Checagens de qualidade:**
+- [x] 30. **Checagens de qualidade:**
   - total por ano contra a referência (14.149 em 2021);
   - nenhuma FK órfã;
   - população do Censo igual à do CSV do ObservaPOA em cada bairro (na etapa 11, as duas eram idênticas);
   - soma da população dos setores igual à publicada em cada bairro.
+  - **2026-10-19:** as quatro checagens estão em `tests/test_qualidade.py` e passam. Elas rodam no banco do projeto já carregado, e são puladas se ele estiver vazio ou se faltar o dado bruto. Entraram mais três:
+    - os totais de 2023 do boletim da SMS (13.663 nascimentos e 6,41% de mães de 10–19), além dos 14.149 de 2021, com tolerância de 0,1% para os 4 registros a mais do arquivo;
+    - as 7 FKs do modelo lógico existem e estão validadas, além de não terem órfãs;
+    - o Censo está completo: cada um dos 94 bairros tem um valor para cada uma das 3.512 variáveis.
 
 ## Fase 7 — Views que já funcionam sem o bairro
 

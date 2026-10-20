@@ -1,0 +1,113 @@
+"""Checagens de qualidade da etapa 30, no banco do compose já carregado (etl.reconstruir).
+
+Comparam o banco com referências externas e com os arquivos brutos. Os testes que leem
+data/raw são pulados quando os arquivos não existem.
+"""
+
+import pandas as pd
+import pytest
+from sqlalchemy import text
+
+from etl.censo import SETORES_BASICO, ler_setores
+from etl.normalizacao import normalizar_nome
+from etl.territorio import OBSERVAPOA
+
+pytestmark = pytest.mark.banco
+
+POP_OBSERVAPOA = OBSERVAPOA / "Pop_Bairro_Censo_2022.csv"
+
+# nascimentos de mães residentes em POA em cada arquivo do SINASC (dados.md, etapa 0)
+TOTAL_POR_ANO = {
+    2017: 18_490, 2018: 17_579, 2019: 16_520, 2020: 15_687,
+    2021: 14_153, 2022: 13_679, 2023: 13_663, 2024: 12_850,
+}
+
+
+def consultar(banco, sql):
+    with banco.connect() as conexao:
+        return conexao.execute(text(sql)).all()
+
+
+def test_total_por_ano_igual_ao_dos_arquivos(banco_carregado):
+    """Protege a carga do SINASC: nenhum nascimento perdido ou duplicado em nenhum ano."""
+    assert dict(consultar(banco_carregado, "SELECT ano, count(*) FROM nascimento GROUP BY ano")) == TOTAL_POR_ANO
+
+
+def test_referencias_da_sms(banco_carregado):
+    """Protege contra um desvio do que a SMS publica (CLAUDE.md, "Checagens de referência")."""
+    (total_2021,), = consultar(banco_carregado, "SELECT count(*) FROM nascimento WHERE ano = 2021")
+    assert abs(total_2021 - 14_149) / 14_149 < 0.001  # o arquivo tem 4 a mais que a SMS (dados.md)
+    (total_2023, pct_10_19), = consultar(banco_carregado, """
+        SELECT count(*), round(100.0 * count(*) FILTER (WHERE idade_mae BETWEEN 10 AND 19) / count(*), 2)
+        FROM nascimento WHERE ano = 2023
+    """)
+    assert (total_2023, float(pct_10_19)) == (13_663, 6.41)
+
+
+# (tabela, coluna) → tabela referenciada; as 7 FKs do modelo lógico
+FKS = [
+    ("bairro", "id_regiao_op", "regiao_op"),
+    ("nascimento", "id_bairro", "bairro"),
+    ("nascimento", "cod_escolaridade", "escolaridade_mae"),
+    ("nascimento", "cod_raca_cor", "raca_cor"),
+    ("nascimento", "cod_tipo_parto", "tipo_parto"),
+    ("censo_bairro", "id_bairro", "bairro"),
+    ("censo_bairro", "cod_variavel", "variavel_censo"),
+]
+
+
+@pytest.mark.parametrize(("tabela", "coluna", "referencia"), FKS)
+def test_nenhuma_fk_orfa(banco_carregado, tabela, coluna, referencia):
+    """Protege a integridade, inclusive se alguém desligar uma FK para carregar mais rápido."""
+    (orfas,), = consultar(banco_carregado, f"""
+        SELECT count(*) FROM {tabela} t
+        WHERE t.{coluna} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {referencia} r WHERE r.{coluna} = t.{coluna})
+    """)
+    assert orfas == 0
+
+
+def test_todas_as_fks_existem_e_estao_validadas(banco_carregado):
+    """Protege contra uma FK apagada ou criada como NOT VALID, que não confere as linhas antigas."""
+    fks = consultar(banco_carregado, """
+        SELECT conrelid::regclass::text, a.attname, confrelid::regclass::text, convalidated
+        FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+        WHERE contype = 'f'
+    """)
+    assert sorted(fks) == sorted((t, c, r, True) for t, c, r in FKS)
+
+
+def test_censo_completo_em_todos_os_bairros(banco_carregado):
+    """Protege o formato longo: cada um dos 94 bairros tem um valor para cada variável."""
+    (bairros, variaveis, valores), = consultar(banco_carregado, """
+        SELECT count(DISTINCT id_bairro), (SELECT count(*) FROM variavel_censo), count(*) FROM censo_bairro
+    """)
+    assert (bairros, valores) == (94, 94 * variaveis)
+
+
+@pytest.mark.skipif(not POP_OBSERVAPOA.exists(), reason="sem os dados brutos em data/raw")
+def test_populacao_igual_a_do_observapoa(banco_carregado):
+    """Protege a ligação bairro do IBGE → bairro oficial: a população bate com a do ObservaPOA."""
+    # o CSV tem título na 1ª linha e, depois dos 94 bairros, o total e um rodapé
+    pop = pd.read_csv(POP_OBSERVAPOA, sep=";", encoding="latin-1", skiprows=1, dtype=str).iloc[:94]
+    observapoa = dict(zip(pop["Bairro"].map(normalizar_nome), pop["Número"].str.replace(".", "", regex=False).astype(int)))
+    banco = {
+        normalizar_nome(nome): int(valor)
+        for nome, valor in consultar(banco_carregado, """
+            SELECT b.nome, c.valor FROM censo_bairro c JOIN bairro b USING (id_bairro) WHERE c.cod_variavel = 'V0001'
+        """)
+    }
+    assert banco == observapoa
+
+
+@pytest.mark.skipif(not SETORES_BASICO.exists(), reason="sem os dados brutos em data/raw")
+def test_soma_dos_setores_igual_a_populacao_do_bairro(banco_carregado):
+    """Protege a soma das favelas: os setores de cada bairro somam a população publicada por bairro."""
+    setores = ler_setores()
+    soma = setores["v0001"].astype(int).groupby(setores["CD_BAIRRO"]).sum().to_dict()
+    publicado = {
+        codigo: int(valor)
+        for codigo, valor in consultar(banco_carregado, """
+            SELECT b.codigo_ibge, c.valor FROM censo_bairro c JOIN bairro b USING (id_bairro) WHERE c.cod_variavel = 'V0001'
+        """)
+    }
+    assert soma == publicado

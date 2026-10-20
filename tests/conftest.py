@@ -47,3 +47,15 @@ def banco_carga(engine):
     """Um banco novo a cada teste de carga, porque a carga grava de verdade."""
     with banco_temporario(engine, "teste_carga") as novo:
         yield novo
+
+
+@pytest.fixture(scope="session")
+def banco_carregado(engine):
+    """O banco do compose com os dados; pula o teste se a carga ainda não foi feita."""
+    with engine.connect() as conexao:
+        carregado = conexao.execute(text(
+            "SELECT to_regclass('nascimento') IS NOT NULL AND EXISTS (SELECT 1 FROM nascimento)"
+        )).scalar()
+    if not carregado:
+        pytest.skip("banco sem dados: rode uv run python -m etl.reconstruir")
+    return engine

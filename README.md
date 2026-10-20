@@ -13,7 +13,7 @@ docker compose up -d       # sobe o PostgreSQL + PostGIS na porta 5435
 uv run pytest              # roda os testes
 ```
 
-Os testes marcados `banco` precisam do banco no ar e são pulados se ele estiver desligado. Para rodar só os outros: `uv run pytest -m "not banco"`.
+Os testes marcados `banco` precisam do banco no ar e são pulados se ele estiver desligado. Para rodar só os outros: `uv run pytest -m "not banco"`. As checagens de qualidade (`tests/test_qualidade.py`) também precisam do banco carregado (`uv run python -m etl.reconstruir`) e são puladas se ele estiver vazio.
 
 O código Python se conecta ao banco por `etl/banco.py`, que lê as credenciais do `.env`.
 
