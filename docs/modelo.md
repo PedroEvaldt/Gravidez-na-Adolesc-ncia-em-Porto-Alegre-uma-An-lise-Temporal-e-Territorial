@@ -300,7 +300,7 @@ Para ver o diagrama, cole o código em [dbdiagram.io](https://dbdiagram.io). O t
 ```dbml
 Project gravidez_adolescencia_poa {
   database_type: 'PostgreSQL'
-  Note: 'Modelo lógico da etapa 18, aprovado em 2026-10-19. Restrições CHECK e EXCLUDE estão no modelo.md.'
+  Note: 'Modelo lógico da etapa 18, aprovado em 2026-10-19, com o CNES da etapa 37 (2026-10-20). Restrições CHECK e EXCLUDE estão no modelo.md.'
 }
 
 // ---------- Território (mapas do ObservaPOA, código do IBGE) ----------
@@ -373,7 +373,7 @@ Table nascimento {
   semanas_gestacao smallint [note: 'SEMAGESTAC']
   peso_g smallint [note: 'PESO, em gramas']
   cod_tipo_parto smallint [ref: > tipo_parto.cod_tipo_parto, note: 'PARTO']
-  cnes_estabelecimento char(7) [note: 'CODESTAB: onde a criança nasceu']
+  cnes_estabelecimento char(7) [ref: > estabelecimento.cnes, note: 'CODESTAB: onde a criança nasceu; código fora do CNES vira NULL']
   indexes {
     (ano, contador) [unique, note: 'chave natural: recarregar não duplica']
     (id_bairro, ano)
@@ -404,12 +404,23 @@ Table censo_bairro {
 
 Table estabelecimento {
   cnes char(7) [pk]
-  nome varchar(120) [not null]
-  id_bairro smallint [ref: > bairro.id_bairro]
+  nome varchar(120) [not null, note: 'NO_FANTASIA']
+  id_bairro smallint [ref: > bairro.id_bairro, note: 'pelo bairro escrito, ou pelas coordenadas; NULL fora de POA ou desconhecido']
   Note: 'Os 157 estabelecimentos citados que existem no CNES, inclusive os de fora de POA; bairro só para os de POA.'
 }
 
-Ref: nascimento.cnes_estabelecimento > estabelecimento.cnes
+// ---------- Views (sql/views) ----------
+
+Note views {
+'''
+As views não aparecem como tabelas no dbdiagram. São elas que o Power BI consome:
+- vw_nascimento: nascimento com faixa etária, faixa de consultas e atraso escolar
+- vw_proporcao_cidade: proporção de nascidos de mães de 10–19, por ano (indicador principal)
+- vw_taxa_fecundidade_cidade: taxa de fecundidade de 15–19 do triênio 2021–2023
+- vw_indicadores_bairro: eixos sociais do Censo, uma linha por bairro
+- vw_atraso_escolar_cidade: atraso escolar das mães de 10–19, por ano
+'''
+}
 
 TableGroup territorio {
   regiao_op
@@ -433,7 +444,7 @@ TableGroup censo {
   censo_bairro
 }
 
-TableGroup cnes_opcional {
+TableGroup cnes {
   estabelecimento
 }
 ```
