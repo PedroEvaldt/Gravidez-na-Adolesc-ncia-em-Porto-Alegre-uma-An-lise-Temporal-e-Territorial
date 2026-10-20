@@ -60,7 +60,16 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **Regra:** para cada bairro, soma-se a população (`v0001`) dos setores censitários do tema básico com `CD_FCU` diferente de `.`, agrupando pelo `CD_BAIRRO` do setor. O total do bairro é a mesma soma sem o filtro, que tem que dar a população publicada por bairro.
 - **Motivo:** os agregados por bairro não marcam favelas, mas os setores sim. Contagens de pessoas podem ser somadas de setor para bairro, ao contrário de medianas. Cada setor fica num só bairro, então as favelas que cruzam a divisa de bairros (10 em POA) são divididas corretamente.
 - **Conferência:** a soma de todos os setores bate com a população publicada nos 94 bairros. Os 323 setores de favela de POA são os da lista oficial do IBGE.
-- **Situação:** decidida em 2026-10-18 (`decisoes.md`). Será aplicada na etapa 27.
+- **Situação:** decidida em 2026-10-18 (`decisoes.md`) e aplicada na etapa 27 (2026-10-19), como a variável `FCU_V0001`. Os bairros sem setor de favela ficam com 0, que é zero de verdade, e não valor ausente.
+
+### Valores do Censo
+
+- **Valores marcados:** `X` (sigilo) e `.` (bairro sem moradores) viram `NULL`, nunca zero. Em Porto Alegre não aparece nenhum, e os 330.128 valores gravados são números.
+- **Decimais:** a vírgula decimal vira ponto. A renda às vezes já vem com ponto (em POA, as medianas de Medianeira e Vila Jardim), e nenhum arquivo usa separador de milhar, então a troca serve para os dois formatos.
+- **Precisão:** o valor vai como texto até o Postgres, que o grava como `numeric`. Assim nenhum decimal passa por `float`, e 3000.5 fica 3000.5.
+- **Formato desconhecido:** qualquer valor que não seja número, `X` ou `.` faz a carga parar, em vez de virar `NULL` calado.
+- **Códigos e temas:** os códigos das variáveis são gravados em maiúsculas (o tema básico usa `v0001`). O tema é o nome do arquivo, sem acento (`entorno_domicílios` vira `entorno_domicilios`).
+- **Situação:** aplicada na etapa 27, em 2026-10-19.
 
 ## Território
 

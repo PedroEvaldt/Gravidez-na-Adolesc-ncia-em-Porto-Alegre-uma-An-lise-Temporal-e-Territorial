@@ -19,8 +19,8 @@ regiao_op 1──N bairro 1──N nascimento N──1 domínios (escolaridade, 
 | `nascimento`                                                    | Um nascido vivo de mãe residente em POA, de 2017 a 2024 | 122.621          | SINASC                                               |
 | `escolaridade_mae`, `raca_cor`, `tipo_parto`                    | Domínios: o significado de cada código do SINASC        | de 2 a 6 cada    | dicionário do SINASC                                 |
 | `faixa_etaria`, `faixa_consultas`                               | Faixas usadas nas views: idade da mãe e consultas       | 4 cada           | decisão do grupo; dicionário do SINASC               |
-| `variavel_censo`                                                | Uma variável do Censo por bairro, com tema e descrição  | cerca de 3.500   | dicionários do IBGE                                  |
-| `censo_bairro`                                                  | O valor de uma variável num bairro                      | cerca de 330 mil | Censo 2022 por bairro                                |
+| `variavel_censo`                                                | Uma variável do Censo por bairro, com tema e descrição  | 3.512            | dicionários do IBGE                                  |
+| `censo_bairro`                                                  | O valor de uma variável num bairro                      | 330.128          | Censo 2022 por bairro                                |
 | `estabelecimento`                                               | Estabelecimento de saúde (opcional)                     | —                | CNES                                                 |
 
 ## Entidades e atributos
