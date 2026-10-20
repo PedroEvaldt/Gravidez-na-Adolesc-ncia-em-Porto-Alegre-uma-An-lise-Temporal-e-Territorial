@@ -1,33 +1,13 @@
-from pathlib import Path
-
 import pandas as pd
-from dbfread import DBF
-from pyreaddbc import dbc2dbf
 
-ANOS = list(range(2017, 2025))
-BASE = Path(__file__).resolve().parents[2]
-RAW = BASE / "data" / "raw" / "sinasc"
-PROCESSED = BASE / "data" / "processed" / "sinasc"
+from etl.sinasc import ANOS, COD_POA, ler_ano
 
-COD_POA = "431490"  # texto, não número
 TOTAL_SMS_2021 = 14_149  # nascidos vivos de mães residentes em POA, segundo a SMS
 
 # Variáveis com códigos fixos: a tabela mostra cada código por ano
 CATEGORICAS = ["ESCMAE2010", "CONSULTAS", "RACACORMAE"]
 # Variáveis com valor livre (idade, semanas, gramas): a tabela mostra mínimo e máximo
 NUMERICAS = ["IDADEMAE", "CONSPRENAT", "SEMAGESTAC", "PESO"]
-
-
-def ler_ano(ano: int) -> pd.DataFrame:
-    """Lê o DNRS de um ano, com todas as colunas como texto."""
-    dbc = RAW / f"DNRS{ano}.dbc"
-    dbf = PROCESSED / f"DNRS{ano}.dbf"
-    if not dbf.exists():  # descompacta só na primeira vez
-        PROCESSED.mkdir(parents=True, exist_ok=True)
-        dbc2dbf(str(dbc), str(dbf))
-    df = pd.DataFrame(iter(DBF(dbf, encoding="latin-1")))
-    df.columns = df.columns.str.upper()  # 2017 traz "contador" em minúsculas
-    return df.apply(lambda col: col.str.strip())  # a largura dos campos muda entre anos
 
 
 def resumo_volume(ano: int, df: pd.DataFrame, poa: pd.DataFrame) -> dict:

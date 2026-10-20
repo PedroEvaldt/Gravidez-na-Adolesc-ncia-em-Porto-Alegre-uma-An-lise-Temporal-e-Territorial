@@ -2,6 +2,7 @@ from datetime import date
 
 import pandas as pd
 import pytest
+from sqlalchemy import text
 
 from etl import sinasc
 
@@ -80,3 +81,56 @@ def test_transformar_monta_as_colunas_da_tabela():
         "consultas_prenatal": 0, "semanas_gestacao": 38, "peso_g": 3200,
         "cod_tipo_parto": None, "cnes_estabelecimento": "2237571",
     }
+
+
+# ---------- gravação no banco ----------
+
+
+def nascimentos(*linhas):
+    """Nascimentos transformados a partir de (DTNASC, CONTADOR, IDADEMAE); o resto vazio."""
+    vazio = {c: "" for c in ["ESCMAE2010", "SERIESCMAE", "RACACORMAE", "CONSPRENAT",
+                             "SEMAGESTAC", "PESO", "PARTO", "CODESTAB"]}
+    bruto = pd.DataFrame([{"DTNASC": d, "CONTADOR": c, "IDADEMAE": i, **vazio} for d, c, i in linhas])
+    return sinasc.transformar(bruto)
+
+
+def gravados(banco):
+    with banco.connect() as conexao:
+        return conexao.execute(text(
+            "SELECT id_nascimento, ano, contador, idade_mae, id_bairro, consultas_prenatal, peso_g"
+            " FROM nascimento ORDER BY id_nascimento"
+        )).all()
+
+
+@pytest.mark.banco
+def test_gravar_numera_na_ordem_de_ano_e_contador(banco_carga):
+    """Protege a reconstrução: o id_nascimento não depende da ordem dos arquivos."""
+    sinasc.gravar(banco_carga, nascimentos(("01012022", "5", "20"), ("01012021", "9", ""), ("31122021", "2", "17")))
+    assert [(id_, ano, contador) for id_, ano, contador, *_ in gravados(banco_carga)] == [
+        (1, 2021, 2), (2, 2021, 9), (3, 2022, 5),
+    ]
+
+
+@pytest.mark.banco
+def test_gravar_grava_null_e_o_vazio_das_consultas_como_zero(banco_carga):
+    """Protege a passagem pelo COPY: ausente vira NULL de verdade, e não o texto "nan"."""
+    sinasc.gravar(banco_carga, nascimentos(("01012021", "9", "")))
+    assert gravados(banco_carga) == [(1, 2021, 9, None, 0, 0, None)]
+
+
+@pytest.mark.banco
+def test_gravar_de_novo_atualiza_sem_mexer_no_bairro(banco_carga):
+    """Protege a idempotência e o bairro, que vai ser preenchido depois, com o dado da SMS."""
+    sinasc.gravar(banco_carga, nascimentos(("01012021", "9", "16"), ("02012021", "10", "30")))
+    quadrado = "ST_Multi(ST_MakeEnvelope(0, 0, 1, 1, 31982))"
+    with banco_carga.begin() as conexao:  # um bairro real para um dos nascimentos
+        conexao.execute(text(f"INSERT INTO regiao_op VALUES (1, 'CENTRO', {quadrado})"))
+        conexao.execute(text(f"INSERT INTO bairro VALUES (101, '4314902001', 'ANCHIETA', 1, {quadrado})"))
+        conexao.execute(text("UPDATE nascimento SET id_bairro = 101 WHERE contador = 9"))
+    antes = gravados(banco_carga)
+
+    sinasc.gravar(banco_carga, nascimentos(("01012021", "9", "16"), ("02012021", "10", "30")))
+    assert gravados(banco_carga) == antes
+
+    sinasc.gravar(banco_carga, nascimentos(("01012021", "9", "17")))  # o DATASUS corrigiu a idade
+    assert gravados(banco_carga)[0] == (1, 2021, 9, 17, 101, 0, None)

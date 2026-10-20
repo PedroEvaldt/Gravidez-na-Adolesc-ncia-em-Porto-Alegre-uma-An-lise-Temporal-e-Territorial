@@ -1,6 +1,6 @@
 import pandas as pd
 
-from etl.validacao.explorar_sinasc import ANOS, COD_POA, ler_ano
+from etl.sinasc import ANOS, COD_POA, ler_ano
 
 # Códigos válidos segundo o dicionário (Estrutura_SINASC_para_CD.pdf, 12/2019).
 # O 9 é "ignorado" onde o dicionário diz; RACACORMAE não tem código de ignorado.

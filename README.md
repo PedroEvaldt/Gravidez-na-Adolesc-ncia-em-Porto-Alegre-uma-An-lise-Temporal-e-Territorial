@@ -36,6 +36,7 @@ Cada fonte tem um módulo em `etl/`, que lê de `data/raw/` e grava no banco. Ro
 | Comando | O que carrega |
 |---|---|
 | `uv run python -m etl.territorio` | as 17 regiões do OP e os 94 bairros, com os mapas e o código do IBGE |
+| `uv run python -m etl.sinasc` | os 122.621 nascimentos de mães residentes em POA, de 2017 a 2024 (cerca de 40 s) |
 | `uv run python -m etl.banco` | cria ou atualiza as views de `sql/views/`, que o Docker não cria sozinho |
 
 ## Organização

@@ -26,7 +26,7 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
   O `RACACORMAE` não tem código de ignorado no dicionário, mas o TabNet conta o 9 como "em branco". O 9 não aparece nos dados de POA e fica na regra por segurança.
 - **`CONSPRENAT` vazio vira 0:** os 252 registros com ele vazio têm `CONSULTAS = 1` (nenhuma consulta). A faixa `CONSULTAS` não é carregada, porque é calculada a partir do número (`decisoes.md`, 2026-10-19).
 - **`SERIESCMAE` vazia:** nos níveis sem série (sem escolaridade e superior) ela significa "não se aplica", e não falta de dado. A diferença importa para o atraso escolar, cuja regra é decidida na etapa 25.
-- **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário, e escrita em `etl/sinasc.py` na etapa 25 (2026-10-19). Aplicada aos 122.621 nascimentos, deu os mesmos números de ausentes do `dados.md`.
+- **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário, e escrita em `etl/sinasc.py` na etapa 25 (2026-10-19). Aplicada aos 122.621 nascimentos, carregados na etapa 26, deu os mesmos números de ausentes do `dados.md`.
 
 ### Atraso escolar das mães adolescentes
 
