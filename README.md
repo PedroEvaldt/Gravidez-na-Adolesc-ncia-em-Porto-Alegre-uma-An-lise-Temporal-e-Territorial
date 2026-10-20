@@ -27,7 +27,15 @@ O código Python se conecta ao banco por `etl/banco.py`, que lê as credenciais 
 
 Os arquivos de `sql/ddl/` só rodam quando o volume do banco está vazio. Depois de mudar um deles, use `docker compose down -v` e suba de novo. Se você esquecer, o teste `test_banco_do_compose_tem_o_esquema_atual` avisa.
 
-Os testes do esquema (`tests/test_ddl.py`) não mexem no banco do projeto: eles criam um banco temporário, `teste_ddl`, no mesmo servidor, aplicam o `sql/ddl/` do zero e o apagam no fim.
+Os testes do esquema e da carga não mexem no banco do projeto: eles criam bancos temporários (`teste_ddl` e `teste_carga`) no mesmo servidor, aplicam o `sql/ddl/` do zero e os apagam no fim.
+
+### Carga
+
+Cada fonte tem um módulo em `etl/`, que lê de `data/raw/` e grava no banco. Rodar de novo não duplica nada.
+
+| Comando | O que carrega |
+|---|---|
+| `uv run python -m etl.territorio` | as 17 regiões do OP e os 94 bairros, com os mapas e o código do IBGE |
 
 ## Organização
 

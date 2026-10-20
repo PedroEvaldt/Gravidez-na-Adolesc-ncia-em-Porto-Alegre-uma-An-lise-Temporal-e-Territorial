@@ -127,7 +127,10 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 
 ## Fase 6 — ETL
 
-- [ ] 23. Carregar o território: regiões e bairros com geometria. O registro "Não informado" já vem do `sql/ddl` (`decisoes.md`, 2026-10-19).
+- [x] 23. Carregar o território: regiões e bairros com geometria. O registro "Não informado" já vem do `sql/ddl` (`decisoes.md`, 2026-10-19).
+  - **2026-10-19:** `etl/territorio.py` (`uv run python -m etl.territorio`). Une as partes, converte para `EPSG:31982`, escolhe a região pela maior área e casa o código do IBGE pelo nome. O resultado é igual ao da validação: 17 regiões, 94 bairros, 471,91 km², Sarandi na Norte e a mesma contagem de bairros por região da etapa 7. Rodar duas vezes deu o mesmo conteúdo.
+  - O GeoAlchemy2 previsto na etapa 4 não foi preciso: a geometria vai em WKB, como parâmetro comum do `INSERT`.
+  - O espaço duplo de `VILA  ASSUNÇÃO` é tirado na carga (`tratamento.md`).
 - [ ] 24. Conferir os domínios e as faixas, que o `sql/ddl` já grava (`decisoes.md`, 2026-10-19).
 - [ ] 25. SINASC: escrever as funções de transformação da carga (código de ignorado → ausente) e definir a regra do atraso escolar, escrita em SQL numa view. A faixa etária e a faixa de consultas também são calculadas em view, e o `CONSPRENAT` vazio vira 0 (`decisoes.md`, 2026-10-18 e 2026-10-19).
 - [ ] 26. SINASC: carregar 2017–2024, com todos os nascimentos em "Não informado" até a resposta da SMS, inserindo em ordem de `(ano, contador)` (ver a nota da etapa 21).

@@ -53,7 +53,7 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 - **Regra:** na carga, os bairros e as regiões do OP são unidos por código (`dissolve`), convertidos de `EPSG:10665` para `EPSG:31982` e gravados como `MultiPolygon`, mesmo quando o resultado tem uma parte só.
 - **Motivo:** o PostGIS não conhece o `EPSG:10665` (`decisoes.md`, 2026-10-19). Depois de unir as partes, 92 bairros e 14 regiões ficam como `Polygon`. A coluna é `MultiPolygon`, e o PostGIS 3.6 até converte um `Polygon` sozinho ao gravar, mas a carga converte de forma explícita para não depender disso.
 - **Efeito:** a área de cada bairro muda no máximo 0,079%. Nenhuma geometria fica inválida.
-- **Situação:** decidida em 2026-10-19. Será aplicada na etapa 23.
+- **Situação:** decidida em 2026-10-19 e aplicada na etapa 23 (`etl/territorio.py`), no mesmo dia. A área total gravada é de 471,91 km².
 
 ### Normalização de nomes de bairro
 
@@ -71,4 +71,11 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
 
   Com a normalização, os 94 nomes casam nas duas comparações.
 - **Por que o nome, e não o código:** o código do IBGE (`CD_BAIRRO`) e o do shapefile oficial (`CODIGO`) numeram os bairros de jeitos diferentes, então o nome é a única chave comum.
-- **Uso:** a chave serve só para casar as fontes. O nome exibido continua sendo o oficial, do shapefile.
+- **Uso:** a chave serve só para casar as fontes. O nome exibido continua sendo o oficial, do shapefile (ver abaixo).
+- **Código do IBGE de cada bairro:** a carga do território casa os 94 nomes oficiais com os 94 bairros de POA do tema básico do Censo, e falha se sobrar algum dos dois lados.
+
+### Nome exibido dos bairros
+
+- **Regra:** o nome gravado é o `NOME` do shapefile oficial, em maiúsculas e com acento, como vem. A carga só tira os espaços repetidos e os das pontas.
+- **Motivo:** o único caso é `VILA  ASSUNÇÃO`, com espaço duplo, que atrapalharia filtros e buscas pelo nome. O resto do nome oficial fica como está, inclusive `CEL. APARICIO BORGES`, que vem abreviado e sem acento.
+- **Situação:** aplicada na etapa 23, em 2026-10-19.
