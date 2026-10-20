@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
 
-from etl.banco import conectar, criar_esquema, criar_views
+from etl.banco import conectar, criar_views, recriar_banco
 
 
 @pytest.fixture(scope="session")
@@ -23,13 +23,10 @@ def engine():
 @contextmanager
 def banco_temporario(engine, nome):
     """Banco vazio no mesmo servidor, com o sql/ddl e as views aplicados do zero; é apagado no fim."""
-    admin = engine.execution_options(isolation_level="AUTOCOMMIT")  # CREATE DATABASE não roda em transação
-    with admin.connect() as conexao:
-        conexao.execute(text(f"DROP DATABASE IF EXISTS {nome} WITH (FORCE)"))
-        conexao.execute(text(f"CREATE DATABASE {nome}"))
+    admin = engine.execution_options(isolation_level="AUTOCOMMIT")  # DROP DATABASE não roda em transação
     novo = create_engine(engine.url.set(database=nome))
     try:
-        criar_esquema(novo)
+        recriar_banco(novo)
         criar_views(novo)
         yield novo
     finally:

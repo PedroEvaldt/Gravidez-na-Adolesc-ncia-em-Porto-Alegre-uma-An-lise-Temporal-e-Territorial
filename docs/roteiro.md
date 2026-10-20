@@ -146,7 +146,9 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **Conferência:** nenhum valor `NULL`, como o `dados.md` previa. População de 1.332.845, 37.105 mulheres de 15–19, 175.519 pessoas em favelas em 38 bairros (Serraria com 70,3%), 98,26% de alfabetização de 15+ e 10,93% de moradores em face sem pavimentação, todos iguais aos da exploração. Duas cargas seguidas deram o mesmo conteúdo.
 - [x] 28. ~~ObservaPOA: carregar os indicadores por bairro.~~
   - **2026-10-18:** dispensada. Os dados por bairro vêm do IBGE, e o ObservaPOA fornece só os mapas, carregados na etapa 23 (`decisoes.md`).
-- [ ] 29. Criar um comando único, em Python, que reconstrói o banco do zero.
+- [x] 29. Criar um comando único, em Python, que reconstrói o banco do zero.
+  - **2026-10-19:** `uv run python -m etl.reconstruir` (`etl/reconstruir.py`), em cerca de 55 s. Apaga e cria de novo o banco (`recriar_banco`, em `etl/banco.py`), aplica o `sql/ddl`, carrega território, SINASC e Censo, nessa ordem, e cria as views. Os testes usam a mesma função para montar os bancos temporários.
+  - **Conferência:** o conteúdo de cada tabela e da `vw_nascimento` (comparado por um hash de todas as linhas) foi o mesmo no banco carregado etapa por etapa e em duas reconstruções seguidas.
 - [ ] 30. **Checagens de qualidade:**
   - total por ano contra a referência (14.149 em 2021);
   - nenhuma FK órfã;

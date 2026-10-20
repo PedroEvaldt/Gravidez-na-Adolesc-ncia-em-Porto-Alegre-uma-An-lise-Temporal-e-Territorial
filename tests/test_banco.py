@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import text
 
-from etl.banco import url_banco
+from etl.banco import recriar_banco, url_banco
 
 
 def test_url_usa_variaveis_do_ambiente(monkeypatch):
@@ -34,3 +34,14 @@ def test_postgis_instalado(engine):
             text("SELECT extversion FROM pg_extension WHERE extname = 'postgis'")
         ).scalar()
     assert versao is not None
+
+
+@pytest.mark.banco
+def test_recriar_banco_volta_ao_esquema_vazio(banco_carga):
+    """Protege a reconstrução da etapa 29: o banco volta só com o esquema e os valores fixos."""
+    with banco_carga.begin() as conexao:
+        conexao.execute(text("INSERT INTO nascimento (data_nascimento, contador) VALUES ('2021-01-01', 1)"))
+    recriar_banco(banco_carga)
+    with banco_carga.connect() as conexao:
+        assert conexao.execute(text("SELECT count(*) FROM nascimento")).scalar() == 0
+        assert conexao.execute(text("SELECT nome FROM bairro")).scalars().all() == ["Não informado"]

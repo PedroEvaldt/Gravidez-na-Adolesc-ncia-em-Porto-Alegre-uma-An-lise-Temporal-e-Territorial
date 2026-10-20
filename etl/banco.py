@@ -8,7 +8,7 @@ from pathlib import Path
 
 import psycopg
 from dotenv import load_dotenv
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import URL
 
 BASE = Path(__file__).resolve().parents[1]
@@ -51,6 +51,21 @@ def executar_pasta(engine: Engine, pasta: Path) -> None:
 def criar_esquema(engine: Engine) -> None:
     """Roda o sql/ddl, como o Postgres faz ao subir com o volume vazio."""
     executar_pasta(engine, DDL)
+
+
+def recriar_banco(engine: Engine) -> None:
+    """Apaga o banco do engine e o cria de novo, vazio, com o sql/ddl: igual a um volume novo do Docker.
+
+    O WITH (FORCE) derruba quem estiver conectado (o Power BI, um cliente SQL).
+    """
+    nome = engine.url.database
+    admin = create_engine(engine.url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with admin.connect() as conexao:  # DROP e CREATE DATABASE não rodam dentro de transação
+        conexao.execute(text(f'DROP DATABASE IF EXISTS "{nome}" WITH (FORCE)'))
+        conexao.execute(text(f'CREATE DATABASE "{nome}"'))
+    admin.dispose()
+    engine.dispose()  # as conexões guardadas eram do banco apagado
+    criar_esquema(engine)
 
 
 def criar_views(engine: Engine) -> None:

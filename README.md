@@ -31,7 +31,15 @@ Os testes do esquema e da carga não mexem no banco do projeto: eles criam banco
 
 ### Carga
 
-Cada fonte tem um módulo em `etl/`, que lê de `data/raw/` e grava no banco. Rodar de novo não duplica nada.
+Com os arquivos em `data/raw/`, um comando monta o banco inteiro do zero, em cerca de 1 minuto:
+
+```bash
+uv run python -m etl.reconstruir   # apaga o banco, cria o esquema, carrega as fontes e cria as views
+```
+
+Ele derruba quem estiver conectado ao banco (o Power BI, um cliente SQL). Rodar de novo dá exatamente o mesmo banco.
+
+Cada fonte também tem um módulo próprio em `etl/`, que lê de `data/raw/` e grava no banco sem duplicar nada:
 
 | Comando | O que carrega |
 |---|---|
