@@ -1,4 +1,7 @@
-"""Conexão com o banco. As credenciais vêm do .env da raiz do projeto."""
+"""Conexão com o banco. As credenciais vêm do .env da raiz do projeto.
+
+    uv run python -m etl.banco   # cria ou atualiza as views de sql/views
+"""
 
 import os
 from pathlib import Path
@@ -10,6 +13,7 @@ from sqlalchemy.engine import URL
 
 BASE = Path(__file__).resolve().parents[1]
 DDL = BASE / "sql" / "ddl"
+VIEWS = BASE / "sql" / "views"
 
 
 def url_banco() -> URL:
@@ -30,8 +34,8 @@ def conectar() -> Engine:
     return create_engine(url_banco())
 
 
-def criar_esquema(engine: Engine) -> None:
-    """Roda os arquivos de sql/ddl em ordem, como o Postgres faz ao subir com o volume vazio.
+def executar_pasta(engine: Engine, pasta: Path) -> None:
+    """Roda os arquivos .sql da pasta em ordem alfabética.
 
     Usa o psycopg direto porque cada arquivo tem vários comandos e o próprio BEGIN/COMMIT.
     """
@@ -40,5 +44,19 @@ def criar_esquema(engine: Engine) -> None:
         host=url.host, port=url.port, user=url.username, password=url.password,
         dbname=url.database, autocommit=True,
     ) as conexao:
-        for arquivo in sorted(DDL.glob("*.sql")):
+        for arquivo in sorted(pasta.glob("*.sql")):
             conexao.execute(arquivo.read_text(encoding="utf-8"))
+
+
+def criar_esquema(engine: Engine) -> None:
+    """Roda o sql/ddl, como o Postgres faz ao subir com o volume vazio."""
+    executar_pasta(engine, DDL)
+
+
+def criar_views(engine: Engine) -> None:
+    """Cria ou atualiza as views. Cada uma usa CREATE OR REPLACE, então rodar de novo não faz mal."""
+    executar_pasta(engine, VIEWS)
+
+
+if __name__ == "__main__":
+    criar_views(conectar())

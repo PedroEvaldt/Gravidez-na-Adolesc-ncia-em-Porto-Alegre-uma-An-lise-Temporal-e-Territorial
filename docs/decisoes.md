@@ -199,3 +199,23 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Consequências:**
   - a etapa 24 vira só uma conferência;
   - mudar um domínio ou uma faixa é mudar o arquivo `.sql` e recriar o banco, como qualquer outra mudança de esquema.
+
+### Atraso escolar pela distorção idade-série do INEP
+
+- **Decisão:** a mãe de 10 a 19 anos está em atraso escolar quando as séries que ela concluiu ficam **2 anos ou mais** abaixo do esperado para a idade. A regra está em `tratamento.md` e é calculada na view `vw_nascimento`.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:**
+  - é o critério da taxa de distorção idade-série do INEP, que pode ser citado no artigo;
+  - a folga de 2 anos absorve a diferença entre a idade no parto e a idade no ano letivo;
+  - classifica também as mães de 10 a 14 anos.
+- **Alternativas descartadas:**
+  - atraso de 1 ano ou mais: contaria como atrasada quem só fez aniversário antes do fim do ano letivo (85% das mães de 10–19, contra 64% na regra escolhida);
+  - marcos por idade (15–17 sem fundamental completo, 18–19 sem médio completo): mais simples, mas não diz nada das mães de 10–14.
+- **Consequência:** o atraso só existe para mães de 10 a 19 anos. Para as outras, ele fica `NULL`.
+
+### Pesos implausíveis mantidos
+
+- **Decisão:** os 7 pesos implausíveis (`dados.md`) são gravados como vieram.
+- **Confirmada por:** Pedro, em 2026-10-19.
+- **Motivo:** o peso não entra em nenhum indicador do projeto, e anular esses valores exigiria uma regra criada só para 7 registros.
+- **Alternativa descartada:** anular na carga os pesos abaixo de 500 g com 30 semanas ou mais, ou sem idade gestacional.

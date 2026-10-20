@@ -94,6 +94,6 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 ## Pendências
 
 1. **Fonte do bairro:** resposta da SMS ao pedido do GAT05. Ela também decide o início do período.
-2. **Atraso escolar:** a regra (idade esperada para cada série) é definida na etapa 25.
-3. **Pesos implausíveis:** o tratamento é decidido na etapa 25. O `CONSPRENAT` vazio foi resolvido em 2026-10-19: vira 0 (`decisoes.md`).
+2. **Atraso escolar:** resolvido em 2026-10-19, pela distorção idade-série do INEP (`decisoes.md`).
+3. **Pesos implausíveis:** resolvido em 2026-10-19: os 7 são mantidos. O `CONSPRENAT` vazio foi resolvido no mesmo dia: vira 0 (`decisoes.md`).
 4. **Taxa do triênio:** a prévia usa a média anual dos nascimentos de 2021–2023 sobre a população de 2022, o cálculo usual para triênios. A confirmação fica para a etapa 32.

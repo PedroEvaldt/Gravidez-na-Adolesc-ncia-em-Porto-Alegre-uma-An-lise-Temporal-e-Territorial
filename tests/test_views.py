@@ -1,0 +1,76 @@
+"""Testes das views de sql/views, com casos calculados à mão num banco criado do zero."""
+
+import pytest
+from sqlalchemy import text
+
+pytestmark = pytest.mark.banco
+
+
+def consultar_view(banco, nascimentos, colunas):
+    """Grava os nascimentos (dicts de colunas) e lê a vw_nascimento; tudo é desfeito no fim."""
+    with banco.connect() as conexao:
+        for contador, colunas_nasc in enumerate(nascimentos, start=1):
+            valores = {"data_nascimento": "2021-03-15", "contador": contador, **colunas_nasc}
+            conexao.execute(
+                text(f"INSERT INTO nascimento ({', '.join(valores)}) VALUES ({', '.join(':' + c for c in valores)})"),
+                valores,
+            )
+        return conexao.execute(text(
+            f"SELECT {', '.join(colunas)} FROM vw_nascimento v JOIN nascimento USING (id_nascimento) ORDER BY contador"
+        )).all()
+
+
+@pytest.mark.parametrize(
+    ("idade", "faixa"),
+    [(12, "10–14"), (14, "10–14"), (15, "15–19"), (19, "15–19"), (20, "20–34"),
+     (34, "20–34"), (35, "35+"), (56, "35+"), (9, None), (None, None)],
+)
+def test_faixa_etaria(banco_novo, idade, faixa):
+    """Protege a faixa etária nos limites de cada faixa, inclusive a 35+, que não tem máximo."""
+    assert consultar_view(banco_novo, [{"idade_mae": idade}], ["v.faixa_etaria"]) == [(faixa,)]
+
+
+@pytest.mark.parametrize(
+    ("consultas", "codigo"),
+    [(0, 1), (1, 2), (3, 2), (4, 3), (6, 3), (7, 4), (41, 4), (None, None)],
+)
+def test_faixa_de_consultas(banco_novo, consultas, codigo):
+    """Protege a faixa de consultas, que reproduz o CONSULTAS do SINASC (decisoes.md, 2026-10-19)."""
+    linhas = consultar_view(banco_novo, [{"consultas_prenatal": consultas}], ["v.cod_faixa_consultas"])
+    assert linhas == [(codigo,)]
+
+
+# idade, nível (ESCMAE2010), série, séries concluídas, atraso (concluídas ≤ idade − 9)
+CASOS_ATRASO = [
+    (15, 2, 6, 6, True),       # 6 ≤ 6: duas séries abaixo das 8 esperadas
+    (15, 2, 7, 7, False),      # 7 > 6: uma série abaixo, dentro da folga
+    (19, 3, 2, 10, True),      # 2ª série do médio aos 19
+    (19, 3, 3, 11, False),     # médio completo
+    (12, 1, 3, 3, True),       # 3 ≤ 3
+    (12, 1, 4, 4, False),
+    (17, 0, None, 0, True),    # sem escolaridade
+    (18, 4, None, 11, False),  # superior incompleto
+    (16, 2, None, None, None),   # nível sem série: não dá para saber
+    (16, None, None, None, None),  # nível ignorado
+    (16, 2, 3, None, None),    # série fora do nível (Fundamental II vai da 5ª à 8ª)
+    (25, 2, 8, 8, None),       # fora de 10–19: o atraso só vale para adolescentes
+    (None, 3, 3, 11, None),    # idade ignorada
+]
+
+
+@pytest.mark.parametrize(("idade", "nivel", "serie", "concluidas", "atraso"), CASOS_ATRASO)
+def test_atraso_escolar(banco_novo, idade, nivel, serie, concluidas, atraso):
+    """Protege a regra do INEP decidida em 2026-10-19 (tratamento.md), caso a caso."""
+    linhas = consultar_view(
+        banco_novo,
+        [{"idade_mae": idade, "cod_escolaridade": nivel, "serie_escolar_mae": serie}],
+        ["v.series_concluidas", "v.atraso_escolar"],
+    )
+    assert linhas == [(concluidas, atraso)]
+
+
+def test_view_tem_uma_linha_por_nascimento(banco_novo):
+    """Protege contra as junções com as faixas duplicarem ou perderem nascimentos."""
+    nascimentos = [{"idade_mae": i, "consultas_prenatal": i % 12} for i in range(10, 60)]
+    nascimentos += [{"idade_mae": None, "consultas_prenatal": None}]
+    assert len(consultar_view(banco_novo, nascimentos, ["v.id_nascimento"])) == len(nascimentos)

@@ -26,7 +26,32 @@ Registro de cada decisão de limpeza ou transformação, com o motivo. Este arqu
   O `RACACORMAE` não tem código de ignorado no dicionário, mas o TabNet conta o 9 como "em branco". O 9 não aparece nos dados de POA e fica na regra por segurança.
 - **`CONSPRENAT` vazio vira 0:** os 252 registros com ele vazio têm `CONSULTAS = 1` (nenhuma consulta). A faixa `CONSULTAS` não é carregada, porque é calculada a partir do número (`decisoes.md`, 2026-10-19).
 - **`SERIESCMAE` vazia:** nos níveis sem série (sem escolaridade e superior) ela significa "não se aplica", e não falta de dado. A diferença importa para o atraso escolar, cuja regra é decidida na etapa 25.
-- **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário. Será aplicada na etapa 25.
+- **Situação:** definida na etapa 14 (2026-10-18), a partir do dicionário, e escrita em `etl/sinasc.py` na etapa 25 (2026-10-19). Aplicada aos 122.621 nascimentos, deu os mesmos números de ausentes do `dados.md`.
+
+### Atraso escolar das mães adolescentes
+
+- **Regra:** calculada na view `vw_nascimento`, em dois passos:
+  1. **séries concluídas da educação básica**, de 0 a 11, na escala da Declaração de Nascido Vivo, que divide o fundamental em 8 séries:
+
+     | Nível (`ESCMAE2010`) | Série (`SERIESCMAE`) | Séries concluídas |
+     |---|---|---|
+     | 0 Sem escolaridade | — | 0 |
+     | 1 Fundamental I | 1 a 4 | a série |
+     | 2 Fundamental II | 5 a 8 | a série |
+     | 3 Médio | 1 a 3 | 8 + a série |
+     | 4 e 5 Superior | — | 11 |
+
+  2. **atraso:** para mães de 10 a 19 anos, quando as séries concluídas ficam 2 ou mais abaixo do esperado para a idade (idade − 7), ou seja, quando `séries concluídas ≤ idade − 9`.
+- **Esperado para a idade:** o fundamental completo aos 15 anos e o médio completo aos 18, como no ensino fundamental de 9 anos, em que a criança entra no 1º ano aos 6.
+- **Motivo:** é o critério da distorção idade-série do INEP (2 anos ou mais acima da idade recomendada para a série), adaptado para a série concluída (`decisoes.md`, 2026-10-19). A folga de 2 anos absorve a diferença entre a idade no parto e a idade na data de corte da escola.
+- **Ausente (`NULL`):** mãe fora de 10–19 anos, nível ignorado, ou nível com série vazia ou fora do nível. Nas mães de 10–19 de 2017–2024, são 27 de 10.760.
+- **Efeito:** 64,4% das mães de 10–19 estão em atraso (19,9% nas de 10–14 e 66,0% nas de 15–19), na conta feita em Python antes da view.
+- **Situação:** decidida em 2026-10-19 e escrita na view no mesmo dia (etapa 25).
+
+### Pesos implausíveis mantidos
+
+- **Regra:** o peso é gravado como vem, depois de trocar os códigos de ignorado por `NULL`. Os 7 valores implausíveis (`dados.md`) ficam.
+- **Motivo:** o peso não entra em nenhum indicador do projeto, e anular os 7 exigiria uma regra criada só para eles (`decisoes.md`, 2026-10-19).
 
 ## Censo 2022
 

@@ -19,7 +19,7 @@ CREATE TABLE tipo_parto (
 );
 
 -- As faixas não têm FK: as views ligam cada nascimento pelo valor, com
--- idade_mae <@ int4range(idade_min, idade_max, '[]'). O máximo nulo quer dizer sem limite,
+-- idade_mae::int <@ int4range(idade_min, idade_max, '[]'). O máximo nulo quer dizer sem limite,
 -- e o EXCLUDE impede que um valor caia em duas faixas.
 CREATE TABLE faixa_etaria (
     id_faixa_etaria smallint PRIMARY KEY,

@@ -48,9 +48,12 @@ def test_esquema_cria_as_tabelas_do_modelo(banco_novo):
 
 
 def test_banco_do_compose_tem_o_esquema_atual(engine, banco_novo):
-    """Avisa quando o volume do docker é anterior a uma mudança do sql/ddl."""
+    """Avisa quando o volume do docker é anterior a uma mudança do sql/ddl ou de sql/views."""
     assert tabelas(engine) == tabelas(banco_novo), (
         "o banco do compose está com um esquema antigo: rode docker compose down -v e up -d"
+    )
+    assert set(inspect(engine).get_view_names()) == set(inspect(banco_novo).get_view_names()), (
+        "faltam views no banco do compose: rode uv run python -m etl.banco"
     )
 
 
