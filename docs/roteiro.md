@@ -189,4 +189,6 @@ Entra assim que a resposta chegar, mesmo que interrompa a ordem das fases.
   - **2026-10-20:** duas decisões do Pedro (`decisoes.md`). O bairro do estabelecimento vem do texto do CNES, com as coordenadas de reserva, porque as duas fontes erram. E os 3 códigos citados que não existem no CNES (98 nascimentos) viram `NULL`.
   - **2026-10-20:** `sql/ddl/05_estabelecimento.sql` cria a tabela e a FK do nascimento, e `etl/cnes.py` (`uv run python -m etl.cnes`) carrega os 157 estabelecimentos, 25 com bairro em POA. O CNES passou a ser carregado antes do SINASC, por causa da FK, e o `etl.reconstruir` lê o SINASC uma vez só para as duas cargas.
   - **Conferência:** duas reconstruções seguidas deram o mesmo conteúdo, e `tests/test_qualidade.py` confere os 157 estabelecimentos, os 918 nascimentos sem estabelecimento e o bairro do Moinhos de Vento e da Santa Casa.
-- [ ] 38. Revisar o `tratamento.md`, que vira a seção de tratamento de dados do artigo.
+- [x] 38. Revisar o `tratamento.md`, que vira a seção de tratamento de dados do artigo.
+  - **2026-10-20:** revisado. Entraram a visão geral da carga, a seleção dos registros, as variáveis que ficaram de fora, a data e a chave natural, os nascimentos sem bairro, as faixas, as escolhas de cálculo dos indicadores e um quadro das conferências. Saíram a regra da `ESCMAEAGR1`, que não é carregada, e os textos que ainda diziam "será decidido". Os números novos foram conferidos no banco.
+  - **Depois da Fase 8:** acrescentar como o código de bairro da SMS foi traduzido e atualizar "Nascimentos sem bairro".
