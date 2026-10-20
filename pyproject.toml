@@ -11,7 +11,6 @@ dependencies = [
     "pandas>=2.3.3",
     "psycopg[binary]>=3.3.6",
     "pyreaddbc>=2.0.4",
-    "pysus>=2.11.7",
     "python-dotenv>=1.2.4",
     "sqlalchemy>=2.1.4",
 ]
