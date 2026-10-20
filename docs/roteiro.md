@@ -169,6 +169,9 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 32a. View dos eixos sociais por bairro, do Censo 2022 (etapa acrescentada em 2026-10-20, a pedido do Pedro).
   - **2026-10-20:** `vw_indicadores_bairro` (`sql/views/04_vw_indicadores_bairro.sql`): uma linha por bairro oficial, com a região, a população, as mulheres de 15–19, a renda média e mediana do responsável, a alfabetização de 15+, a população em favelas e os quatro itens do entorno, em contagem e em %. Vai ser juntada aos nascimentos por bairro na etapa 36.
   - **Conferência:** um caso feito à mão e os números reais do `dados.md`: alfabetização de 93,26% a 99,83%, renda mediana de R$ 1.212 a R$ 15.000, Serraria com 70,3% em favelas e os máximos do entorno. Somando as contagens, a view recompõe os percentuais da cidade (98,26% de alfabetização, 10,93% sem pavimentação e 13,17% em favelas).
+- [x] 32b. View do atraso escolar das mães de 10–19 anos, por ano, na cidade (etapa acrescentada em 2026-10-20, a pedido do Pedro).
+  - **2026-10-20:** `vw_atraso_escolar_cidade` (`sql/views/05_vw_atraso_escolar_cidade.sql`), com as contagens e a proporção em atraso para 10–19, 10–14 e 15–19. O denominador são as mães com o atraso conhecido, e as sem informação vão numa coluna à parte. Testada com um caso feito à mão e com os totais da etapa 25 (6.915 em atraso de 10.733 mães com informação).
+  - **Resultado:** o atraso das mães de 10–19 cai de 67,39% em 2017 para 51,11% em 2024. Na faixa de 10–14 são de 24 a 68 mães por ano, e a proporção oscila de 0% a 36,76%: esse número só serve somado em vários anos.
 
 ## Fase 8 — Quando chegar o dado da SMS
 

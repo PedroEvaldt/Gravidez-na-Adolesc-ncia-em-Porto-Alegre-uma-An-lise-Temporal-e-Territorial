@@ -283,6 +283,7 @@ São a interface do banco com as análises e o Power BI: toda a lógica dos indi
 | `vw_nascimento` | nascimento | as colunas de `nascimento` mais a faixa etária, a faixa de consultas, as séries concluídas e o atraso escolar, calculados (`tratamento.md`) |
 | `vw_proporcao_cidade` | ano | nascidos vivos, nascidos de mães de 10–19, 10–14 e 15–19, e as proporções de cada faixa, em % |
 | `vw_indicadores_bairro` | bairro oficial (94) | a região, a população, as mulheres de 15–19 e os eixos sociais do Censo: renda média e mediana do responsável, alfabetização de 15+, população em favelas e moradores em face sem pavimentação, bueiro, iluminação e calçada, em contagem e em % |
+| `vw_atraso_escolar_cidade` | ano | mães de 10–19, as sem informação de escolaridade e, para 10–19, 10–14 e 15–19, as com informação, as em atraso e a proporção em atraso |
 | `vw_taxa_fecundidade_cidade` | triênio (uma linha só) | nascidos de mães de 15–19 em 2021–2023, a média anual, as mulheres de 15–19 do Censo 2022 e a taxa por mil |
 
 - **Contagens junto das proporções:** uma proporção não pode ser somada nem tirada a média entre anos ou territórios. Quem quiser agregar recalcula a partir das contagens.

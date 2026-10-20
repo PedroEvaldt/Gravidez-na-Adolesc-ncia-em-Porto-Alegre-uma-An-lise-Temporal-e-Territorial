@@ -162,3 +162,36 @@ def test_indicadores_bairro_caso_feito_a_mao(banco_novo):
         "pct_sem_iluminacao": 1.0,           # 9 / 900
         "pct_sem_calcada": 50.0,             # 450 / 900
     }
+
+
+# ---------- vw_atraso_escolar_cidade ----------
+
+
+def test_atraso_escolar_cidade_caso_feito_a_mao(banco_novo):
+    """Protege a proporção do atraso: sem informação fica fora do denominador, e faixa vazia dá NULL."""
+    # data, idade, nível, série; o atraso de cada um está calculado ao lado (concluídas ≤ idade − 9)
+    casos = [
+        ("2021-01-10", 13, 1, 3),       # 3 ≤ 4: atraso
+        ("2021-02-10", 16, 2, 8),       # 8 > 7: sem atraso
+        ("2021-03-10", 17, 2, 6),       # 6 ≤ 8: atraso
+        ("2021-04-10", 18, None, None),  # nível ignorado: sem informação
+        ("2021-05-10", 25, 2, 8),       # fora de 10–19
+        ("2022-01-10", 15, 2, 5),       # 5 ≤ 6: atraso
+    ]
+    with banco_novo.connect() as conexao:
+        for contador, (data, idade, nivel, serie) in enumerate(casos, start=1):
+            conexao.execute(text(
+                "INSERT INTO nascimento (data_nascimento, contador, idade_mae, cod_escolaridade, serie_escolar_mae)"
+                " VALUES (:d, :c, :i, :n, :s)"
+            ), {"d": data, "c": contador, "i": idade, "n": nivel, "s": serie})
+        linhas = conexao.execute(text("SELECT * FROM vw_atraso_escolar_cidade ORDER BY ano")).mappings().all()
+    assert [dict(linha) for linha in linhas] == [
+        {"ano": 2021, "maes_10_19": 4, "maes_10_19_sem_informacao": 1, "maes_10_19_com_informacao": 3,
+         "maes_10_19_em_atraso": 2, "pct_atraso_10_19": Decimal("66.67"),
+         "maes_10_14_com_informacao": 1, "maes_10_14_em_atraso": 1, "pct_atraso_10_14": 100,
+         "maes_15_19_com_informacao": 2, "maes_15_19_em_atraso": 1, "pct_atraso_15_19": 50},
+        {"ano": 2022, "maes_10_19": 1, "maes_10_19_sem_informacao": 0, "maes_10_19_com_informacao": 1,
+         "maes_10_19_em_atraso": 1, "pct_atraso_10_19": 100,
+         "maes_10_14_com_informacao": 0, "maes_10_14_em_atraso": 0, "pct_atraso_10_14": None,
+         "maes_15_19_com_informacao": 1, "maes_15_19_em_atraso": 1, "pct_atraso_15_19": 100},
+    ]

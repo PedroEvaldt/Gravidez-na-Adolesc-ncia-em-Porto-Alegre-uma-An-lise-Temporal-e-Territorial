@@ -164,3 +164,15 @@ def test_indicadores_bairro_batem_com_a_exploracao(banco_carregado):
         FROM vw_indicadores_bairro
     """)
     assert [float(v) for v in (alf, sem_pav, favela)] == [98.26, 10.93, 13.17]
+
+
+def test_atraso_escolar_bate_com_a_conta_da_etapa_25(banco_carregado):
+    """Protege a view do atraso com os números reais: 6.915 de 10.733 mães de 10–19 (tratamento.md)."""
+    (total, sem_info, com_info, atraso, atraso_10_14, info_10_14, atraso_15_19, info_15_19), = consultar(
+        banco_carregado, """
+        SELECT sum(maes_10_19), sum(maes_10_19_sem_informacao), sum(maes_10_19_com_informacao), sum(maes_10_19_em_atraso),
+               sum(maes_10_14_em_atraso), sum(maes_10_14_com_informacao), sum(maes_15_19_em_atraso), sum(maes_15_19_com_informacao)
+        FROM vw_atraso_escolar_cidade
+    """)
+    assert (total, sem_info, com_info, atraso) == (10_760, 27, 10_733, 6_915)
+    assert (round(100 * float(atraso_10_14 / info_10_14), 1), round(100 * float(atraso_15_19 / info_15_19), 1)) == (19.9, 66.0)
