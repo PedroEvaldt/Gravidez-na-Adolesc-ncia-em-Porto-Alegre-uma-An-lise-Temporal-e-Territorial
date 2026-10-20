@@ -105,7 +105,7 @@ Bases completas do CNES, em `ftp://ftp.datasus.gov.br/cnes/`, com uma por mês d
 | Arquivo | Download | Observações |
 |---|---|---|
 | `cnes/BASE_DE_DADOS_CNES_202609.ZIP` | 2026-10-20 | Base mais recente, 745 MB, publicada em 2026-10-15. É a que a carga usa. |
-| `cnes/BASE_DE_DADOS_CNES_201806.ZIP` | 2026-10-20 | 365 MB. Baixada só para procurar os 3 códigos que faltavam na de 2026-09; não tinha nenhum, e a carga não a usa. |
+| `cnes/BASE_DE_DADOS_CNES_201806.ZIP` | 2026-10-20 | 365 MB. Baixada só para procurar os 3 códigos que faltavam na de 2026-09; não tinha nenhum. Apagada no mesmo dia, a pedido do Pedro, porque a carga não a usa. O hash abaixo serve para conferir, caso alguém baixe de novo. |
 
 ```
 cd74a6be52427028ffa13f586266b38510e1a63ff51190b4b371bbb14ef99208  BASE_DE_DADOS_CNES_202609.ZIP

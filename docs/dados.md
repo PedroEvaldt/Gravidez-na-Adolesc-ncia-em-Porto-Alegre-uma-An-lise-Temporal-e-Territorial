@@ -20,7 +20,6 @@ data/raw/ibge_censo2022/dicionarios_de_dados_entorno.zip
 data/raw/ibge_censo2022/Agregados_por_bairros_entorno_{domicílios,faces,moradores}_BR.zip  # entorno por bairro
 data/raw/ibge_censo2022/Agregados_por_setores_basico_BR_20260520.zip  # setores, só para somar as favelas
 data/raw/cnes/BASE_DE_DADOS_CNES_202609.ZIP     # base completa do CNES, Brasil inteiro; a carga lê só o tbEstabelecimento
-data/raw/cnes/BASE_DE_DADOS_CNES_201806.ZIP     # base de 2018, baixada só para procurar os códigos que faltavam
 data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl.sinasc.ler_ano
 ```
 
