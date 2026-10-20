@@ -74,3 +74,27 @@ def test_view_tem_uma_linha_por_nascimento(banco_novo):
     nascimentos = [{"idade_mae": i, "consultas_prenatal": i % 12} for i in range(10, 60)]
     nascimentos += [{"idade_mae": None, "consultas_prenatal": None}]
     assert len(consultar_view(banco_novo, nascimentos, ["v.id_nascimento"])) == len(nascimentos)
+
+
+# ---------- vw_proporcao_cidade ----------
+
+
+def test_proporcao_cidade_caso_feito_a_mao(banco_novo):
+    """Protege o indicador principal: o denominador inclui a idade ignorada, e ano sem adolescente dá 0."""
+    with banco_novo.connect() as conexao:
+        for contador, (data, idade) in enumerate([
+            ("2021-01-10", 13), ("2021-02-10", 17), ("2021-03-10", 25), ("2021-04-10", None),
+            ("2022-05-10", 30),
+        ], start=1):
+            conexao.execute(
+                text("INSERT INTO nascimento (data_nascimento, contador, idade_mae) VALUES (:d, :c, :i)"),
+                {"d": data, "c": contador, "i": idade},
+            )
+        linhas = conexao.execute(text("SELECT * FROM vw_proporcao_cidade ORDER BY ano")).mappings().all()
+    # 2021: 2 de 4 nascimentos (a mãe de 13 e a de 17) = 50%; 2022: nenhum
+    assert [dict(linha) for linha in linhas] == [
+        {"ano": 2021, "nascidos_vivos": 4, "nascidos_maes_10_19": 2, "nascidos_maes_10_14": 1,
+         "nascidos_maes_15_19": 1, "proporcao_10_19": 50, "proporcao_10_14": 25, "proporcao_15_19": 25},
+        {"ano": 2022, "nascidos_vivos": 1, "nascidos_maes_10_19": 0, "nascidos_maes_10_14": 0,
+         "nascidos_maes_15_19": 0, "proporcao_10_19": 0, "proporcao_10_14": 0, "proporcao_15_19": 0},
+    ]

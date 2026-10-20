@@ -271,6 +271,18 @@ Ficam sem índice:
 6. `censo_bairro`;
 7. `estabelecimento`, se a etapa 37 for feita.
 
+## Views (`sql/views/`)
+
+São a interface do banco com as análises e o Power BI: toda a lógica dos indicadores fica nelas, nunca no DAX. Os arquivos são numerados porque uma view pode usar outra, e são aplicados por `uv run python -m etl.banco` (ou pelo `etl.reconstruir`), porque o Docker só roda o `sql/ddl` ao subir.
+
+| View | Uma linha por | O que traz |
+|---|---|---|
+| `vw_nascimento` | nascimento | as colunas de `nascimento` mais a faixa etária, a faixa de consultas, as séries concluídas e o atraso escolar, calculados (`tratamento.md`) |
+| `vw_proporcao_cidade` | ano | nascidos vivos, nascidos de mães de 10–19, 10–14 e 15–19, e as proporções de cada faixa, em % |
+
+- **Contagens junto das proporções:** uma proporção não pode ser somada nem tirada a média entre anos ou territórios. Quem quiser agregar recalcula a partir das contagens.
+- **Arredondamento:** as proporções saem com 2 casas, como nos boletins da SMS.
+
 ## Em aberto
 
 - **Pesos implausíveis:** o tratamento é decidido na etapa 25. Não muda o modelo.

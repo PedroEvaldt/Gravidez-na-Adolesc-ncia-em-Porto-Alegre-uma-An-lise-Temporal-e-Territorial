@@ -111,3 +111,10 @@ def test_soma_dos_setores_igual_a_populacao_do_bairro(banco_carregado):
         """)
     }
     assert soma == publicado
+
+
+def test_view_da_proporcao_bate_com_a_sms(banco_carregado):
+    """Protege a view do indicador principal com os números reais: totais por ano e os 6,41% de 2023."""
+    linhas = consultar(banco_carregado, "SELECT ano, nascidos_vivos, proporcao_10_19 FROM vw_proporcao_cidade")
+    assert {ano: total for ano, total, _ in linhas} == TOTAL_POR_ANO
+    assert {ano: float(pct) for ano, _, pct in linhas}[2023] == 6.41
