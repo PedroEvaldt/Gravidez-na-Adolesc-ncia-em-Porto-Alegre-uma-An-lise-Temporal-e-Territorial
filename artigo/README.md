@@ -21,7 +21,13 @@ Não há LaTeX instalado nas máquinas do grupo. O caminho mais simples:
 3. Defina `artigo.tex` como documento principal e compile (pdfLaTeX).
 4. Baixe o PDF e envie pelo JEMS.
 
-## Pendências antes do envio
+## Versões
 
-- Preencher os e-mails dos três integrantes no `\address` (há um `TODO`).
-- Seções 2 a 7 ainda a redigir (ver os `TODO` no `artigo.tex`).
+- **Entrega 03 (2026-10-26):** a versão enviada está guardada em `../artigo.zip`, com o PDF. Ela descreve o plano por bairro.
+- **Opção F (2026-11-23):** a versão desta pasta. A SMS não forneceu o bairro dos nascimentos, e o território passou a ser o município, com Porto Alegre no centro (`docs/decisoes.md`). O texto traz os resultados da comparação com o RS, da correlação e do perfil das mães. O DER em `figuras/` é o de `docs/figuras/`, gerado de novo.
+- **Compilação:** o PDF desta pasta foi compilado com pdfLaTeX (duas passadas). Também compila no Overleaf.
+
+## Pendências
+
+- Os painéis do Power BI, quando ficarem prontos, entram na Seção 5.
+- Revisão final do texto pelo grupo.
