@@ -19,6 +19,11 @@ data/raw/ibge_censo2022/RS_bairros_CD2022.gpkg   # desenho dos bairros usado pel
 data/raw/ibge_censo2022/dicionarios_de_dados_entorno.zip
 data/raw/ibge_censo2022/Agregados_por_bairros_entorno_{domicílios,faces,moradores}_BR.zip  # entorno por bairro
 data/raw/ibge_censo2022/Agregados_por_setores_basico_BR_20260520.zip  # setores, só para somar as favelas
+data/raw/ibge_censo2022/Agregados_por_municipios_{tema}_BR*.zip  # os mesmos 17 temas, por município (opção F)
+data/raw/ibge_censo2022/RS_Municipios_2022.zip   # malha municipal do RS, lida de dentro do zip
+data/raw/ibge_censo2022/RS_RG_Imediatas_2022.zip # regiões geográficas imediatas do RS
+data/raw/ibge_censo2022/dicionario_de_dados_agregados_por_setores_censitarios_20261113.xlsx  # versão republicada
+data/raw/ibge_censo2022/Agregados_por_bairros_caracteristicas_domicilio1_BR_20261021.zip     # versão republicada
 data/raw/cnes/BASE_DE_DADOS_CNES_202609.ZIP     # base completa do CNES, Brasil inteiro; a carga lê só o tbEstabelecimento
 data/processed/sinasc/DNRS{ano}.dbf              # descompactado; gerado por etl.sinasc.ler_ano
 ```
@@ -150,6 +155,7 @@ Os agregados por bairro não marcam favelas, mas o tema básico por setor marca.
   - `CD_BAIRRO`, preenchido em todos os setores de POA;
   - `CD_FCU` e `NM_FCU`, código e nome da favela ou comunidade urbana (`.` quando o setor não é de favela);
   - `CD_TIPO`, que vale `1` nos setores de favela;
+  - as divisões territoriais do IBGE para cada setor (conferido em 2026-11-23): `CD_MUN`, `CD_RGI` e `NM_RGI` (região geográfica imediata), `CD_RGINT` e `NM_RGINT` (intermediária) e `CD_CONCURB` e `NM_CONCURB` (concentração urbana). No RS, os setores somam 498 municípios. Porto Alegre está na região imediata e na intermediária "Porto Alegre", e a concentração urbana de Porto Alegre (`4314902`) tem 29 municípios;
   - `v0001`, a população.
 - **Em POA:**
   - 323 setores em 125 favelas, todos com `CD_TIPO = 1`;
@@ -159,6 +165,72 @@ Os agregados por bairro não marcam favelas, mas o tema básico por setor marca.
   - somando só os setores de favela, são 175.519 pessoas (13,17% da cidade), em 38 bairros;
   - os maiores percentuais são Serraria (70,3%), Cascata (63,4%), Coronel Aparício Borges (62,9%), Bom Jesus (60,8%) e Anchieta (59,2%);
   - 10 favelas têm setores em mais de um bairro. Isso não atrapalha a soma, porque cada setor fica num só bairro.
+
+## Censo 2022 (IBGE) — agregados por município (opção F)
+
+Conferido em 2026-11-23 com `etl/validacao/explorar_municipios.py` (etapa 40).
+
+### Formato
+
+- **Mesmo formato dos bairros.** O IBGE publica os mesmos 17 temas (13 gerais, a renda e 3 de entorno) agregados por município. Só a identificação muda: `CD_MUN` (7 dígitos) e `NM_MUN` no lugar de `CD_BAIRRO` e `NM_BAIRRO`. As 3.511 variáveis são as mesmas dos bairros, com os mesmos códigos, e o mesmo `etl.censo.valor` lê os valores.
+- **RS:** 497 municípios, os mesmos do SINASC.
+- **Valores marcados:** nenhum. São 0 `X` ou `.` em 1.744.967 valores do RS.
+- **Regionalização:** o tema básico traz `CD_RGI` e `NM_RGI` (região geográfica imediata), `CD_RGINT` e `NM_RGINT` (intermediária) e `CD_CONCURB` e `NM_CONCURB` (concentração urbana). No RS são 43 regiões imediatas, com 3 a 30 municípios cada (mediana de 9), e 8 intermediárias. Todo município tem região.
+- **Porto Alegre:** está na região imediata "Porto Alegre", que tem 23 municípios. A concentração urbana de Porto Alegre tem 29 municípios, espalhados por três regiões imediatas (Porto Alegre, Novo Hamburgo–São Leopoldo e Caxias do Sul):
+  - Alvorada, Araricá, Cachoeirinha, Campo Bom, Canoas, Capela de Santana, Dois Irmãos, Eldorado do Sul, Esteio, Estância Velha;
+  - Glorinha, Gravataí, Guaíba, Ivoti, Lindolfo Collor, Morro Reuter, Nova Hartz, Nova Santa Rita, Novo Hamburgo, Picada Café;
+  - Porto Alegre, Portão, Presidente Lucena, Sapiranga, Sapucaia do Sul, São José do Hortêncio, São Leopoldo, São Sebastião do Caí e Viamão.
+
+  Há outras 13 concentrações urbanas no RS.
+
+### Porto Alegre por município × somada dos bairros
+
+Os valores de POA no arquivo por município são **idênticos** aos que já estão no banco, somados dos 94 bairros:
+
+| Variável | Por município | Pelos bairros |
+|---|---|---|
+| População (`V0001`) | 1.332.845 | 1.332.845 |
+| Mulheres de 15–19 (`V01023`) | 37.105 | 37.105 |
+| Pessoas em favelas (soma dos setores) | 175.519 | 175.519 |
+| Alfabetizados de 15+ | 98,26% | 98,26% |
+| Moradores em face sem pavimentação | 10,93% | 10,93% |
+
+- **Renda de POA** publicada por município: média de R$ 5.383,55 e mediana de R$ 3.000, a maior mediana do RS.
+- **População dos setores:** a soma do `v0001` dos setores é igual à população publicada nos 497 municípios. Isso permite somar as favelas por município, como já se faz por bairro.
+- **Setores sem município:** o arquivo de setores tem linhas com `CD_MUN = "."` no RS. Por isso uma contagem direta dá 498 "municípios".
+
+### Distribuição no RS
+
+| Indicador | Mínimo | Mediana | Máximo |
+|---|---|---|---|
+| Renda mediana do responsável (R$) | 1.212 | 1.800 | 3.000 |
+| Renda média do responsável (R$) | 1.607,55 | 2.725,48 | 16.439,56 |
+| Alfabetizados de 15+ (%) | 83,42 | 95,71 | 98,95 |
+| População em favelas (%) | 0 | 0 | 15,32 |
+| Moradores em face sem pavimentação (%) | 0 | 13,71 | 88,69 |
+
+- **Renda mediana comprimida:** vai de um salário mínimo (R$ 1.212) a R$ 3.000, com muitos empates.
+- **Favelas:** só 53 municípios têm população em favela.
+
+### Malha municipal — `RS_Municipios_2022.zip` e `RS_RG_Imediatas_2022.zip`
+
+- **Municípios:**
+  - 499 polígonos, em `EPSG:4674`, com as colunas `CD_MUN`, `NM_MUN`, `SIGLA_UF` e `AREA_KM2`;
+  - nenhuma geometria inválida, e 3 multipartes;
+  - os 497 municípios do Censo estão todos na malha.
+- **Lagoas:** dois polígonos não são municípios, a Lagoa Mirim (`4300001`) e a Lagoa dos Patos (`4300002`). Precisam ficar de fora da carga.
+- **Regiões imediatas:** 45 polígonos, com as colunas `CD_RGI`, `NM_RGI`, `SIGLA_UF` e `AREA_KM2`. São as 43 do Censo mais as duas lagoas (`437777` e `438888`).
+- **Município × região:** cada município cai 100% dentro da região que o Censo indica para ele.
+
+### Versões republicadas pelo IBGE
+
+Dois arquivos do download de 2026-10-18 foram republicados com outro nome, e o nome antigo sumiu do FTP:
+
+- **Dicionário** (`_20260520` → `_20261113`): mesmo conteúdo. As 3.400 variáveis das quatro abas são as mesmas, com as mesmas descrições.
+- **`caracteristicas_domicilio1` por bairro** (sem data → `_20261021`): só a `V00003` ("Unidades de Habitação em Domicílios Coletivos Com Morador") mudou.
+  - No Brasil, mudou em 402 bairros; em POA, em 16.
+  - A soma de POA passou de 6.152 para 6.570.
+  - Nenhuma view usa essa variável.
 
 ## SINASC — `DNRS{ano}`
 
@@ -174,6 +246,15 @@ Conferido em 2026-10-17 com `etl/validacao/explorar_sinasc.py`.
 ### Cobertura e volume
 
 Cada arquivo traz o RS inteiro. Porto Alegre sai do filtro `CODMUNRES == '431490'`.
+
+- **Organização por residência** (conferido em 2026-11-23, no arquivo de 2023): os 120.974 registros têm `CODMUNRES` do RS, e 208 deles nasceram fora do estado (`CODMUNNASC` de outra UF). Então o arquivo traz todos os nascimentos de mães residentes no RS, e a contagem por município de residência fica completa.
+- **Residência ≠ local do parto:** em 2023, 41.694 nascimentos (34%) ocorreram fora do município de residência da mãe.
+- **Código do município:** o SINASC usa 6 dígitos (`431490`), e o IBGE, 7 (`4314902`). O 7º é um dígito verificador, então a ligação é pelos 6 primeiros.
+- **Ligação com o IBGE** (conferida em 2026-11-23, nos 8 anos):
+  - os 1.025.303 nascimentos de 2017–2024 têm `CODMUNRES` que casa, pelos 6 primeiros dígitos, com um dos 497 municípios do Censo;
+  - nenhum código do IBGE repete os 6 primeiros dígitos;
+  - todos os 497 municípios têm nascimentos no triênio 2021–2023;
+  - a idade da mãe vem ignorada em 11 nascimentos.
 
 | Ano | Linhas (RS) | Mães residentes em POA |
 |---|---|---|
@@ -286,7 +367,22 @@ Conferido em 2026-10-20 com `etl/validacao/explorar_cnes.py` (rodar com `uv run 
 - **Em POA:** 26, pelo CEP (90 ou 91) e pelo município gestor (431490), que dão os mesmos. Eles recebem 120.916 dos 121.703 nascimentos com estabelecimento conhecido; os 131 de fora recebem só 787.
 - **Concentração:** 9 hospitais de POA recebem 99,3% dos nascimentos com estabelecimento conhecido. O que mais recebe é o Conceição (21.689), seguido do Moinhos de Vento (17.727) e do Clínicas (16.216). O São Lucas da PUCRS aparece só até 2020.
 
+### Estabelecimentos citados no RS inteiro (opção F)
+
+Conferido em 2026-11-23, na etapa 43.
+
+- **740 códigos** aparecem no `CODESTAB` dos 1.025.303 nascimentos do RS de 2017–2024.
+- **711 estão na base de 2026-09.** O município vem do `CO_MUNICIPIO_GESTOR` (6 dígitos):
+  - 460 têm o gestor no RS;
+  - 251 têm o gestor em outros estados, onde nasceram filhos de mães gaúchas;
+  - nenhum tem gestão estadual (código terminado em `0000`).
+- **29 não existem na base,** em 10.567 nascimentos (1,03%). O `2227886` sozinho tem 8.107, e os seguintes são o `2247062` (865), o `2232138` (681), o `8007209` (299), o `2248212` (186) e o `0000296` (167). Os três de POA já tinham sido procurados em outras bases (acima). Os outros 26 não foram.
+- **`CODESTAB` vazio:** 4.195 nascimentos (0,41%).
+
 ### Bairro dos estabelecimentos de POA
+
+> Histórico: desde 2026-11-23, o estabelecimento não guarda mais o bairro (`decisoes.md`). A análise abaixo fica como registro.
+
 
 O texto (`NO_BAIRRO`) e as coordenadas dão o mesmo bairro oficial em 17 dos 26. Nos 9 restantes:
 

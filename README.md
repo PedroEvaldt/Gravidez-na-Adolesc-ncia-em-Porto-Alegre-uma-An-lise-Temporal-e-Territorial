@@ -1,6 +1,6 @@
 # Gravidez na Adolescência em Porto Alegre
 
-Banco relacional que integra os nascimentos do SINASC a indicadores sociais por bairro e região de Porto Alegre, de 2017 a 2024. É o trabalho de INF01006 (Projeto de Banco de Dados, UFRGS), feito junto com o GAT05 do PET-Saúde Digital.
+Banco relacional que integra os nascimentos do SINASC a indicadores sociais por município, para estudar a gravidez na adolescência em Porto Alegre de 2017 a 2024 e comparar a cidade com os outros municípios do RS. Os bairros de Porto Alegre entram como contexto social. É o trabalho de INF01006 (Projeto de Banco de Dados, UFRGS), feito junto com o GAT05 do PET-Saúde Digital.
 
 ## Como rodar
 
@@ -31,7 +31,7 @@ Os testes do esquema e da carga não mexem no banco do projeto: eles criam banco
 
 ### Carga
 
-Com os arquivos em `data/raw/`, um comando monta o banco inteiro do zero, em cerca de 1 minuto:
+Com os arquivos em `data/raw/`, um comando monta o banco inteiro do zero, em cerca de 2 minutos:
 
 ```bash
 uv run python -m etl.reconstruir   # apaga o banco, cria o esquema, carrega as fontes e cria as views
@@ -43,10 +43,10 @@ Cada fonte também tem um módulo próprio em `etl/`, que lê de `data/raw/` e g
 
 | Comando | O que carrega |
 |---|---|
-| `uv run python -m etl.territorio` | as 17 regiões do OP e os 94 bairros, com os mapas e o código do IBGE |
-| `uv run python -m etl.cnes` | os 157 estabelecimentos de saúde citados pelos nascimentos (precisa do território) |
-| `uv run python -m etl.sinasc` | os 122.621 nascimentos de mães residentes em POA, de 2017 a 2024 (cerca de 40 s; precisa do CNES) |
-| `uv run python -m etl.censo` | os 17 temas do Censo 2022 por bairro e a população em favelas (precisa do território) |
+| `uv run python -m etl.territorio` | os 497 municípios do RS, com as regiões imediatas e as concentrações urbanas do IBGE, e as 17 regiões do OP e os 94 bairros de POA, com os mapas |
+| `uv run python -m etl.cnes` | os 711 estabelecimentos de saúde citados pelos nascimentos (precisa do território) |
+| `uv run python -m etl.sinasc` | os 1.025.303 nascimentos de mães residentes no RS, de 2017 a 2024 (cerca de 1 min; precisa do CNES) |
+| `uv run python -m etl.censo` | os 17 temas do Censo 2022 por município e por bairro e a população em favelas (precisa do território) |
 | `uv run python -m etl.banco` | cria ou atualiza as views de `sql/views/`, que o Docker não cria sozinho |
 
 ## Organização

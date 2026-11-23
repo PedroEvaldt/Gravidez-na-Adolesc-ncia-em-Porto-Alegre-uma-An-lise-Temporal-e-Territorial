@@ -1,4 +1,4 @@
-"""Desenha o DER conceitual do banco (etapa 17) em SVG, na notação de Heuser.
+"""Desenha o DER conceitual do banco em SVG, na notação de Heuser (etapa 17; refeito na etapa 41, opção F).
 
 Rode com `uv run python docs/figuras/gerar_der.py`. O PNG do artigo sai do SVG:
 `rsvg-convert -z 2 docs/figuras/der_conceitual.svg -o docs/figuras/der_conceitual.png`
@@ -12,7 +12,7 @@ from pathlib import Path
 
 SAIDA = Path(__file__).with_name("der_conceitual.svg")
 # recorte da área desenhada (x, y, largura, altura), sem a margem vazia de cima
-RECORTE = (20, 60, 1840, 890)
+RECORTE = (20, 40, 1980, 1080)
 FONTE = "DejaVu Sans, Arial, Helvetica, sans-serif"
 CINZA = "#666666"
 PONTILHADO = "2,4"  # ligação calculada nas views, sem chave estrangeira
@@ -171,36 +171,61 @@ def main():
                                 ("mínimo", 295, False), ("máximo", 325, False)]:
         atributo(consultas, nome, angulo, raio=70, identificador=ident)
 
-    # Território, à direita
-    bairro = entidade("Bairro", 1240, 470, largura=150)
+    # Território, à direita (opção F): o município liga o nascimento, o Censo e o estabelecimento
+    municipio = entidade("Município", 1240, 470, largura=150)
     reside = relacionamento("mãe reside em", 1010, 470, largura=140)
     ligar(nascimento, reside, "(0,n)", lado=-1)
-    ligar(bairro, reside, "(0,1)", lado=1)
-    for nome, angulo, ident in [("código oficial", 72, True), ("código IBGE", 52, False),
-                                ("nome", 32, False), ("contorno", 12, False)]:
-        atributo(bairro, nome, angulo, raio=140, identificador=ident)
+    ligar(municipio, reside, "(1,1)", lado=1)
+    for nome, angulo, ident in [("código IBGE", 124, True), ("nome", 146, False), ("contorno", 168, False)]:
+        atributo(municipio, nome, angulo, raio=125, identificador=ident)
 
-    regiao = entidade("Região do OP", 1240, 160, largura=160)
+    regiao = entidade("Região imediata", 1240, 160, largura=170)
     pertence = relacionamento("pertence a", 1240, 315, largura=120)
     ligar(regiao, pertence, "(1,1)", lado=-1)
-    ligar(bairro, pertence, "(1,n)", lado=-1)
-    for nome, angulo, ident in [("número", 30, True), ("nome", 0, False), ("contorno", -30, False)]:
+    ligar(municipio, pertence, "(1,n)", lado=-1)
+    for nome, angulo, ident in [("código", 150, True), ("nome", 180, False), ("contorno", 210, False)]:
         atributo(regiao, nome, angulo, raio=105, identificador=ident)
 
-    # Censo 2022: relacionamento N:N entre bairro e variável, com o valor
-    variavel = entidade("Variável do Censo", 1700, 470, largura=180)
-    censo = relacionamento("Censo 2022", 1480, 470, largura=130)
-    ligar(bairro, censo, "(1,n)", lado=1)
-    ligar(variavel, censo, "(1,n)", lado=-1)
-    atributo(censo, "valor", 90, raio=80)
-    atributo(variavel, "código", 240, raio=90, identificador=True)
-    atributo(variavel, "tema", 270, raio=90, rotulo="abaixo")
-    atributo(variavel, "descrição", 300, raio=90)
+    concentracao = entidade("Concentração urbana", 1760, 160, largura=200)
+    parte = relacionamento("faz parte de", 1500, 300, largura=130)
+    ligar(concentracao, parte, "(0,1)", lado=-1)
+    ligar(municipio, parte, "(1,n)", lado=1, ancora=(1315, 447))
+    atributo(concentracao, "código", 25, raio=125, identificador=True)
+    atributo(concentracao, "nome", -15, raio=125)
 
-    # CNES (etapa 37)
+    # Censo 2022: relacionamento N:N com a variável, por município e por bairro, com o valor
+    variavel = entidade("Variável do Censo", 1760, 470, largura=180)
+    censo = relacionamento("Censo 2022", 1500, 470, largura=130)
+    ligar(municipio, censo, "(1,n)", lado=1)
+    ligar(variavel, censo, "(1,n)", lado=-1)
+    atributo(censo, "valor", 90, raio=75)
+    atributo(variavel, "código", 25, raio=115, identificador=True)
+    atributo(variavel, "tema", 0, raio=115)
+    atributo(variavel, "descrição", -25, raio=115)
+
+    # Bairro e região do OP: contexto social de POA, sem ligação com o nascimento
+    bairro = entidade("Bairro (POA)", 1760, 800, largura=160)
+    censo_bairro = relacionamento("Censo 2022\npor bairro", 1760, 635, largura=130)
+    ligar(variavel, censo_bairro, "(1,n)", lado=1)
+    ligar(bairro, censo_bairro, "(1,n)", lado=-1)
+    atributo(censo_bairro, "valor", 0, raio=100)
+    esta = relacionamento("está em", 1500, 800, largura=110)
+    ligar(municipio, esta, "(1,1)", lado=-1, ancora=(1262, 493))
+    ligar(bairro, esta, "(0,n)", lado=1)
+    for nome, angulo, ident in [("código oficial", 40, True), ("código IBGE", 15, False),
+                                ("nome", -10, False), ("contorno", -35, False)]:
+        atributo(bairro, nome, angulo, raio=125, identificador=ident)
+    regiao_op = entidade("Região do OP", 1760, 1050, largura=160)
+    pertence_op = relacionamento("pertence a", 1760, 925, largura=120)
+    ligar(regiao_op, pertence_op, "(1,1)", lado=-1)
+    ligar(bairro, pertence_op, "(1,n)", lado=-1)
+    for nome, angulo, ident in [("número", 20, True), ("nome", 0, False), ("contorno", -20, False)]:
+        atributo(regiao_op, nome, angulo, raio=110, identificador=ident)
+
+    # CNES
     estab = entidade("Estabelecimento", 1240, 800, largura=170)
     fica = relacionamento("fica em", 1240, 635, largura=110)
-    ligar(bairro, fica, "(0,1)", lado=1)
+    ligar(municipio, fica, "(0,1)", lado=1)
     ligar(estab, fica, "(0,n)", lado=1)
     nasce = relacionamento("nasce em", 1010, 800, largura=120)
     ligar(nascimento, nasce, "(0,n)", lado=-1, ancora=(820, 488))
@@ -208,7 +233,7 @@ def main():
     atributo(estab, "CNES", 235, raio=70, identificador=True)
     atributo(estab, "nome", 305, raio=70)
 
-    legenda(1500, 780)
+    legenda(1000, 960)
 
     corpo = "\n".join(svg)
     SAIDA.write_text(

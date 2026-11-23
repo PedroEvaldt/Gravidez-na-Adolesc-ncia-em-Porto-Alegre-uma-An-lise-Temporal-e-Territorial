@@ -78,6 +78,47 @@ abfb9b9e5ba0b0e51f0df4b571b9cd5cd23851fdbfae324dcb81bf83c11a200a  Agregados_por_
 979453ae120409f10933859b3b8d31275cca47c837826da327221e7c2d1637b9  Agregados_por_bairros_entorno_moradores_BR.zip
 ```
 
+### Por município e malha municipal (opção F, etapa 40)
+
+Baixados em 2026-11-23 pelo mesmo `etl/validacao/baixar_censo.py`, para a opção F (`decisoes.md`, 2026-11-23).
+
+| Arquivo | Pasta no FTP | Observações |
+|---|---|---|
+| `ibge_censo2022/Agregados_por_municipios_*_BR*.zip` (13 arquivos) | `Agregados_por_Setores_Censitarios/Agregados_por_Municipio_csv/` | Os mesmos 13 temas dos bairros, agregados por município. O `caracteristicas_domicilio1` já vem na versão de 2026-10-21. |
+| `ibge_censo2022/Agregados_por_municipios_renda_responsavel_BR_20260508_csv.zip` | `../Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/` | Renda média e mediana do responsável por município, publicadas pelo IBGE. |
+| `ibge_censo2022/Agregados_por_municipios_entorno_{domicílios,faces,moradores}_BR.zip` (3 arquivos) | `../Agregados_por_Setores_Censitarios_Caracteristicas_urbanisticas_do_entorno_dos_domicilios/Agregados_por_Municipio_csv/` | Entorno por município, de 2025-04-17. |
+| `ibge_censo2022/dicionario_de_dados_agregados_por_setores_censitarios_20261113.xlsx` | raiz | Versão republicada do dicionário, de 2026-11-13. A de 2026-05-20 sumiu do FTP. |
+| `ibge_censo2022/Agregados_por_bairros_caracteristicas_domicilio1_BR_20261021.zip` | `Agregados_por_Bairro_csv/` | Versão republicada, de 2026-10-21. A versão sem data no nome sumiu do FTP. |
+| `ibge_censo2022/RS_Municipios_2022.zip` | `ftp://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RS/` | Malha municipal do RS de 2022 (shapefile, `EPSG:4674`), de 2023-03-28. |
+| `ibge_censo2022/RS_RG_Imediatas_2022.zip` | idem | Regiões geográficas imediatas do RS (shapefile), de 2023-03-28. |
+
+- **A malha fica noutro servidor:** `geoftp.ibge.gov.br`, e não `ftp.ibge.gov.br`.
+- **Dois arquivos do download de 2026-10-18 não existem mais no FTP com o mesmo nome:** o dicionário de 2026-05-20 e o `Agregados_por_bairros_caracteristicas_domicilio1_BR.zip`. Numa máquina sem esses arquivos, o `baixar_censo.py` falha neles. A troca para as versões novas está em aberto em `decisoes.md`.
+
+```
+62179c6643bc8f52d33281833cb7effa580c4daa9fffc9e91013e65cd442bb46  Agregados_por_municipios_alfabetizacao_BR.zip
+0adc228eba0869dfbc2487e19481b96acabe5c2537a2837f1d5235a8dc0232c5  Agregados_por_municipios_basico_BR_20260520.zip
+ba0ea6b004302312bd5e56b33a56cc3851e054cfb9bf2f3d211686dc9b5b2cad  Agregados_por_municipios_caracteristicas_domicilio1_BR_20261021.zip
+eb42836f120f4614ac991b59f64429e51e7a0096d4de15d2143d09e9becbfc8b  Agregados_por_municipios_caracteristicas_domicilio2_BR_20250417.zip
+1b96b1e327945129f4967ffeac0e873053e6d7d80278feb92bcc791a57de945c  Agregados_por_municipios_caracteristicas_domicilio3_BR_20250417.zip
+656eb81fed248bdaa110c926a4fa7b9133d13a300b2fdc11acebfd1eab0fc28a  Agregados_por_municipios_cor_ou_raca_BR.zip
+a680cd67c930ca0ad07c8b566719fb606346aca6c5b2f456e3ce9ceb488e0602  Agregados_por_municipios_demografia_BR.zip
+89ba45a46e69a93990554637342356d9446279f16a6f498b383da8d3a85ae174  Agregados_por_municipios_domicilios_indigenas_BR.zip
+9f70c914bce20b9f4f092131cfcb957084530cb1ac8a89367f27ac97b5b3208c  Agregados_por_municipios_domicilios_quilombolas_BR.zip
+f421b8199f99597e4edfd1efeb1f86ba2c00edc14694d9730f34a2c739ad3d06  Agregados_por_municipios_entorno_domicílios_BR.zip
+066bf8be22256d26906a35b2ef6724fe178ffa6c4593c39cf906c5bf02736096  Agregados_por_municipios_entorno_faces_BR.zip
+438dcaffe0ce5e59eea46d2837a59f69564725974f2380a8d4188bebaca48863  Agregados_por_municipios_entorno_moradores_BR.zip
+fda970bc39c7620cafd14e4e06fb7cee8b6586ec78b35c8dd76719e41a78fb94  Agregados_por_municipios_obitos_BR.zip
+874cd16dcb0bdc05c2beba245e074ffdef7ce589edc34746c449d793e4470af4  Agregados_por_municipios_parentesco_BR.zip
+b413ca02d78376cb2588198920b671431ee8df0908433458d0f370b3805edf4d  Agregados_por_municipios_pessoas_indigenas_BR.zip
+88385591d65f8b5dc841cce7f5c5816ea49e7965b24f401dc83c13a20d85ef3f  Agregados_por_municipios_pessoas_quilombolas_BR.zip
+ad52b9e9fe7bf67d45250799d6926e4f13752cfddc5f0f96a7147f9b5fb909fe  Agregados_por_municipios_renda_responsavel_BR_20260508_csv.zip
+c2630e685e1156e4bd3a62c79c62b93a83d8a41bfa0da75f6e21b9404619c3f0  dicionario_de_dados_agregados_por_setores_censitarios_20261113.xlsx
+ca2dfdf950a7550beaaf63b61332a7aed650e4dc1ab77ca460506da10543c500  Agregados_por_bairros_caracteristicas_domicilio1_BR_20261021.zip
+93051c815e4451a60187ed25ab412e507a0504142c0c381f6f2a6cd5cf93eed7  RS_Municipios_2022.zip
+39761194234fc04089ce2eae7a1024bcea4e7cc4b974807aab5f6593ab1b3cee  RS_RG_Imediatas_2022.zip
+```
+
 ## ObservaPOA
 
 Os links vêm da página de mapas do ObservaPOA (`prefeitura.poa.br/smpae/observapoa/mapas`), atualizada em 2024-11-28. Os arquivos foram baixados por `etl/validacao/baixar_observapoa.py`.

@@ -23,10 +23,28 @@ Registro das decisões do grupo. Uma decisão só entra como **decidida** depois
     - a SMS publica um painel de Nascidos Vivos em Power BI (`indicadores.procempa.com.br/nascidosvivos`). Ainda não se sabe se ele tem recorte por bairro, idade da mãe e ano, nem se permite exportar os dados;
     - a planilha VITAIS da SMS tinha uma variável de bairro (manual de 2015), mas não aparece mais na página de Eventos Vitais;
     - o boletim de nascidos vivos de set/2025 só traz recorte por distrito sanitário.
-- **Pedido à SMS:** enviado pelo GAT05. O Pedro informou o envio em 2026-10-17. Aguardando resposta.
-- **Próximo passo:**
-  - registrar aqui o que foi pedido (microdado ou agregado, quais variáveis) e a data exata do envio;
-  - abrir o painel de Nascidos Vivos e verificar se ele tem bairro, idade da mãe e ano, como plano de contingência.
+- **Pedido à SMS:** enviado pelo GAT05. O Pedro informou o envio em 2026-10-17.
+- **2026-11-23:** o Pedro informou que os dados da SMS não virão. A opção A está descartada.
+- **O que se apurou em 2026-11-23:**
+  - **Boletim de set/2025:** o texto foi lido. O único recorte territorial é a Tabela 4, de consultas de pré-natal por distrito sanitário, só em 2023 e sem a idade da mãe. Não serve para a opção B.
+  - **Porto Alegre em Análise** (`portoalegreemanalise.procempa.com.br`): tem páginas por bairro com o indicador "mães com 19 anos ou menos", mas o site respondeu HTTP 503 e não foi lido. A busca indica dados de 2012, com a divisão antiga de bairros. **Não verificado.**
+  - **Painel de Nascidos Vivos da SMS** (Power BI): continua sem verificação, porque só abre num navegador.
+  - **SINASC do RS:** os `DNRS{ano}` que já temos trazem os 497 municípios do RS. No triênio 2021–2023 são 366.362 nascimentos, com 8,92% de mães de 10–19. Entre os 166 municípios com 300 ou mais nascimentos no triênio, a proporção vai de 4,1% a 23,5% (mediana de 10,0%), e Porto Alegre tem 7,09%.
+- **Opções levantadas em 2026-11-23** (nenhuma decidida):
+  - **C. Município como território:** os municípios do RS, agrupados numa região (por exemplo, as Regiões de Saúde), com o Censo 2022 por município. Usa só dado que já temos ou que é público. Muda o recorte do SINASC, o território, os recortes de análise e o título. Ainda falta confirmar a fonte da renda mediana por município, que não pode ser somada dos setores.
+  - **D. Porto Alegre sem território de residência:** fica a série da cidade, e o cruzamento por bairro dá lugar ao perfil das mães adolescentes contra as adultas (raça/cor, escolaridade, pré-natal, prematuridade, peso e hospital do parto). O modelo quase não muda, mas o trabalho perde a análise territorial.
+  - **E. Pedir só a tabulação agregada**, por LAI (bairro × faixa etária × ano, sem microdado). Corre o risco de ser negada pelo mesmo art. 13, III, de 2025, e o prazo é de 20 a 30 dias.
+  - **F. Porto Alegre no centro, RS como comparação** (levantada em 2026-11-23, porque com a C o trabalho deixaria de ser sobre Porto Alegre): junta a D (série e perfil das mães de POA) com uma C mais leve, em que os municípios do RS servem para comparar POA e para a correlação com os eixos sociais. O modelo muda como na C, mas o título e as perguntas continuam centrados em POA.
+  - **Em qualquer opção** sem dado da SMS, a análise por bairro dos nascimentos de Porto Alegre deixa de existir, porque nenhuma fonte pública traz o bairro de residência.
+- **Resolvido em 2026-11-23:** opção F, com os quatro detalhes fechados. Ver "Porto Alegre no centro, municípios do RS como comparação" em "Decididas em 2026-11-23". O histórico acima fica como registro do que foi tentado.
+
+### Estabelecimentos inexistentes no CNES, no RS inteiro
+
+- **Aberta em:** 2026-11-23 (etapa 43).
+- **Problema:** a regra de 2026-10-20 (código que não existe no CNES vira `NULL`) foi decidida com 98 nascimentos de POA, como provável erro de digitação. No RS inteiro, 29 dos 740 códigos citados não estão na base de 2026-09, e eles somam 10.567 nascimentos (1,03%). Só o `2227886` tem 8.107, o que já não parece erro de digitação.
+- **Situação:** a regra foi aplicada como está, porque o estabelecimento não entra em nenhum indicador da opção F.
+- **Alternativa a avaliar:** procurar os 26 códigos novos nos arquivos mensais `STRS` dos anos em que aparecem.
+- **Aguardando:** revisão do Pedro.
 
 ### Limites do período
 
@@ -34,6 +52,7 @@ Registro das decisões do grupo. Uma decisão só entra como **decidida** depois
 - **Situação:**
   - **fim em 2024:** confirmado. Em 2026-10-17, `DNRS2024` estava na pasta de dados consolidados do DATASUS, e só 2025 e 2026 estavam em `PRELIM`;
   - **início em 2017:** ainda depende da fonte do bairro. A justificativa era ser o primeiro ano com a codificação nova de bairros, o que só vale se a fonte do bairro usar essa codificação.
+  - **2026-11-23:** com a opção F, o início não depende mais da fonte do bairro, e a Lei dos Bairros deixa de justificá-lo. O período continua 2017–2024; falta registrar a nova justificativa.
 
 ## Decididas
 
@@ -235,6 +254,8 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 
 ### Bairro do estabelecimento pelo texto do CNES, com as coordenadas de reserva
 
+> **Substituída em 2026-11-23** por "Estabelecimento ligado ao município, sem bairro" (opção F).
+
 - **Decisão:** o estabelecimento de saúde fica em POA quando o CEP do endereço começa com 90 ou 91. O bairro dele é o bairro escrito no CNES (`NO_BAIRRO`), quando o nome normalizado casa com um bairro oficial. Se não casar, é o bairro onde caem as coordenadas, a não ser que elas sejam a coordenada padrão `-30.033, -51.23`. Os de fora de POA ficam sem bairro.
 - **Confirmada por:** Pedro, em 2026-10-20.
 - **Motivo:**
@@ -265,3 +286,60 @@ Estas decisões foram fechadas pelo grupo antes de 2026-10-17 e registradas aqui
 - **Consequências:**
   - 918 nascimentos ficam sem estabelecimento: os 820 com `CODESTAB` vazio e os 98 com código inexistente;
   - o CNES tem que ser carregado antes do SINASC, e a carga do SINASC para com erro se a tabela `estabelecimento` estiver vazia.
+
+## Decididas em 2026-11-23
+
+### Porto Alegre no centro, municípios do RS como comparação (opção F)
+
+- **Decisão:** o trabalho continua sendo sobre Porto Alegre. O banco passa a guardar os nascimentos de mães residentes no RS inteiro, para comparar POA com os outros municípios, e o município vira o nível de integração entre as fontes. O trabalho responde a três perguntas:
+  - como a gravidez na adolescência evoluiu em POA (série de 2017 a 2024);
+  - quem são as mães de 10–19 de POA, comparadas às de 20 anos ou mais;
+  - como POA se compara aos outros municípios, e como a proporção se relaciona com os eixos sociais entre eles.
+- **Confirmada por:** Pedro, em 2026-11-23.
+- **Detalhes fechados na mesma data:**
+  - **Agrupamento:** as divisões do IBGE que já vêm no arquivo de setores do Censo. A região geográfica imediata é a hierarquia dos municípios, e a concentração urbana de Porto Alegre (29 municípios) é o grupo de comparação "Grande POA".
+  - **Bairros:** `bairro`, `regiao_op` e `censo_bairro` ficam como contexto social de POA, sem ligação com os nascimentos. O registro "Não informado" sai.
+  - **Números pequenos:** a série anual é feita por grupo (POA, concentração urbana e resto do RS). A correlação entre municípios usa o triênio 2021–2023 somado e só os municípios com 300 ou mais nascimentos no triênio (166).
+  - **Título:** continua "Gravidez na Adolescência em Porto Alegre: uma Análise Temporal e Territorial".
+- **Motivo:**
+  - a SMS não vai fornecer o bairro de residência, e nenhuma fonte pública o traz (ver "Fonte do bairro de residência", acima);
+  - os `DNRS` que já temos trazem os 497 municípios do RS por residência, e a proporção varia de 4,1% a 23,5% entre os municípios maiores;
+  - mantém POA como tema e mantém uma análise territorial, agora entre municípios;
+  - as divisões do IBGE não exigem fonte nova, e o código do município é comum a todas as fontes, sem casamento por nome.
+- **Alternativas descartadas:**
+  - **C, o RS como tema:** o trabalho deixaria de ser sobre Porto Alegre;
+  - **D, só POA:** o trabalho perderia a análise territorial e boa parte da integração entre fontes;
+  - **E, tabulação agregada por LAI:** a SMS já negou um pedido parecido em 2025, e o prazo não cabe no semestre;
+  - **Regiões de Saúde da SES-RS** como agrupamento: combinariam com o tema, mas exigiriam buscar e validar outra fonte.
+- **Consequências:**
+  - o modelo ganha `municipio`, `regiao` e `censo_municipio`. O `nascimento` e o `estabelecimento` passam a apontar para o município, e não mais para o bairro. O modelo lógico novo ainda passa pela aprovação do Pedro;
+  - as views da cidade passam a filtrar POA, e os números de POA têm de continuar idênticos (122.621 nascimentos, 6,41% em 2023, 25,59 por mil, atraso de 67,39% para 51,11%);
+  - a Fase 8 do roteiro deixa de existir, e o artigo e o pitch precisam ser atualizados.
+
+### Versões republicadas do Censo 2022
+
+- **Decisão:** a carga passa a usar o dicionário de 2026-11-13 e o `caracteristicas_domicilio1` de 2026-10-21, por bairro e por município. Os arquivos antigos continuam em `data/raw`, que é imutável, mas saem do `baixar_censo.py` e da carga.
+- **Confirmada por:** Pedro, em 2026-11-23.
+- **Motivo:**
+  - os nomes antigos sumiram do FTP, e sem a troca os colegas não conseguiriam reconstruir o banco;
+  - o dicionário tem o mesmo conteúdo, e no outro arquivo só a `V00003` mudou, uma variável que nenhuma view usa (`dados.md`);
+  - o tema por município só existe na versão nova.
+- **Alternativa descartada:** manter as versões antigas, que só existem na máquina de quem já baixou.
+
+### Favelas como dado descritivo entre municípios
+
+- **Decisão:** a população em favelas continua no banco e na view por município, mas fica fora da correlação entre municípios. A correlação usa renda, alfabetização e entorno. Por bairro, em POA, o eixo continua como antes.
+- **Confirmada por:** Pedro, em 2026-11-23.
+- **Motivo:** só 53 dos 497 municípios têm favela, e a correlação com a proporção de mães de 10–19 é quase nula (−0,04). Entre municípios, o indicador mede o porte urbano, e não a vulnerabilidade (`validacao.md`, etapa 40).
+- **Alternativa descartada:** manter as favelas na correlação e comentar o resultado nulo.
+
+### Estabelecimento ligado ao município, sem bairro
+
+- **Decisão:** o estabelecimento passa a guardar o município, tirado do `CO_MUNICIPIO_GESTOR` do CNES pelos 6 primeiros dígitos. O município fica `NULL` quando o estabelecimento está fora do RS, porque a tabela `municipio` só tem o RS. A regra do bairro do estabelecimento, de 2026-10-20, deixa de valer.
+- **Confirmada por:** Pedro, em 2026-11-23, no plano da opção F ("Estabelecimento: troca `id_bairro` por `cod_municipio`").
+- **Motivo:**
+  - com o RS inteiro, os estabelecimentos citados passam de 157 para 711, e 251 deles ficam em outros estados;
+  - o CNES já traz o município, sem precisar casar texto nem coordenadas;
+  - o bairro do estabelecimento não entrava em nenhum indicador.
+- **Limitação:** o município é o do gestor do estabelecimento. Nenhum dos 711 tem gestão estadual (`0000` no fim do código), e em POA o gestor bate com o CEP (`dados.md`).
+

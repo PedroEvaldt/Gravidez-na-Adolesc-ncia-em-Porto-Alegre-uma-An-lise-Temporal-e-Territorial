@@ -93,7 +93,68 @@ Relatório da exploração feita antes da modelagem, entre 2026-10-16 e 2026-10-
 
 ## Pendências
 
-1. **Fonte do bairro:** resposta da SMS ao pedido do GAT05. Ela também decide o início do período.
+1. **Fonte do bairro:** em 2026-11-23 o Pedro informou que a SMS não vai fornecer o dado. O trabalho segue pela opção F (`decisoes.md`), validada na seção abaixo.
 2. **Atraso escolar:** resolvido em 2026-10-19, pela distorção idade-série do INEP (`decisoes.md`).
 3. **Pesos implausíveis:** resolvido em 2026-10-19: os 7 são mantidos. O `CONSPRENAT` vazio foi resolvido no mesmo dia: vira 0 (`decisoes.md`).
 4. **Taxa do triênio:** resolvido em 2026-10-19: média anual dos nascimentos de 2021–2023 sobre a população de 2022, como na prévia (`decisoes.md`).
+
+## Opção F: validação por município (etapa 40)
+
+Feita em 2026-11-23 com `etl/validacao/explorar_municipios.py`, depois da escolha da opção F (`decisoes.md`). A pergunta era se as fontes sustentam a comparação de Porto Alegre com os outros municípios do RS. Não mexeu no banco. Os detalhes dos arquivos estão em `dados.md`, e as origens em `FONTES.md`.
+
+### Resumo
+
+| Pergunta | Resposta |
+|---|---|
+| O SINASC tem os nascimentos de todos os municípios do RS? | Sim. Os `DNRS` são por residência: são 1.025.303 nascimentos de 2017 a 2024, e todos os 497 municípios têm nascimentos no triênio 2021–2023. |
+| O município do SINASC casa com o do IBGE? | Sim, 100%, pelos 6 primeiros dígitos do código. Não é preciso casar nomes. |
+| O Censo 2022 tem os indicadores sociais por município? | Sim. O IBGE publica os mesmos 17 temas dos bairros por município, com as mesmas variáveis, inclusive a renda mediana. Nenhum valor vem marcado. |
+| Os números de POA por município batem com os do banco? | Sim, idênticos: população, mulheres de 15–19, favelas, alfabetização e entorno. A taxa de POA continua 25,59 por mil. |
+| Existe a regionalização escolhida? | Sim. A região imediata e a concentração urbana vêm no próprio arquivo básico por município. Há malha oficial dos municípios e das regiões. |
+| Algum problema? | Dois arquivos do download de 2026-10-18 foram republicados com outro nome. A malha traz as duas lagoas como se fossem municípios. |
+
+### Prévia dos indicadores
+
+Calculada em Python, direto dos arquivos. As views vão refazer a conta no banco.
+
+**Proporção de nascidos de mães de 10–19 anos (%):**
+
+| Ano | Porto Alegre | Concentração urbana sem POA (28 municípios) | Resto do RS |
+|---|---|---|---|
+| 2017 | 11,83 | 13,00 | 12,97 |
+| 2018 | 10,07 | 12,47 | 12,13 |
+| 2019 | 9,86 | 11,40 | 11,22 |
+| 2020 | 9,33 | 10,36 | 10,59 |
+| 2021 | 7,96 | 9,29 | 9,98 |
+| 2022 | 6,89 | 8,52 | 8,99 |
+| 2023 | 6,41 | 8,42 | 8,89 |
+| 2024 | 5,96 | 7,58 | 8,17 |
+
+Os três grupos caem no período, e Porto Alegre fica abaixo dos outros dois em todos os anos.
+
+**Triênio 2021–2023:**
+
+- **Taxa de fecundidade de 15–19 anos:** 25,59 por mil em POA e 32,48 por mil no RS.
+- **Municípios com 300 ou mais nascimentos:** são 166. Eles têm 89,0% dos nascimentos e 87,7% da população do RS.
+- **Variação entre esses 166:**
+  - a proporção vai de 4,1% (Ivoti) a 23,5% (Redentora);
+  - a taxa vai de 13,6 a 100,5 por mil;
+  - POA, com 7,09%, é a 33ª menor.
+- **Correlação com a proporção de 10–19** (Pearson / Spearman, nos 166):
+
+| Eixo social | Correlação |
+|---|---|
+| Renda mediana do responsável | −0,66 / −0,68 |
+| Renda média do responsável | −0,57 / −0,58 |
+| Alfabetização de 15+ | −0,67 / −0,71 |
+| População em favelas (%) | −0,04 / −0,05 |
+| Moradores em face sem pavimentação (%) | +0,40 / +0,47 |
+
+- **Renda e alfabetização:** são as relações mais fortes. Quanto menor a renda e a alfabetização do município, maior a proporção de mães adolescentes.
+- **Favelas:** quase não se relacionam com a proporção, porque só 53 municípios têm favela. Por bairro, em POA, o eixo fazia sentido; entre municípios, ele mede outra coisa.
+
+### Pendências da etapa 40
+
+1. **Versões republicadas do Censo:** trocar para o dicionário de 2026-11-13 e o `caracteristicas_domicilio1` de 2026-10-21. Em aberto em `decisoes.md`.
+2. **Eixo das favelas entre municípios:** manter na correlação ou só como dado descritivo. Em aberto em `decisoes.md`.
+

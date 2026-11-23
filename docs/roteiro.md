@@ -23,7 +23,7 @@ Regras para todo script:
 
 ## Situação atual
 
-Os arquivos públicos do SINASC não têm bairro. O pedido à SMS foi enviado pelo GAT05 em 2026-10-17. Até a resposta chegar, os nascimentos entram como "Não informado", e o resto do trabalho segue normalmente. As etapas que dependem da resposta estão na Fase 8.
+Os arquivos públicos do SINASC não têm bairro, e em 2026-11-23 o Pedro informou que a SMS não vai fornecê-lo. No mesmo dia ele escolheu a **opção F** (`decisoes.md`, "Decididas em 2026-11-23"): Porto Alegre continua no centro, e os municípios do RS servem de comparação. A Fase 8 foi cancelada, e o trabalho segue pela Fase 10.
 
 ---
 
@@ -173,9 +173,9 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
   - **2026-10-20:** `vw_atraso_escolar_cidade` (`sql/views/05_vw_atraso_escolar_cidade.sql`), com as contagens e a proporção em atraso para 10–19, 10–14 e 15–19. O denominador são as mães com o atraso conhecido, e as sem informação vão numa coluna à parte. Testada com um caso feito à mão e com os totais da etapa 25 (6.915 em atraso de 10.733 mães com informação).
   - **Resultado:** o atraso das mães de 10–19 cai de 67,39% em 2017 para 51,11% em 2024. Na faixa de 10–14 são de 24 a 68 mães por ano, e a proporção oscila de 0% a 36,76%: esse número só serve somado em vários anos.
 
-## Fase 8 — Quando chegar o dado da SMS
+## Fase 8 — Quando chegar o dado da SMS (cancelada)
 
-Entra assim que a resposta chegar, mesmo que interrompa a ordem das fases.
+**Cancelada em 2026-11-23:** a SMS não vai fornecer o bairro dos nascimentos. O trabalho segue pela Fase 10.
 
 - [ ] 33. Explorar o arquivo recebido: formato, códigos de bairro e completude.
 - [ ] 34. Montar a tabela que traduz o código da SMS para o bairro oficial.
@@ -192,3 +192,56 @@ Entra assim que a resposta chegar, mesmo que interrompa a ordem das fases.
 - [x] 38. Revisar o `tratamento.md`, que vira a seção de tratamento de dados do artigo.
   - **2026-10-20:** revisado. Entraram a visão geral da carga, a seleção dos registros, as variáveis que ficaram de fora, a data e a chave natural, os nascimentos sem bairro, as faixas, as escolhas de cálculo dos indicadores e um quadro das conferências. Saíram a regra da `ESCMAEAGR1`, que não é carregada, e os textos que ainda diziam "será decidido". Os números novos foram conferidos no banco.
   - **Depois da Fase 8:** acrescentar como o código de bairro da SMS foi traduzido e atualizar "Nascimentos sem bairro".
+- [x] 39. **Pitch dos resultados parciais** (etapa acrescentada em 2026-11-23, a pedido do Pedro): motivação, objetivo, metodologia, tecnologias e resultados parciais, em PDF 16:9.
+  - **2026-11-23:** `docs/apresentacao/pitch/gerar_pitch.py` lê as views e as tabelas do banco, desenha os gráficos e os mapas em SVG (os contornos saem do PostGIS por `ST_AsSVG`) e imprime o PDF com um navegador Chromium. São 12 slides, e o texto fica em `modelo.html`. O script para se 2023 deixar de bater com o boletim da SMS.
+  - **2026-11-23:** refeito para a opção F (etapa 45): 13 slides, com a comparação com o RS, o mapa dos municípios e o perfil das mães.
+
+## Fase 10 — Porto Alegre no centro, municípios do RS como comparação (opção F)
+
+Decidida em 2026-11-23 (`decisoes.md`). Os números de Porto Alegre já conferidos têm de continuar idênticos em todas as etapas.
+
+- [x] 40. **Validação das fontes por município**, sem mexer no banco:
+  - de onde vem cada variável do Censo por município (população, mulheres de 15–19, alfabetização, renda média e mediana, favelas e entorno). As contagens podem ser somadas dos setores, mas a renda mediana precisa vir publicada;
+  - a malha municipal do IBGE;
+  - por que o Censo tem 498 municípios no RS e o SINASC, 497 no triênio;
+  - conferir se todo `CODMUNRES` do SINASC casa com um código do IBGE pelos 6 primeiros dígitos.
+  - **2026-11-23:** feita por `etl/validacao/explorar_municipios.py`. O relatório está em `validacao.md`.
+    - O IBGE publica os mesmos 17 temas por município, inclusive a renda mediana, sem valor marcado. Os números de POA são idênticos aos do banco.
+    - São 497 municípios no Censo e no SINASC. O "498" vinha de setores com `CD_MUN = "."`.
+    - O SINASC casa 100% pelos 6 dígitos.
+    - A regionalização vem no próprio arquivo básico.
+  - **Inesperado:**
+    - o IBGE republicou dois arquivos com outro nome, e a reconstrução numa máquina limpa falharia;
+    - a malha traz as lagoas Mirim e dos Patos como "municípios";
+    - entre municípios, o eixo das favelas quase não se relaciona com a proporção.
+
+    Os dois pontos que pedem decisão estão em aberto em `decisoes.md`.
+- [x] 41. **Modelo:** DER conceitual e modelo lógico novos, com `municipio`, `regiao` e `censo_municipio`, para aprovação do Pedro.
+  - **2026-11-23:** o Pedro autorizou fazer as etapas 41 a 45 direto ("pode continuar e fazer tudo"). O modelo está em `modelo.md` e aguarda a revisão dele.
+    - Ganhou `municipio`, `regiao_imediata`, `concentracao_urbana` e `censo_municipio`: 15 tabelas e 14 FKs.
+    - O bairro ficou ligado a Porto Alegre por uma coluna gerada, para o contexto de POA não ficar solto no DER.
+    - O DER foi refeito por `docs/figuras/gerar_der.py`.
+- [x] 42. **DDL:** o `nascimento` e o `estabelecimento` passam a apontar para o município, e o "Não informado" sai.
+  - **2026-11-23:** `sql/ddl/01`, `03`, `04` e `05` reescritos. Um índice único sobre os 6 primeiros dígitos do código garante a ligação com o SINASC e o CNES. `tests/test_ddl.py` tem 59 testes.
+- [x] 43. **ETL:** território (malha municipal e regiões), CNES (município do estabelecimento), SINASC (RS inteiro) e Censo por município.
+  - **2026-11-23:** a reconstrução leva 125 s.
+    - **Carga:** 497 municípios, 43 regiões imediatas, 14 concentrações urbanas, 711 estabelecimentos, 1.025.303 nascimentos e 1.745.464 valores do Censo por município, além dos 94 bairros e 330.128 valores por bairro.
+    - **Censo:** a carga passou para as versões republicadas, com a lista de arquivos explícita.
+    - **Idempotência:** rodar as cargas de novo, ou reconstruir do zero, deu o mesmo hash em todas as tabelas e views.
+  - **Inesperado:**
+    - no RS, 29 códigos de estabelecimento não existem no CNES, em 10.567 nascimentos. A regra de 2026-10-20 foi mantida, e a revisão ficou em aberto em `decisoes.md`;
+    - o oeste do RS fica fora do fuso 22 da UTM (`tratamento.md`).
+- [x] 44. **Views e testes:**
+  - as views da cidade passam a filtrar POA;
+  - entram as views de comparação (POA, concentração urbana e resto do RS), por município no triênio, de correlação e de perfil das mães de 10–19 de POA;
+  - os números de POA ficam travados em teste.
+  - **2026-11-23:**
+    - **Views:** as 3 views da cidade passaram a filtrar POA, e entraram 5 novas (`vw_indicadores_municipio`, `vw_proporcao_grupo`, `vw_municipio_trienio`, `vw_correlacao_municipio` e `vw_perfil_maes_poa`).
+    - **Testes:** a suíte passou de 166 para 200. Cada view da cidade tem um teste com um nascimento de outro município, que precisa ficar de fora, e cada view nova tem um caso feito à mão.
+    - **Conferência:** os números de POA ficaram idênticos. A proporção por grupo e a correlação no banco são iguais às da validação em Python.
+- [x] 45. **Documentação, artigo e pitch** atualizados para a opção F.
+  - **2026-11-23:**
+    - **`docs/`:** `modelo.md` (modelo, DER e DBML), `tratamento.md`, `dados.md`, `decisoes.md`, `CLAUDE.md` e `README.md` atualizados.
+    - **Artigo:** reescrito para a opção F, com os resultados novos. Compila com pdfLaTeX, e a versão da Entrega 03 continua em `artigo.zip`.
+    - **Pitch:** 13 slides, com a série por grupo, o mapa dos municípios com a dispersão e a correlação, e o perfil das mães.
+  - **Em aberto:** a revisão do modelo pelo Pedro, os estabelecimentos inexistentes no CNES e a justificativa do início do período (`decisoes.md`).
