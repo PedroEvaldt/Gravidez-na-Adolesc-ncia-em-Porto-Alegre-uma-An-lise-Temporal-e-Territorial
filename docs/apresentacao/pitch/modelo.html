@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravidez na adolescência em Porto Alegre — resultados parciais</title>
+<!-- Gerado por gerar_pitch.py a partir de modelo.html. Não edite o HTML gerado: edite o modelo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root {
+  --navy: #13324b;
+  --navy-2: #1d4767;
+  --ink: #1b1f24;
+  --ink-2: #4d535c;
+  --muted: #6b7079;
+  --line: #e3e1da;
+  --paper: #faf9f6;
+  --card: #ffffff;
+  --blue: #2a78d6;
+  --blue-soft: #eaf2fd;
+  --accent: #c2410c;
+  --accent-bar: #eb6834;
+  --ok: #0f7b3a;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: #d9d7d0;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-feature-settings: "cv11", "ss01";
+}
+.slide {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  background: var(--paper);
+  padding: 48px 72px 0;
+  break-after: page; page-break-after: always;
+}
+@media screen { .slide { margin: 24px auto; box-shadow: 0 2px 16px rgba(0,0,0,.12); } }
+@media print { body { background: none; } .slide:last-child { break-after: auto; page-break-after: auto; } }
+
+/* cabeçalho e rodapé dos slides de conteúdo */
+.kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 10px;
+}
+.kicker::before { content: ""; width: 28px; height: 4px; border-radius: 2px; background: var(--accent-bar); }
+h2 {
+  font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em;
+  color: var(--navy); margin: 0 0 28px; max-width: 1080px; text-wrap: balance;
+}
+.rodape {
+  position: absolute; left: 72px; right: 72px; bottom: 22px;
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 10px;
+}
+.fonte { font-size: 13px; color: var(--muted); line-height: 1.4; }
+p { margin: 0; }
+b, strong { font-weight: 700; }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; background: #efede7; padding: 1px 5px; border-radius: 4px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px 24px;
+}
+.ic { width: 18px; height: 18px; flex: none; }
+
+/* ---------------- capa e encerramento ---------------- */
+.escuro { background: var(--navy); color: #fff; }
+.escuro .rodape { border-top-color: rgba(255,255,255,.18); color: rgba(255,255,255,.6); }
+.capa { padding: 64px 72px 0; }
+.capa .mapa-fundo { position: absolute; right: 64px; top: 44px; }
+.capa .topo { font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.capa h1 {
+  font-size: 62px; line-height: 1.04; font-weight: 800; letter-spacing: -.03em;
+  margin: 70px 0 18px; max-width: 700px;
+}
+.capa .sub { font-size: 26px; font-weight: 500; color: #ffd7c2; max-width: 720px; }
+.capa .linha { width: 72px; height: 5px; border-radius: 3px; background: var(--accent-bar); margin: 40px 0 28px; }
+.capa .time { font-size: 20px; font-weight: 600; }
+.capa .time span { font-weight: 400; color: rgba(255,255,255,.75); }
+.capa .parceria { font-size: 17px; color: rgba(255,255,255,.75); margin-top: 10px; line-height: 1.5; }
+.capa .legenda-mapa { position: absolute; right: 72px; bottom: 34px; font-size: 13px; color: rgba(255,255,255,.55); text-align: right; }
+
+/* ---------------- motivação ---------------- */
+.motivacao { display: grid; grid-template-columns: 400px 1fr; gap: 40px; }
+.hero { background: var(--navy); color: #fff; border-radius: 16px; padding: 34px 32px; display: flex; flex-direction: column; }
+.hero .numero { font-size: 96px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.hero .texto { font-size: 21px; line-height: 1.4; margin-top: 16px; }
+.hero .fonte { color: rgba(255,255,255,.65); margin-top: auto; padding-top: 18px; }
+.itens { display: flex; flex-direction: column; gap: 22px; }
+.item { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+.item .n {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--blue-soft); color: var(--navy);
+  font-weight: 800; font-size: 19px; display: grid; place-items: center;
+}
+.item h3 { font-size: 21px; margin: 2px 0 6px; color: var(--navy); }
+.item p { font-size: 18px; line-height: 1.45; color: var(--ink-2); }
+.pergunta {
+  position: absolute; left: 72px; right: 72px; bottom: 66px;
+  border-left: 5px solid var(--accent-bar); background: #fff3ec; border-radius: 0 12px 12px 0;
+  padding: 16px 22px; font-size: 20px; line-height: 1.4; color: var(--ink);
+}
+.pergunta b { color: var(--accent); }
+
+/* ---------------- objetivo ---------------- */
+.declaracao { font-size: 25px; line-height: 1.45; color: var(--ink); max-width: 1100px; margin-bottom: 30px; }
+.declaracao b { color: var(--navy); }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 22px; }
+.tres .card h3 { font-size: 24px; color: var(--navy); margin: 0 0 8px; }
+.tres .card p { font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+.indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.indicador { background: var(--blue-soft); border-radius: 14px; padding: 18px 22px; }
+.indicador .rot { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--navy-2); }
+.indicador .formula { font-size: 18px; font-weight: 600; margin: 8px 0 6px; color: var(--ink); white-space: nowrap; }
+.indicador .formula .op { color: var(--muted); font-weight: 500; padding: 0 4px; }
+.indicador p { font-size: 15px; color: var(--ink-2); }
+
+/* ---------------- metodologia ---------------- */
+.fluxo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 26px; }
+.etapa { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; display: flex; flex-direction: column; min-height: 214px; }
+.etapa:not(:last-child)::after {
+  content: ""; position: absolute; right: -12px; top: 30px; width: 10px; height: 10px;
+  border-top: 2.5px solid var(--muted); border-right: 2.5px solid var(--muted); transform: rotate(45deg);
+}
+.etapa .num { font-size: 13px; font-weight: 700; color: var(--accent); }
+.etapa h3 { font-size: 19px; margin: 4px 0 8px; color: var(--navy); }
+.etapa p { font-size: 14.5px; line-height: 1.42; color: var(--ink-2); }
+.estado { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; margin-top: auto; padding-top: 10px; }
+.estado.feito { color: var(--ok); }
+.estado.parte { color: #9a5b00; }
+.estado.falta { color: var(--muted); }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.duas .card h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--navy-2); margin: 0 0 10px; }
+.lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.lista li { font-size: 16px; line-height: 1.4; color: var(--ink-2); padding-left: 18px; position: relative; }
+.lista li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.lista b { color: var(--ink); }
+
+/* ---------------- modelo ---------------- */
+.cab-linha { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.cab-linha h2 { margin-bottom: 14px; }
+.metricas { display: flex; gap: 10px; margin-bottom: 18px; flex: none; }
+.chip { background: var(--navy); color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.der { display: block; width: 850px; margin: 0 auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.notas-der { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+.notas-der p { font-size: 14.5px; line-height: 1.38; color: var(--ink-2); }
+.notas-der b { color: var(--navy); }
+
+/* ---------------- tecnologias ---------------- */
+.grade-tec { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; min-height: 226px; display: flex; flex-direction: column; }
+.tec .camada { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.tec h3 { font-size: 20px; line-height: 1.22; margin: 8px 0 10px; color: var(--navy); }
+.tec p { font-size: 15.5px; line-height: 1.42; color: var(--ink-2); }
+
+/* ---------------- resultados ---------------- */
+.res-banco { display: grid; grid-template-columns: 520px 1fr; gap: 32px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.tile .v { font-size: 44px; font-weight: 800; letter-spacing: -.03em; color: var(--navy); line-height: 1.05; }
+.tile .r { font-size: 16px; color: var(--ink-2); margin-top: 8px; line-height: 1.38; }
+.conferencias h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--navy-2); margin: 0 0 12px; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: 0; }
+.check .ic { margin-top: 3px; color: var(--ok); }
+.check p { font-size: 17px; line-height: 1.35; }
+.check p span { display: block; font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+
+.res-graf { display: grid; grid-template-columns: 720px 1fr; gap: 36px; align-items: start; }
+.titulo-graf { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 2px; }
+.sub-graf { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.grafico .eixo { font-size: 14px; fill: var(--muted); font-variant-numeric: tabular-nums; font-family: inherit; }
+.grafico .valor { font-size: 17px; font-weight: 700; fill: var(--ink); font-family: inherit; }
+.grafico .nota-grafico { font-size: 13.5px; fill: var(--ink-2); font-family: inherit; }
+.destaques { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; }
+.destaque { border-left: 4px solid var(--line); padding: 2px 0 2px 16px; }
+.destaque.forte { border-left-color: var(--blue); }
+.destaque .v { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); line-height: 1.1; }
+.destaque .r { font-size: 15.5px; color: var(--ink-2); line-height: 1.4; margin-top: 4px; }
+.conclusao { font-size: 17px; line-height: 1.45; background: var(--blue-soft); border-radius: 12px; padding: 14px 16px; color: var(--ink); }
+
+.res-fec { display: grid; grid-template-columns: 380px 1fr; gap: 40px; align-items: start; }
+.res-fec .hero .numero { font-size: 88px; }
+.res-fec .hero .unid { font-size: 22px; font-weight: 600; margin-top: 6px; }
+.res-fec .hero .texto { font-size: 17px; color: rgba(255,255,255,.85); }
+.res-fec .hero { min-height: 420px; }
+
+.res-mapas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.bloco-mapa { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+.bloco-mapa h3 { font-size: 17px; margin: 0 0 4px; color: var(--ink); }
+.bloco-mapa .sub-graf { margin-bottom: 14px; }
+.legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.legenda li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: 14.5px; color: var(--ink-2); }
+.legenda .amostra { width: 22px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); }
+.legenda .qtd { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.legenda-cab { font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; display: flex; justify-content: space-between; }
+.leitura { margin-top: 16px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
+.leitura b { color: var(--ink); }
+.mapa path { vector-effect: non-scaling-stroke; }
+
+/* ---------------- próximos passos ---------------- */
+.passos { display: grid; grid-template-columns: 500px 1fr; gap: 40px; }
+.alerta { background: #fff3ec; border: 1px solid #f6cdb6; border-radius: 16px; padding: 26px 28px; }
+.alerta h3 { font-size: 22px; color: var(--accent); margin: 0 0 12px; }
+.alerta p { font-size: 17px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
+.alerta p:last-child { margin-bottom: 0; }
+.status-sms { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 12px 14px; font-size: 16px; margin: 14px 0; border: 1px solid #f6cdb6; }
+.status-sms .ic { color: #9a5b00; }
+.trilha { list-style: none; margin: 0; padding: 0; counter-reset: passo; display: flex; flex-direction: column; gap: 12px; }
+.trilha li { counter-increment: passo; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.trilha li::before {
+  content: counter(passo); width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff;
+  font-weight: 700; font-size: 15px; display: grid; place-items: center;
+}
+.trilha b { display: block; font-size: 17px; color: var(--navy); }
+.trilha span { font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+
+/* ---------------- encerramento ---------------- */
+.fim { padding: 64px 72px 0; display: flex; flex-direction: column; }
+.fim h2 { color: #fff; font-size: 54px; margin-bottom: 36px; }
+.fim .mensagens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.fim .msg { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 22px 22px; }
+.fim .msg .n { font-size: 14px; font-weight: 700; color: #ffb58f; letter-spacing: .06em; text-transform: uppercase; }
+.fim .msg p { font-size: 19px; line-height: 1.45; margin-top: 10px; color: rgba(255,255,255,.92); }
+.fim .msg b { color: #fff; }
+.fim .perguntas { margin-top: auto; font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
+.fim .time { margin: 8px 0 92px; font-size: 18px; color: rgba(255,255,255,.75); }
+
+/* ---------------- opção F: séries, municípios e perfil ---------------- */
+.legenda-series { display: flex; gap: 18px; margin: 0 0 4px; font-size: 14px; color: var(--ink-2); }
+.legenda-series span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-series i { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+.res-mun { display: grid; grid-template-columns: auto 196px 440px; gap: 20px; align-items: start; }
+.res-mun .legenda li { font-size: 13.5px; }
+.correl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.correl .c { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+.correl .c b { display: block; font-size: 19px; color: var(--navy); }
+.res-perfil { display: grid; grid-template-columns: 1fr 330px; gap: 28px; align-items: start; }
+.grafico .rotulo-barra { font-size: 15px; fill: var(--ink); font-family: inherit; }
+.grafico .valor-barra { font-size: 15px; font-weight: 700; fill: var(--ink); font-family: inherit; }
+.mapa text { font-family: inherit; }
+.mapa .valor { font-size: 15px; font-weight: 700; fill: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1. capa -->
+<section class="slide escuro capa">
+  <div class="mapa-fundo">{{mapa_capa}}</div>
+  <div class="topo">UFRGS · Instituto de Informática · INF01006 Projeto de Banco de Dados</div>
+  <h1>Gravidez na<br>adolescência em<br>Porto Alegre</h1>
+  <div class="sub">Uma análise temporal e territorial · resultados parciais</div>
+  <div class="linha"></div>
+  <div class="time">Pedro Evaldt <span>(líder)</span> · Alexandre Raczinoski · Bruno Delgiovo</div>
+  <div class="parceria">Feito junto com o PET-Saúde Digital (MS/MEC), grupo GAT05 · Indicadores<br>Novembro de 2026</div>
+  <div class="legenda-mapa">Os {{bairros}} bairros e as {{regioes}} Regiões do OP,<br>desenhados a partir do PostGIS</div>
+</section>
+
+<!-- ============================================================ 2. motivação -->
+<section class="slide">
+  <div class="kicker">Motivação</div>
+  <h2>A média da cidade não conta a história toda</h2>
+  <div class="motivacao">
+    <div class="hero">
+      <div class="numero">{{prop_2023}}</div>
+      <p class="texto">dos nascidos vivos de 2023 em Porto Alegre eram filhos de mães de 10 a 19 anos.</p>
+      <p class="fonte">Boletim da Secretaria Municipal de Saúde (set/2025); o mesmo valor sai do nosso banco.</p>
+    </div>
+    <div class="itens">
+      <div class="item"><div class="n">1</div><div>
+        <h3>Um problema de saúde pública</h3>
+        <p>A OMS associa a gravidez na adolescência a mais riscos para a mãe e o bebê, e a menor escolaridade e renda.</p>
+      </div></div>
+      <div class="item"><div class="n">2</div><div>
+        <h3>Territórios desiguais</h3>
+        <p>A renda mediana do responsável pelo domicílio vai de <b>R$ {{renda_menor}}</b> a <b>R$ {{renda_maior}}</b> entre os bairros de Porto Alegre, e varia também entre os municípios do RS (Censo 2022).</p>
+      </div></div>
+      <div class="item"><div class="n">3</div><div>
+        <h3>Dados que não conversam</h3>
+        <p>Nascimentos em <code>.dbc</code> (DATASUS), indicadores em dezenas de <code>.csv</code> (IBGE) e mapas em <em>shapefiles</em>, cada um com a sua chave.</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="pergunta"><b>As perguntas:</b> como a gravidez na adolescência evoluiu em Porto Alegre, quem são as mães adolescentes, e como a cidade se compara ao resto do RS? Hoje, responder exige cruzar arquivos à mão.</div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>2 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 3. objetivo -->
+<section class="slide">
+  <div class="kicker">Objetivo</div>
+  <h2>Integrar nascimentos e condições sociais num só banco</h2>
+  <p class="declaracao">Projetar e implementar um <b>banco de dados relacional e geográfico</b> que integre os microdados de nascidos vivos do <b>SINASC</b> aos <b>indicadores sociais do Censo 2022</b>, com <b>Porto Alegre no centro</b> e os municípios do RS como comparação, de {{ano_inicio}} a {{ano_fim}}.</p>
+  <div class="tres">
+    <div class="card"><h3>Quando?</h3><p>Evolução ano a ano em Porto Alegre, na sua concentração urbana e no resto do estado.</p></div>
+    <div class="card"><h3>Quem?</h3><p>Perfil das mães de 10–19 anos da capital: raça/cor, escolaridade, pré-natal, parto e o bebê.</p></div>
+    <div class="card"><h3>Onde?</h3><p>Porto Alegre entre os {{municipios}} municípios do RS, e a relação com renda, alfabetização e entorno.</p></div>
+  </div>
+  <div class="indicadores">
+    <div class="indicador">
+      <div class="rot">Indicador principal · proporção</div>
+      <div class="formula">nascidos de mães de 10–19 <span class="op">÷</span> total de nascidos <span class="op">×</span> 100</div>
+      <p>Toda a série, {{ano_inicio}}–{{ano_fim}}.</p>
+    </div>
+    <div class="indicador">
+      <div class="rot">Taxa de fecundidade adolescente</div>
+      <div class="formula">nascidos de mães de 15–19 <span class="op">÷</span> mulheres de 15–19 <span class="op">×</span> 1.000</div>
+      <p>Triênio 2021–2023, porque o denominador vem do Censo 2022.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>3 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 4. metodologia -->
+<section class="slide">
+  <div class="kicker">Metodologia</div>
+  <h2>Do arquivo bruto ao indicador, em seis etapas</h2>
+  <div class="fluxo">
+    <div class="etapa"><div class="num">1</div><h3>Coleta</h3>
+      <p>Scripts baixam SINASC, Censo, malhas e CNES e registram a origem e o hash de cada arquivo.</p>
+      <div class="estado feito"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>concluída</div></div>
+    <div class="etapa"><div class="num">2</div><h3>Validação</h3>
+      <p>Completude, códigos e conferência com a SMS <b>antes</b> de modelar.</p>
+      <div class="estado feito"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>concluída</div></div>
+    <div class="etapa"><div class="num">3</div><h3>Modelagem</h3>
+      <p>DER na notação de Heuser, modelo lógico em 3FN e DDL no PostgreSQL.</p>
+      <div class="estado feito"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>concluída</div></div>
+    <div class="etapa"><div class="num">4</div><h3>ETL</h3>
+      <p>Python lê <code>.dbc</code>, <code>.csv</code> e <em>shapefiles</em>, limpa e carrega no PostGIS.</p>
+      <div class="estado feito"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>concluída</div></div>
+    <div class="etapa"><div class="num">5</div><h3>Views SQL</h3>
+      <p>Os indicadores são calculados no banco e testados contra contas feitas à mão.</p>
+      <div class="estado feito"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>concluída</div></div>
+    <div class="etapa"><div class="num">6</div><h3>Visualização</h3>
+      <p>Painéis no Power BI que só leem as views, sem regra de cálculo própria.</p>
+      <div class="estado falta"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/></svg>a fazer</div></div>
+  </div>
+  <div class="duas">
+    <div class="card"><h3>Regras de tratamento</h3><ul class="lista">
+      <li><b>Código de ignorado vira nulo</b> (em geral o 9), conferido no dicionário do SINASC.</li>
+      <li><b>Município pelo código do IBGE:</b> o SINASC usa os 6 primeiros dígitos, e um índice único garante a ligação.</li>
+      <li><b>Mapas convertidos</b> para o UTM 22S (EPSG:31982), sem as lagoas que a malha traz como municípios.</li>
+    </ul></div>
+    <div class="card"><h3>Garantias</h3><ul class="lista">
+      <li><b>Dado bruto imutável:</b> os scripts só leem de <code>data/raw</code>.</li>
+      <li><b>Um comando</b> reconstrói o banco do zero em cerca de 2 minutos.</li>
+      <li><b>Idempotente:</b> duas reconstruções seguidas dão o mesmo conteúdo.</li>
+    </ul></div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>4 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 5. modelo -->
+<section class="slide">
+  <div class="kicker">Metodologia · modelo de dados</div>
+  <div class="cab-linha">
+    <h2>O nascimento no centro do modelo</h2>
+    <div class="metricas"><span class="chip">{{tabelas}} tabelas</span><span class="chip">{{fks}} chaves estrangeiras</span><span class="chip">3FN</span></div>
+  </div>
+  <img class="der" src="../../figuras/der_conceitual.svg" alt="Diagrama entidade-relacionamento do banco, na notação de Heuser">
+  <div class="notas-der">
+    <p><b>O município liga as fontes.</b> SINASC, Censo e CNES usam o mesmo código do IBGE, sem casar nomes.</p>
+    <p><b>A mãe não é entidade.</b> O SINASC não a identifica, então os dados dela são atributos do nascimento.</p>
+    <p><b>Censo em formato longo.</b> Por município e por bairro: {{valores_censo_mi}} milhões de valores, sem mudar o esquema.</p>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>5 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 6. tecnologias -->
+<section class="slide">
+  <div class="kicker">Tecnologias</div>
+  <h2>Ferramentas livres e um ambiente reprodutível</h2>
+  <div class="grade-tec">
+    <div class="tec"><div class="camada">Armazenamento</div><h3>PostgreSQL 18 + PostGIS 3.6</h3><p>Chaves, restrições, SQL e funções de janela, e os polígonos dos municípios e bairros.</p></div>
+    <div class="tec"><div class="camada">Ambiente</div><h3>Docker Compose</h3><p>O mesmo banco, na mesma versão, nas máquinas Linux e Windows do grupo, com um só comando.</p></div>
+    <div class="tec"><div class="camada">ETL</div><h3>Python 3.13 + uv</h3><p>Código multiplataforma; o uv fixa as versões de todas as dependências.</p></div>
+    <div class="tec"><div class="camada">Leitura das fontes</div><h3>pandas · geopandas · pyreaddbc</h3><p>Leem o <code>.dbc</code> do DATASUS, os <code>.csv</code> do IBGE e os <em>shapefiles</em>.</p></div>
+    <div class="tec"><div class="camada">Acesso ao banco</div><h3>psycopg 3 · SQLAlchemy</h3><p>Carga por <code>COPY</code>: os {{nascimentos}} nascimentos entram em cerca de um minuto.</p></div>
+    <div class="tec"><div class="camada">Testes</div><h3>pytest</h3><p>{{testes}} testes: transformações, esquema, views e conferências com as fontes.</p></div>
+    <div class="tec"><div class="camada">Visualização</div><h3>Power BI</h3><p>Painéis que só leem as views: nenhuma regra de cálculo fica em DAX.</p></div>
+    <div class="tec"><div class="camada">Versionamento</div><h3>Git + <code>docs/</code></h3><p>Código, decisões, fontes e tratamento registrados, com data e motivo.</p></div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>6 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 7. resultado: banco -->
+<section class="slide">
+  <div class="kicker">Resultados parciais · o banco</div>
+  <h2>O banco está carregado e confere com as fontes oficiais</h2>
+  <div class="res-banco">
+    <div class="tiles">
+      <div class="tile"><div class="v">{{nascimentos}}</div><div class="r">nascimentos de mães residentes no RS, {{ano_inicio}}–{{ano_fim}}; {{nascimentos_poa}} em Porto Alegre</div></div>
+      <div class="tile"><div class="v">{{municipios}} + {{bairros}}</div><div class="r">municípios do RS e bairros de POA, com geometria</div></div>
+      <div class="tile"><div class="v">{{valores_censo_mi}} mi</div><div class="r">valores do Censo 2022: {{variaveis_censo}} variáveis por município e por bairro</div></div>
+      <div class="tile"><div class="v">{{estabelecimentos}}</div><div class="r">estabelecimentos de saúde (CNES) onde ocorreram os partos</div></div>
+    </div>
+    <div class="conferencias">
+      <h3>Conferências</h3>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>2023: {{n_2023}} nascimentos e {{prop_2023}} de mães de 10–19 em POA<span>iguais ao boletim da SMS</span></p></div>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>2021: {{n_2021}} nascimentos em POA<span>a SMS informa {{sms_2021}}: diferença de {{dif_2021}}</span></p></div>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>POA por município = soma dos {{bairros}} bairros<span>população, mulheres de 15–19, favelas, alfabetização e entorno</span></p></div>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>Nenhuma chave estrangeira órfã<span>as {{fks}} FKs existem e estão validadas</span></p></div>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>{{testes}} testes automatizados<span>do código de ignorado ao valor de cada indicador</span></p></div>
+      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <p>Reconstrução idempotente<span>duas reconstruções do zero dão o mesmo conteúdo, conferido por hash</span></p></div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>7 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 8. resultado: série -->
+<section class="slide">
+  <div class="kicker">Resultados parciais · série temporal</div>
+  <h2>Porto Alegre caiu à metade e ficou abaixo do resto do estado</h2>
+  <div class="res-graf">
+    <div>
+      <p class="titulo-graf">Nascidos vivos de mães de 10–19 anos, em % do total</p>
+      <div class="legenda-series"><span><i style="background:#2a78d6"></i>Porto Alegre</span><span><i style="background:#eb6834"></i>Concentração urbana de POA, sem a capital ({{grande_poa_sem}} municípios, IBGE)</span><span><i style="background:#1baf7a"></i>Resto do RS</span></div>
+      {{grafico_grupos}}
+    </div>
+    <div class="destaques">
+      <div class="destaque forte"><div class="v">{{prop_inicio}} → {{prop_fim}}</div><div class="r">proporção em Porto Alegre, de {{ano_inicio}} a {{ano_fim}}</div></div>
+      <div class="destaque"><div class="v">{{adol_var}}</div><div class="r">nascimentos de mães de 10–19 em POA: de {{adol_inicio}} para {{adol_fim}}</div></div>
+      <p class="conclusao">Os três grupos caem, e a capital fica <b>abaixo dos outros dois em todos os anos</b>: em {{ano_fim}}, {{prop_fim}} contra {{grupo2_fim}} e {{grupo3_fim}}.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>8 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 9. resultado: fecundidade e escolaridade -->
+<section class="slide">
+  <div class="kicker">Resultados parciais · fecundidade e escolaridade</div>
+  <h2>Mais da metade das mães adolescentes ainda está atrasada na escola</h2>
+  <div class="res-fec">
+    <div class="hero">
+      <div class="numero">{{taxa}}</div>
+      <div class="unid">nascimentos por mil mulheres de 15–19 anos em POA</div>
+      <p class="texto">Taxa de fecundidade adolescente no triênio {{taxa_trienio}}: média de {{taxa_media}} nascimentos por ano sobre as {{taxa_mulheres}} mulheres de 15–19 do Censo 2022. No RS inteiro, a taxa é de <b>{{taxa_rs}}</b> por mil.</p>
+      <p class="fonte">views <code style="background:rgba(255,255,255,.12)">vw_taxa_fecundidade_cidade</code> e <code style="background:rgba(255,255,255,.12)">vw_municipio_trienio</code></p>
+    </div>
+    <div>
+      <p class="titulo-graf">Mães de 10–19 anos com atraso escolar em POA, em %</p>
+      <p class="sub-graf">2 anos ou mais abaixo da série esperada para a idade (critério de distorção idade-série do INEP)</p>
+      {{grafico_atraso}}
+      <p class="conclusao">O atraso cai de <b>{{atraso_inicio}}</b> para <b>{{atraso_fim}}</b>, mas em {{ano_fim}} ainda atingia {{atraso_fim_n}} das {{atraso_fim_base}} mães de 10–19 com escolaridade informada.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>9 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 10. resultado: municípios -->
+<section class="slide">
+  <div class="kicker">Resultados parciais · território</div>
+  <h2>Onde a renda e a escolaridade são menores, há mais mães adolescentes</h2>
+  <div class="res-mun">
+    <div>
+      <p class="titulo-graf">Proporção de mães de 10–19, triênio 2021–2023</p>
+      {{mapa_municipios}}
+    </div>
+    <div style="padding-top:34px">
+      <p class="legenda-cab"><span>faixa</span><span>municípios</span></p>
+      {{legenda_municipios}}
+      <p class="leitura">De <b>{{prop_min}}</b> a <b>{{prop_max}}</b> ({{prop_max_nome}}) entre os {{analisaveis}} municípios com 300 ou mais nascimentos. POA, com {{poa_trienio}}, é a <b>{{poa_posicao}} menor</b>.</p>
+      <p class="fonte" style="margin-top:12px">Correlação de Pearson entre municípios (<code>vw_correlacao_municipio</code>). É uma relação entre territórios: não diz nada sobre cada mãe.</p>
+    </div>
+    <div>
+      <p class="titulo-graf">Cada ponto é um município ({{analisaveis}})</p>
+      {{dispersao}}
+      <div class="correl">
+        <div class="c"><b>{{r_renda}}</b>renda mediana<br>(Spearman {{s_renda}})</div>
+        <div class="c"><b>{{r_alfab}}</b>alfabetização de 15+<br>(Spearman {{s_alfab}})</div>
+        <div class="c"><b>{{r_pavim}}</b>moradores em face<br>sem pavimentação</div>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>10 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 11. resultado: perfil -->
+<section class="slide">
+  <div class="kicker">Resultados parciais · perfil das mães</div>
+  <h2>Quem são as mães adolescentes de Porto Alegre</h2>
+  <div class="res-perfil">
+    <div>
+      <div class="legenda-series"><span><i style="background:#eb6834"></i>Mães de 10–19 anos</span><span><i style="background:#2a78d6"></i>Mães de 20 anos ou mais</span></div>
+      <p class="sub-graf">Porto Alegre, {{ano_inicio}}–{{ano_fim}} somado · % dos nascimentos com a informação · view <code>vw_perfil_maes_poa</code></p>
+      {{barras_perfil}}
+    </div>
+    <div class="destaques">
+      <div class="destaque forte"><div class="v">{{perfil_raca_a}}</div><div class="r">das mães adolescentes são pretas ou pardas, contra {{perfil_raca_b}} das mães de 20 anos ou mais</div></div>
+      <div class="destaque"><div class="v">{{perfil_cesarea_a}}</div><div class="r">tiveram parto cesáreo, contra {{perfil_cesarea_b}} das mais velhas</div></div>
+      <p class="conclusao">As adolescentes fazem <b>menos pré-natal completo</b>; a prematuridade e o baixo peso ficam parecidos nos dois grupos.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>11 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 12. mudança de rota e próximos passos -->
+<section class="slide">
+  <div class="kicker">Desafio e próximos passos</div>
+  <h2>Uma mudança de rota: do bairro ao município</h2>
+  <div class="passos">
+    <div class="alerta">
+      <h3>O SINASC público não tem o bairro da mãe</h3>
+      <p>O plano era analisar os nascimentos por bairro e por Região do OP. Os arquivos públicos trazem só o município, e a SMS não forneceu o dado com bairro.</p>
+      <div class="status-sms"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h10M8.5 4.5 12 8l-3.5 3.5"/></svg><span>Os arquivos já trazem o <b>RS inteiro</b> por residência: POA passou a ser comparada com os {{municipios}} municípios</span></div>
+      <p>Os números de POA não mudaram, e os {{bairros}} bairros continuam no banco como retrato social da cidade.</p>
+    </div>
+    <ol class="trilha">
+      <li><div><b>Painéis no Power BI</b><span>mapa dos municípios, séries por grupo, dispersão e perfil, lendo só as views</span></div></li>
+      <li><div><b>Revisão do modelo e do artigo</b><span>pelo grupo, com a nova versão do DER</span></div></li>
+      <li><div><b>Depois do semestre: o bairro</b><span>um projeto no Comitê de Ética da Prefeitura pode liberar os microdados com bairro, e o banco já tem os bairros</span></div></li>
+    </ol>
+  </div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>12 / {{n_slides}}</span></div>
+</section>
+
+<!-- ============================================================ 13. encerramento -->
+<section class="slide escuro fim">
+  <div class="kicker" style="color:#ffb58f">Para levar</div>
+  <h2>Obrigado!</h2>
+  <div class="mensagens">
+    <div class="msg"><div class="n">Feito</div><p><b>Um banco integrado e conferido:</b> SINASC do RS, Censo 2022, mapas e CNES, reconstruído do zero por um comando.</p></div>
+    <div class="msg"><div class="n">Resultado</div><p>Em POA, a proporção de mães de 10–19 caiu de <b>{{prop_inicio}}</b> para <b>{{prop_fim}}</b>, abaixo do resto do RS; entre municípios, ela acompanha a <b>renda e a escolaridade</b>.</p></div>
+    <div class="msg"><div class="n">Próximo passo</div><p><b>Os painéis no Power BI</b>, para mostrar o mapa, as séries e o perfil das mães.</p></div>
+  </div>
+  <div class="perguntas">Perguntas?</div>
+  <div class="time">Pedro Evaldt · Alexandre Raczinoski · Bruno Delgiovo</div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>13 / {{n_slides}}</span></div>
+</section>
+
+</body>
+</html>

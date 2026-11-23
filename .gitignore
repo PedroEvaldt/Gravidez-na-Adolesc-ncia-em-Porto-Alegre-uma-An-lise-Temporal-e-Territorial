@@ -4,3 +4,6 @@ data/
 .env
 .venv/
 __pycache__/
+
+# gerado por docs/apresentacao/pitch/gerar_pitch.py
+docs/apresentacao/pitch/pitch_resultados_parciais.html
