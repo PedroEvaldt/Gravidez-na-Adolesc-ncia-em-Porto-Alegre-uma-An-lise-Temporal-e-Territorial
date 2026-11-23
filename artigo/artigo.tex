@@ -1,0 +1,673 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
+
+\sloppy
+
+\title{Gravidez na Adolescência em Porto Alegre:\\ uma Análise Temporal e Territorial}
+
+\author{Pedro Evaldt\inst{1}, Alexandre Raczinoski\inst{1}, Bruno Delgiovo\inst{1}}
+
+\address{Instituto de Informática -- Universidade Federal do Rio Grande do Sul
+  (UFRGS)\\
+  Porto Alegre -- RS -- Brasil\\
+  Disciplina INF01006 -- Projeto de Banco de Dados\\[6pt]
+  \footnotesize\texttt{pfsevaldt@inf.ufrgs.br}\\
+  \footnotesize\texttt{alexandre.rackzinoski@inf.ufrgs.br}\\
+  \footnotesize\texttt{bruno.delgiovo@inf.ufrgs.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+  Este trabalho, na área de bancos de dados aplicados à saúde pública, projeta e
+  implementa um banco de dados relacional e geográfico para o estudo da gravidez
+  na adolescência em Porto Alegre entre 2017 e 2024. O problema é que os
+  microdados de nascidos vivos do SINASC são distribuídos em arquivos brutos, sem
+  estrutura de consulta, e separados dos indicadores sociais que ajudam a
+  interpretá-los; além disso, o valor médio da cidade esconde desigualdades entre
+  os bairros. O objetivo é integrar, num único banco, os nascimentos e indicadores
+  sociais por território, tendo o bairro como nível de integração entre as fontes.
+  Para isso, modela-se o domínio até a 3ª forma normal, carregam-se os dados por um
+  processo de ETL reprodutível e definem-se os indicadores em \emph{views} SQL --- a
+  proporção de nascidos vivos de mães de 10 a 19 anos e a taxa de fecundidade
+  adolescente. O banco é validado por conferências contra fontes oficiais, como os
+  boletins da Secretaria Municipal de Saúde. A principal contribuição é uma base
+  integrada e reprodutível que permite analisar o fenômeno ao longo do tempo e no
+  território, evidenciando desigualdades intraurbanas.
+\end{resumo}
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+A gravidez na adolescência é reconhecida pela Organização Mundial da Saúde como um
+problema de saúde pública, por associar-se a maiores riscos para a mãe e o
+recém-nascido e a condições sociais como baixa escolaridade e baixa
+renda~\cite{who2024}. No Brasil, cada nascimento é registrado no Sistema de
+Informações sobre Nascidos Vivos (SINASC), mantido pelo Ministério da
+Saúde~\cite{sinasc}, que reúne variáveis da mãe, da gestação e do parto. Esses
+microdados são o ponto de partida deste trabalho, que se situa na área de bancos
+de dados aplicados ao domínio da saúde pública.
+
+Em Porto Alegre, a proporção de nascidos vivos de mães de 10 a 19 anos vem caindo:
+de 11,83\% em 2017 para 5,96\% em 2024, segundo o cálculo feito a partir dos
+próprios microdados, resultado coerente com os 6,41\% de 2023 publicados pela
+Secretaria Municipal de Saúde (SMS)~\cite{boletimsms}. Esse valor médio, porém, diz
+pouco sobre onde o fenômeno se concentra. Uma política pública precisa saber em
+quais bairros a proporção é mais alta e como ela se relaciona com a renda, a
+escolaridade e as condições de moradia de cada território --- informação que o
+número da cidade, sozinho, não oferece.
+
+O problema prático que motiva o trabalho é que essa análise, hoje, é difícil de
+fazer. Os microdados do SINASC são distribuídos em arquivos anuais compactados
+(\texttt{.dbc}), sem estrutura de consulta; os indicadores sociais vêm do Censo
+2022 do IBGE~\cite{censo2022}, em dezenas de arquivos por tema; e os limites
+territoriais vêm de mapas da prefeitura, em outro formato ainda. Como exemplo,
+cruzar a proporção de mães adolescentes de um bairro com a renda mediana daquele
+mesmo bairro exigiria abrir manualmente arquivos \texttt{.dbc}, planilhas do Censo
+e \emph{shapefiles}, cada um com sua própria chave e codificação, e conciliá-los à
+mão a cada consulta. Organizar essas fontes num banco de dados relacional, com o
+território modelado explicitamente, transforma esse esforço repetido numa consulta
+SQL.
+
+O trabalho é adequado ao contexto de uma disciplina de projeto de banco de dados,
+porque exige justamente suas etapas centrais: modelagem conceitual e lógica,
+normalização, definição de chaves e integridade referencial, carga de dados (ETL)
+e consultas SQL sobre um volume real de registros. Ele é desenvolvido em conjunto
+com uma atividade de extensão, o grupo de Indicadores (GAT05) do PET-Saúde Digital,
+o que dá ao resultado uma aplicação concreta.
+
+O objetivo é projetar e implementar um banco de dados relacional e geográfico que
+integre os microdados do SINASC a indicadores sociais por território, permitindo
+analisar a evolução da gravidez na adolescência em Porto Alegre entre 2017 e 2024
+e sua relação com as condições sociais de cada bairro e região da cidade. Como
+objetivos específicos, o trabalho: (i) extrai, limpa e padroniza os nascimentos do
+SINASC; (ii) integra os indicadores sociais do Censo 2022 numa dimensão
+territorial hierárquica (bairro~$\rightarrow$~Região do Orçamento Participativo);
+(iii) elabora o modelo conceitual e o modelo lógico normalizado até a 3ª forma
+normal; e (iv) define, em \emph{views} SQL, os indicadores que descrevem o
+fenômeno no tempo e no território.
+
+As tecnologias usadas refletem essas necessidades: o SGBD PostgreSQL com a
+extensão espacial PostGIS~\cite{postgis}, para guardar os dados e as geometrias dos
+bairros; o Docker, para padronizar o ambiente entre os integrantes; a linguagem
+Python, com as bibliotecas \emph{pandas} e \emph{geopandas}, para o ETL; e o Power
+BI, para a visualização dos indicadores a partir das \emph{views} do banco.
+
+A contribuição do trabalho é dupla. Do ponto de vista técnico, ele mostra como
+integrar fontes heterogêneas --- microdados de saúde, agregados censitários e mapas
+--- num único banco relacional e espacial, reprodutível por um só comando. Do ponto
+de vista social, ele produz uma base que subsidia a análise das desigualdades
+intraurbanas da gravidez na adolescência, de interesse direto para a gestão da
+saúde no município.
+
+O restante do texto está organizado assim. A Seção~\ref{sec:base} descreve a base
+de dados, suas fontes, o dicionário de dados e o modelo. A Seção~\ref{sec:ambiente}
+apresenta o ambiente de desenvolvimento. A Seção~\ref{sec:metodologia} detalha a
+metodologia, da coleta ao tratamento dos dados. A Seção~\ref{sec:funcionalidades}
+descreve as funcionalidades, ou seja, as consultas e visualizações previstas. A
+Seção~\ref{sec:cronograma} traz o cronograma e a divisão de tarefas, e a
+Seção~\ref{sec:consideracoes} conclui com as considerações finais.
+
+% =====================================================================
+\section{Descrição Detalhada da Base de Dados}
+\label{sec:base}
+% =====================================================================
+
+\subsection{Domínio e fontes}
+
+O banco descreve os nascidos vivos de mães residentes em Porto Alegre entre 2017 e
+2024 e as condições sociais do território onde elas moram. A unidade de informação
+é o nascido vivo: cada linha da tabela central corresponde a um nascimento, com os
+dados da mãe, da gestação e do parto. Uma decisão importante de modelagem é que a
+mãe não é uma entidade própria, porque o SINASC não a identifica; seus dados são
+atributos do nascimento. O território é organizado em dois níveis: o bairro e a
+Região do Orçamento Participativo (OP), que agrupa bairros. O bairro é o nível em
+que todas as fontes se encontram.
+
+Quatro fontes, todas públicas, alimentam o banco (Tabela~\ref{tab:fontes}). O
+SINASC fornece os nascimentos; o Censo 2022 do IBGE, os indicadores sociais por
+bairro; o ObservaPOA, os mapas oficiais dos bairros e das regiões do OP; e o
+Cadastro Nacional de Estabelecimentos de Saúde (CNES), os estabelecimentos onde os
+partos ocorreram.
+
+\begin{table}[ht]
+\centering
+\caption{Fontes de dados do banco}
+\label{tab:fontes}
+\footnotesize
+\begin{tabular}{p{3.0cm} p{7.6cm} p{2.8cm}}
+\hline
+\textbf{Fonte} & \textbf{O que fornece} & \textbf{Formato} \\
+\hline
+SINASC (DATASUS) & Microdados de nascidos vivos, 2017--2024 & Arquivos \texttt{.dbc} \\
+Censo 2022 (IBGE) & População, mulheres de 15--19 anos, renda, alfabetização, favelas e entorno, por bairro & Planilhas \texttt{.csv} \\
+ObservaPOA & Mapas dos 94 bairros e das 17 regiões do OP & \emph{Shapefiles} \\
+CNES (DATASUS) & Estabelecimentos de saúde & Base completa \texttt{.csv} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Modelo conceitual}
+
+A Figura~\ref{fig:der} apresenta o modelo conceitual (DER), na notação de
+Heuser~\cite{heuser}, usada na disciplina. Nela, o retângulo é uma entidade, o
+losango é um relacionamento e o círculo é um atributo, com o círculo cheio marcando
+o identificador. A cardinalidade $(m\acute{\imath}n,m\acute{a}x)$ fica junto da
+entidade e indica quantas ocorrências dela se ligam a uma ocorrência da outra
+ponta. O \emph{Nascimento} é o centro do modelo: ele se liga a um \emph{Bairro}
+(onde a mãe reside), a um \emph{Estabelecimento} (onde ocorreu o parto) e aos
+domínios que descrevem escolaridade, raça/cor e tipo de parto. O \emph{Bairro} se
+liga a uma \emph{Região do OP} e, pela relação com a \emph{Variável do Censo},
+guarda os indicadores sociais.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/der_conceitual.png}
+\caption{Diagrama entidade-relacionamento (modelo conceitual), na notação de Heuser.}
+\label{fig:der}
+\end{figure}
+
+\subsection{Modelo lógico e dicionário de dados}
+
+O modelo lógico, implementado em PostgreSQL, está normalizado até a 3ª forma normal
+e tem dez tabelas: \texttt{regiao\_op} e \texttt{bairro} (território);
+\texttt{nascimento} (SINASC); \texttt{escolaridade\_mae}, \texttt{raca\_cor},
+\texttt{tipo\_parto}, \texttt{faixa\_etaria} e \texttt{faixa\_consultas}
+(domínios); \texttt{variavel\_censo} e \texttt{censo\_bairro} (Censo 2022); e
+\texttt{estabelecimento} (CNES). A integridade é garantida por nove chaves
+estrangeiras e por restrições \texttt{CHECK} que reproduzem as regras de limpeza
+dos dados (por exemplo, idade da mãe entre 1 e 65 anos).
+
+A Tabela~\ref{tab:dicionario} traz o dicionário da tabela \texttt{nascimento}, a
+principal do banco. Como exemplo, um registro pode descrever um nascimento de
+2023-05-10, de mãe de 17 anos, com escolaridade de nível médio, seis consultas de
+pré-natal e parto vaginal. Os códigos de ignorado do SINASC (em geral o 9) viram
+valores nulos na carga, de modo que a ausência de informação fica explícita, e não
+confundida com um código.
+
+\begin{table}[ht]
+\centering
+\caption{Dicionário de dados da tabela \texttt{nascimento}}
+\label{tab:dicionario}
+\footnotesize
+\begin{tabular}{p{4.0cm} p{1.6cm} p{7.6cm}}
+\hline
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Descrição (origem no SINASC)} \\
+\hline
+\texttt{id\_nascimento} & inteiro & Chave primária, gerada pelo banco \\
+\texttt{data\_nascimento} & data & Data do nascimento (\texttt{DTNASC}) \\
+\texttt{ano} & inteiro & Ano, derivado da data (coluna gerada) \\
+\texttt{contador} & inteiro & Identificador do registro no ano (\texttt{CONTADOR}) \\
+\texttt{id\_bairro} & inteiro & Bairro de residência da mãe (FK); 0 = ``Não informado'' \\
+\texttt{idade\_mae} & inteiro & Idade da mãe (\texttt{IDADEMAE}) \\
+\texttt{cod\_escolaridade} & inteiro & Escolaridade da mãe (FK, \texttt{ESCMAE2010}) \\
+\texttt{serie\_escolar\_mae} & inteiro & Série concluída (\texttt{SERIESCMAE}) \\
+\texttt{cod\_raca\_cor} & inteiro & Raça/cor da mãe (FK, \texttt{RACACORMAE}) \\
+\texttt{consultas\_prenatal} & inteiro & Número de consultas de pré-natal (\texttt{CONSPRENAT}) \\
+\texttt{semanas\_gestacao} & inteiro & Semanas de gestação (\texttt{SEMAGESTAC}) \\
+\texttt{peso\_g} & inteiro & Peso ao nascer, em gramas (\texttt{PESO}) \\
+\texttt{cod\_tipo\_parto} & inteiro & Tipo de parto (FK, \texttt{PARTO}) \\
+\texttt{cnes\_estabelecimento} & texto(7) & Estabelecimento do parto (FK, \texttt{CODESTAB}) \\
+\hline
+\end{tabular}
+\end{table}
+
+Os indicadores do Censo ficam em formato longo: a tabela \texttt{censo\_bairro}
+guarda uma linha por bairro e variável (bairro, código da variável, valor), e a
+tabela \texttt{variavel\_censo} descreve cada variável (código, tema e descrição,
+vindos do dicionário do IBGE). Esse formato aceita qualquer indicador novo sem
+mudar a estrutura. Por exemplo, o bairro Serraria tem 70,3\% da população em
+favelas, o maior percentual da cidade, enquanto a renda mediana do responsável
+varia de R\$~1.212 a R\$~15.000 entre os bairros. As medianas são sempre as
+publicadas pelo IBGE por bairro, nunca agregadas de setores, porque medianas não se
+somam.
+
+\subsection{Volume de dados}
+
+O banco reúne 122.621 nascimentos, dos 12.850 de 2024 aos 18.490 de 2017 por ano
+(Tabela~\ref{tab:volume}). O território tem as 17 regiões do OP e 95 bairros --- os
+94 oficiais mais o registro ``Não informado'', para onde vão os nascimentos sem
+bairro válido. O Censo contribui com 3.512 variáveis e 330.128 valores (uma por
+bairro e variável), e o CNES, com 157 estabelecimentos.
+
+\begin{table}[ht]
+\centering
+\caption{Volume de dados por tabela}
+\label{tab:volume}
+\footnotesize
+\begin{tabular}{p{5.0cm} r p{6.0cm}}
+\hline
+\textbf{Tabela} & \textbf{Linhas} & \textbf{Fonte} \\
+\hline
+\texttt{nascimento} & 122.621 & SINASC \\
+\texttt{censo\_bairro} & 330.128 & Censo 2022 \\
+\texttt{variavel\_censo} & 3.512 & Dicionários do IBGE \\
+\texttt{estabelecimento} & 157 & CNES \\
+\texttt{bairro} & 95 & ObservaPOA / IBGE \\
+\texttt{regiao\_op} & 17 & ObservaPOA \\
+Domínios e faixas & 21 & Dicionário do SINASC \\
+\hline
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Ambiente de Desenvolvimento}
+\label{sec:ambiente}
+% =====================================================================
+
+A Tabela~\ref{tab:stack} resume as ferramentas usadas em cada camada do projeto.
+Um princípio orientou todas as escolhas: como os integrantes trabalham em sistemas
+operacionais diferentes --- dois em Linux e um em Windows ---, o ambiente precisa
+ser reprodutível e independente da máquina.
+
+\begin{table}[ht]
+\centering
+\caption{Ferramentas por camada}
+\label{tab:stack}
+\footnotesize
+\begin{tabular}{p{3.2cm} p{5.0cm} p{5.2cm}}
+\hline
+\textbf{Camada} & \textbf{Ferramenta} & \textbf{Papel} \\
+\hline
+Armazenamento & PostgreSQL 18 + PostGIS 3.6 & SGBD relacional com suporte a geometrias \\
+Ambiente & Docker Compose & Padroniza o banco entre os sistemas operacionais \\
+ETL & Python 3.13 (gerenciado com \emph{uv}) & Extração, limpeza e carga dos dados \\
+Bibliotecas & \emph{pandas}, \emph{geopandas}, \emph{pyreaddbc}, \emph{dbfread}, \emph{psycopg}~3, SQLAlchemy & Leitura dos arquivos, manipulação de tabelas e geometrias, acesso ao banco \\
+Testes & \emph{pytest} & Testes automatizados do ETL e das \emph{views} \\
+Visualização & Power BI & Painéis a partir das \emph{views} SQL \\
+Versionamento & Git & Controle de versão do código e da documentação \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Equipamentos e padronização}
+
+O desenvolvimento ocorre em computadores pessoais com sistemas operacionais
+distintos: o líder usa Arch Linux, e outro integrante usa Windows com o Docker
+Desktop. Para que o banco se comporte igual em todas as máquinas, o PostgreSQL com
+PostGIS roda em um contêiner Docker, definido por um arquivo \texttt{docker-com\-pose}
+com a imagem em versão fixa~\cite{docker}. Subir o ambiente é um só comando, e
+derrubá-lo e recriá-lo reconstrói o banco do zero, com o mesmo esquema e os mesmos
+dados. O código do ETL é escrito de forma multiplataforma, com os caminhos de
+arquivo montados por biblioteca, sem depender de comandos específicos de um sistema
+operacional.
+
+\subsection{Armazenamento: PostgreSQL e PostGIS}
+
+O SGBD escolhido é o PostgreSQL~\cite{postgresql}, com a extensão
+PostGIS~\cite{postgis}. O PostgreSQL atende às necessidades relacionais do projeto
+--- chaves estrangeiras, restrições de integridade e consultas com junções e
+agregações --- e é gratuito e de código aberto. O PostGIS é essencial porque os
+bairros e as regiões do OP têm geometria: ele permite guardar os polígonos, fazer a
+junção espacial que liga cada bairro à sua região e converter os mapas para um
+sistema de coordenadas métrico. Toda a lógica dos indicadores fica no banco, em
+\emph{views} SQL, e não na camada de visualização.
+
+\subsection{Linguagem e bibliotecas do ETL}
+
+O processo de extração, limpeza e carga é escrito em Python, cujas dependências são
+gerenciadas pela ferramenta \emph{uv}, que fixa as versões e garante que todos
+instalem exatamente o mesmo conjunto. A biblioteca \emph{pandas} manipula as
+tabelas, e a \emph{geopandas} lê os \emph{shapefiles} e trata as geometrias. Os
+arquivos \texttt{.dbc} do DATASUS, um formato compactado próprio, são lidos com
+\emph{pyreaddbc} e \emph{dbfread}. O acesso ao banco usa o driver \emph{psycopg}~3
+com SQLAlchemy. Os testes automatizados, em \emph{pytest}, protegem as funções de
+transformação, a criação do esquema e o cálculo dos indicadores nas \emph{views}.
+
+\subsection{Justificativa das escolhas}
+
+As escolhas priorizam dados abertos, reprodutibilidade e colaboração. O PostgreSQL
+com PostGIS é a opção livre mais consolidada para dados relacionais com componente
+geográfico, o que o projeto exige. O Docker elimina as diferenças entre os sistemas
+operacionais dos integrantes. O Python concentra a comunidade de ferramentas de
+dados (como \emph{pandas} e \emph{geopandas}) e lê os formatos do DATASUS, do IBGE e
+da prefeitura. O Power BI foi mantido para a visualização porque o integrante que a
+conduz já o domina, e, como ele consome as \emph{views} do banco, a lógica dos
+indicadores permanece no PostgreSQL, e não na ferramenta de visualização.
+
+% =====================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+% =====================================================================
+
+\subsection{Desenho do trabalho}
+
+O trabalho é desenhado em torno de um banco de dados relacional e geográfico que
+tem o bairro como elo entre as fontes. O desenvolvimento segue a sequência clássica
+de projeto de banco de dados: a partir da exploração das fontes, elabora-se o modelo
+conceitual (DER), dele deriva-se o modelo lógico normalizado, que é implementado no
+PostgreSQL; em seguida, um processo de ETL carrega os dados brutos no banco, e, por
+fim, definem-se as \emph{views} que calculam os indicadores. A regra geral é que o
+dado bruto é imutável: os scripts leem de uma pasta de dados brutos e nunca a
+alteram.
+
+\subsection{Coleta de dados}
+
+Toda a coleta é automatizada por scripts, para ser reprodutível e documentada. Os
+microdados do SINASC e a base do CNES~\cite{cnes} são baixados do servidor de
+arquivos do DATASUS; os agregados do Censo 2022, do servidor do IBGE; e os mapas dos
+bairros e das regiões do OP, do ObservaPOA~\cite{observapoa}. Cada arquivo baixado
+tem sua origem e sua soma de
+verificação registradas, de modo que se sabe exatamente de onde veio e se foi
+alterado. O recorte adotado carrega todos os nascidos vivos de mães residentes em
+Porto Alegre, de qualquer idade: a faixa etária é filtro das análises, e não corte
+da carga, porque o total de nascimentos é o denominador do indicador principal.
+
+Uma limitação de coleta orienta parte do cronograma: os arquivos públicos do SINASC
+não trazem o bairro de residência da mãe, apenas o município. Por isso, os
+nascimentos estão temporariamente associados ao registro ``Não informado'', e as
+análises por bairro e por região do OP dependem da obtenção dos microdados com
+bairro, solicitada à Secretaria Municipal de Saúde por meio da atividade de
+extensão. O modelo já está preparado para recebê-los, pois o bairro é, desde o
+início, o nível de integração entre as fontes.
+
+\subsection{Tratamento dos dados}
+
+O tratamento transforma os dados brutos em registros consistentes, sempre com o
+motivo de cada regra documentado. As principais regras são:
+
+\begin{itemize}
+  \item \textbf{Códigos de ignorado viram nulo.} No SINASC, códigos como o 9
+  (ignorado) e os campos vazios são convertidos em valores nulos, conferidos com o
+  dicionário oficial. Assim, a ausência de informação não é confundida com um
+  código válido.
+  \item \textbf{Normalização de nomes de bairro.} Cada fonte escreve o nome do
+  bairro de um jeito (acentos, maiúsculas, abreviações). Uma função de normalização
+  gera uma chave de comparação que faz os 94 nomes casarem entre o SINASC, o Censo e
+  os mapas, já que os códigos das fontes são incompatíveis.
+  \item \textbf{Território.} Cada bairro é atribuído à região do OP onde está a
+  maior parte de sua área, por junção espacial dos mapas. As geometrias, que vêm no
+  sistema TM-POA, são convertidas para SIRGAS 2000 / UTM 22S (EPSG:31982), métrico e
+  reconhecido pelo PostGIS.
+  \item \textbf{Censo.} Valores suprimidos pelo IBGE viram nulos, nunca zero. A
+  população em favelas de cada bairro é obtida somando a população dos setores
+  censitários marcados como favela, operação válida porque contagens de pessoas
+  podem ser somadas, ao contrário de medianas.
+\end{itemize}
+
+\subsection{Etapas de desenvolvimento}
+
+O desenvolvimento passou por seis etapas, da exploração das fontes à visualização,
+encadeadas como mostra a Figura~\ref{fig:fluxo}. A validação (o ``Bloco 0'') veio
+antes da modelagem, para confirmar que as fontes sustentavam o projeto; só então o
+modelo foi fixado, implementado e carregado. Todo o banco é reconstruído do zero por
+um único comando, que aplica o esquema, executa as cargas na ordem correta e cria as
+\emph{views}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  box/.style={rectangle, draw, rounded corners, align=center,
+              text width=11cm, inner sep=5pt, fill=black!5, font=\footnotesize},
+  seta/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (fonte) {Dado bruto: SINASC, Censo 2022, ObservaPOA, CNES};
+\node[box, below=of fonte] (valid) {Validação (Bloco 0): completude, códigos e conferência com fontes oficiais};
+\node[box, below=of valid] (model) {Modelagem: DER conceitual $\rightarrow$ modelo lógico (3FN) $\rightarrow$ DDL};
+\node[box, below=of model] (extr) {Extração: leitura de \texttt{.dbc}, \texttt{.csv} e \emph{shapefiles} (Python)};
+\node[box, below=of extr] (transf) {Transformação: códigos de ignorado $\rightarrow$ nulo; normalização de nomes; geometrias $\rightarrow$ EPSG:31982};
+\node[box, below=of transf] (carga) {Carga no PostgreSQL + PostGIS};
+\node[box, below=of carga] (views) {\emph{Views} SQL: cálculo dos indicadores};
+\node[box, below=of views] (viz) {Visualização dos indicadores (Power BI)};
+\draw[seta] (fonte) -- (valid);
+\draw[seta] (valid) -- (model);
+\draw[seta] (model) -- (extr);
+\draw[seta] (extr) -- (transf);
+\draw[seta] (transf) -- (carga);
+\draw[seta] (carga) -- (views);
+\draw[seta] (views) -- (viz);
+\end{tikzpicture}
+\caption{Fluxograma das etapas de desenvolvimento, da coleta à visualização.}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Avaliação e testes}
+
+A corretude do banco é verificada de duas formas. A primeira é uma suíte de testes
+automatizados (\emph{pytest}) que protege as funções de transformação, a criação do
+esquema e o cálculo dos indicadores nas \emph{views}, comparando cada indicador com
+um caso calculado à mão. A segunda são conferências contra referências externas e
+contra os próprios arquivos brutos: o total de nascimentos de cada ano bate com os
+arquivos do DATASUS; o total de 2021 (14.153) corresponde aos 14.149 informados pela
+SMS (diferença de 0,03\%); e o total e a proporção de 2023 (13.663 nascimentos e
+6,41\% de mães de 10--19 anos) coincidem com o boletim da SMS~\cite{boletimsms}.
+Verifica-se ainda que o processo é idempotente --- duas reconstruções seguidas
+produzem exatamente o mesmo banco --- e que não há chaves estrangeiras órfãs.
+
+% =====================================================================
+\section{Funcionalidades}
+\label{sec:funcionalidades}
+% =====================================================================
+
+As funcionalidades do banco são implementadas como \emph{views} SQL, que concentram
+toda a lógica dos indicadores e são consumidas pela camada de visualização. Elas se
+dividem em básicas, que respondem diretamente a uma pergunta sobre a cidade, e
+avançadas, que cruzam a dimensão temporal ou territorial com os eixos sociais. A
+Tabela~\ref{tab:funcs} resume cada funcionalidade, seu tipo e sua situação; as que
+dependem do bairro de cada nascimento aguardam os microdados solicitados à SMS
+(Seção~\ref{sec:metodologia}).
+
+\begin{table}[ht]
+\centering
+\caption{Funcionalidades do banco}
+\label{tab:funcs}
+\footnotesize
+\begin{tabular}{p{5.6cm} p{2.4cm} p{5.2cm}}
+\hline
+\textbf{Funcionalidade} & \textbf{Tipo} & \textbf{Situação} \\
+\hline
+Proporção de nascidos vivos de mães de 10--19 anos, por ano & Consulta & Pronta (2017--2024) \\
+Taxa de fecundidade adolescente (15--19), triênio 2021--2023 & Consulta & Pronta \\
+Atraso escolar das mães de 10--19 anos, por ano & Consulta & Pronta \\
+Eixos sociais por bairro (renda, alfabetização, favelas, entorno) & Consulta & Pronta \\
+Série temporal da proporção por Região do OP & Análise & Prevista (depende do bairro) \\
+Distribuição por bairro e correlação com os eixos sociais & Análise & Prevista (depende do bairro) \\
+Painéis (mapas e séries) no Power BI & Visualização & Prevista \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Funcionalidades básicas}
+
+As funcionalidades básicas são consultas que calculam, direto sobre os dados já
+carregados, os indicadores da cidade:
+
+\begin{itemize}
+  \item \textbf{Proporção de mães adolescentes por ano.} Calcula, para cada ano de
+  2017 a 2024, a proporção de nascidos vivos de mães de 10--19 anos sobre o total ---
+  o indicador principal do trabalho. Resultado: a proporção cai de 11,83\% (2017)
+  para 5,96\% (2024).
+  \item \textbf{Taxa de fecundidade adolescente.} Calcula a taxa de fecundidade das
+  jovens de 15--19 anos no triênio 2021--2023, dividindo a média anual de nascidos
+  vivos dessa faixa pela população de mulheres de 15--19 do Censo 2022. Resultado:
+  25,59 por mil.
+  \item \textbf{Atraso escolar das mães adolescentes.} Calcula, por ano, a proporção
+  de mães de 10--19 anos em atraso escolar, pelo critério de distorção
+  idade-série do INEP. Resultado: o atraso cai de 67,39\% (2017) para 51,11\% (2024).
+  \item \textbf{Eixos sociais por bairro.} Reúne, para cada bairro, a renda média e
+  mediana do responsável, a alfabetização de 15 anos ou mais, a população em favelas
+  e as condições do entorno, a partir do Censo 2022.
+\end{itemize}
+
+\subsection{Funcionalidades avançadas}
+
+As funcionalidades avançadas combinam várias contagens e junções para responder às
+perguntas centrais do trabalho, e dependem da associação de cada nascimento ao seu
+bairro:
+
+\begin{itemize}
+  \item \textbf{Série temporal por Região do OP.} Descreve a evolução da proporção
+  de mães adolescentes em cada uma das 17 regiões ao longo do período, revelando se o
+  fenômeno cai de forma homogênea ou concentra-se em certas regiões.
+  \item \textbf{Distribuição e correlação por bairro.} No triênio 2021--2023 somado,
+  compara a proporção (e a taxa) de cada bairro com seus eixos sociais --- renda,
+  escolaridade, favelas e entorno ---, medindo a correlação entre a gravidez na
+  adolescência e as condições do território.
+\end{itemize}
+
+\subsection{Visualizações}
+
+As visualizações são construídas no Power BI a partir das \emph{views}, sem lógica
+de cálculo própria. Estão previstos mapas coropléticos por bairro e por região do
+OP, séries temporais da proporção e gráficos de dispersão que relacionam o indicador
+aos eixos sociais. Uma mesma visualização pode reunir várias análises: um mapa que
+colore cada bairro pela proporção de mães adolescentes já embute a contagem dos
+nascimentos, a junção com o território e o cálculo do indicador, e pode ainda
+sobrepor a renda do bairro --- o que ilustra que a complexidade das funcionalidades
+cresce da consulta para a análise e desta para a visualização.
+
+% =====================================================================
+\section{Cronograma}
+\label{sec:cronograma}
+% =====================================================================
+
+A Tabela~\ref{tab:cronograma} apresenta as etapas do trabalho e sua situação. A
+maior parte do projeto --- da validação das fontes às \emph{views} dos indicadores da
+cidade --- já está concluída. O que falta depende, sobretudo, da obtenção do bairro
+de residência de cada nascimento, solicitada à SMS por meio da atividade de extensão.
+
+\begin{table}[ht]
+\centering
+\caption{Cronograma e situação das etapas}
+\label{tab:cronograma}
+\footnotesize
+\begin{tabular}{p{8.2cm} p{3.2cm} p{2.4cm}}
+\hline
+\textbf{Etapa} & \textbf{Período} & \textbf{Situação} \\
+\hline
+Validação das fontes (Bloco 0) & out/2026 & Concluída \\
+Modelagem (DER conceitual e lógico, 3FN) & out/2026 & Concluída \\
+Implementação do esquema (DDL) & out/2026 & Concluída \\
+ETL: território, SINASC, Censo e CNES & out/2026 & Concluída \\
+\emph{Views} dos indicadores da cidade & out/2026 & Concluída \\
+Redação e entrega deste artigo & out/2026 & Em andamento \\
+Obtenção do bairro (SMS, via extensão) & a definir & Pendente \\
+Análises por bairro e por Região do OP & após a SMS & A fazer \\
+Visualização no Power BI & nov/2026 & A fazer \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{O que já foi feito}
+
+Estão concluídas a validação das fontes, a modelagem conceitual e lógica, a
+implementação do esquema no PostgreSQL, a carga de todos os dados (território,
+nascimentos, Censo e estabelecimentos) e as \emph{views} que calculam os indicadores
+no nível da cidade, já conferidas contra as referências oficiais.
+
+\subsection{O que falta}
+
+Falta associar cada nascimento ao seu bairro, o que habilita as análises por bairro
+e por Região do OP (as funcionalidades avançadas da Seção~\ref{sec:funcionalidades}),
+e construir os painéis de visualização no Power BI. Enquanto o dado da SMS não chega,
+o trabalho segue nas frentes que não dependem dele.
+
+\subsection{Divisão de tarefas}
+
+O trabalho é conduzido pelos três integrantes, com Pedro Evaldt na coordenação e nas
+decisões de escopo e de modelo, além do contato com a SMS pela atividade de extensão
+(GAT05 do PET-Saúde Digital). A modelagem, o ETL e a validação são discutidos e
+revisados em conjunto, e a construção dos painéis de visualização no Power BI fica a
+cargo do integrante que trabalha em ambiente Windows. A documentação do projeto é
+mantida continuamente, de modo que todos acompanham as decisões tomadas.
+
+% =====================================================================
+\section{Considerações Finais}
+\label{sec:consideracoes}
+% =====================================================================
+
+Este trabalho projetou e implementou um banco de dados relacional e geográfico que
+integra os microdados do SINASC a indicadores sociais do Censo 2022, tendo o bairro
+como nível de integração, para estudar a gravidez na adolescência em Porto Alegre
+entre 2017 e 2024. A base já permite acompanhar a queda do indicador principal na
+cidade --- de 11,83\% em 2017 para 5,96\% em 2024 --- e está pronta para as análises
+territoriais assim que os microdados com bairro forem obtidos junto à SMS.
+
+Espera-se, com o projeto, consolidar na prática todo o ciclo de um banco de dados:
+explorar e validar fontes reais, modelar o domínio em nível conceitual e lógico,
+normalizar o esquema, implementá-lo, carregar os dados por um processo de ETL e
+escrever consultas que respondam a perguntas concretas. Entre as habilidades
+desenvolvidas estão a modelagem de dados e a normalização, o uso de SQL para
+indicadores, o tratamento de dados reais e incompletos, o trabalho com dados
+geográficos no PostGIS e a organização de um ambiente reprodutível e colaborativo com
+Docker e controle de versão.
+
+A contribuição do trabalho é de duas naturezas. Para a computação, ele é um exemplo
+de integração de fontes heterogêneas --- microdados de saúde, agregados censitários e
+mapas --- em um único banco relacional e espacial, com as decisões de modelagem e
+tratamento documentadas e o resultado reconstruível por um só comando. Do ponto de
+vista social, ele produz uma base que permite enxergar as desigualdades intraurbanas
+da gravidez na adolescência, de interesse direto para a gestão da saúde no município,
+no contexto da atividade de extensão em que o projeto se insere.
+
+Como trabalho futuro, a continuidade natural é concluir a associação dos nascimentos
+aos bairros e, com ela, as análises por bairro e por Região do OP e os painéis de
+visualização, além de abrir caminho para incorporar novos anos e novos indicadores,
+que o modelo já comporta sem alterações estruturais.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{who2024}
+World Health Organization (2024).
+\newblock \emph{Adolescent pregnancy}. Fact sheet. Genebra: WHO.
+\newblock Disponível em:
+\url{https://www.who.int/news-room/fact-sheets/detail/adolescent-pregnancy}.
+
+\bibitem{sinasc}
+Brasil, Ministério da Saúde (2024).
+\newblock \emph{Sistema de Informações sobre Nascidos Vivos (SINASC)}. DATASUS.
+\newblock Disponível em: \url{https://datasus.saude.gov.br/nascidos-vivos-desde-1994-sinasc}.
+
+\bibitem{boletimsms}
+Porto Alegre, Secretaria Municipal de Saúde (2025).
+\newblock \emph{Boletim Epidemiológico de Nascidos Vivos}. Porto Alegre.
+
+\bibitem{censo2022}
+Instituto Brasileiro de Geografia e Estatística --- IBGE (2023).
+\newblock \emph{Censo Demográfico 2022: Agregados por Setores Censitários}.
+\newblock Disponível em: \url{https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-2022.html}.
+
+\bibitem{postgis}
+PostGIS Project (2024).
+\newblock \emph{PostGIS --- Spatial and Geographic Objects for PostgreSQL}.
+\newblock Disponível em: \url{https://postgis.net/}.
+
+\bibitem{heuser}
+Heuser, C. A. (2009).
+\newblock \emph{Projeto de Banco de Dados}. 6. ed. Porto Alegre: Bookman.
+
+\bibitem{observapoa}
+Porto Alegre, Prefeitura Municipal (2024).
+\newblock \emph{ObservaPOA --- Observatório da Cidade de Porto Alegre: mapas}.
+\newblock Disponível em: \url{https://prefeitura.poa.br/smpae/observapoa}.
+
+\bibitem{cnes}
+Brasil, Ministério da Saúde (2024).
+\newblock \emph{Cadastro Nacional de Estabelecimentos de Saúde (CNES)}. DATASUS.
+\newblock Disponível em: \url{https://cnes.datasus.gov.br/}.
+
+\bibitem{postgresql}
+PostgreSQL Global Development Group (2024).
+\newblock \emph{PostgreSQL Documentation}.
+\newblock Disponível em: \url{https://www.postgresql.org/docs/}.
+
+\bibitem{docker}
+Docker Inc. (2024).
+\newblock \emph{Docker Documentation}.
+\newblock Disponível em: \url{https://docs.docker.com/}.
+
+\end{thebibliography}
+
+\end{document}
