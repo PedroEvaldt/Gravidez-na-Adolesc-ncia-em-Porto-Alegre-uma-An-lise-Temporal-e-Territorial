@@ -1,12 +1,12 @@
 -- Nascimento com os valores derivados, que não são gravados na tabela (decisoes.md,
 -- 2026-10-18 e 2026-10-19): faixa etária, faixa de consultas e atraso escolar.
--- É a base das views de indicadores.
+-- É a base das views de indicadores. Traz o RS inteiro: as views de POA filtram o município.
 CREATE OR REPLACE VIEW vw_nascimento AS
 SELECT
     n.id_nascimento,
     n.ano,
     n.data_nascimento,
-    n.id_bairro,
+    n.cod_municipio,
     n.idade_mae,
     fe.id_faixa_etaria,
     fe.rotulo AS faixa_etaria,

@@ -1,6 +1,8 @@
 """Etapa 37: os estabelecimentos citados pelos nascimentos (CODESTAB) estão na base do CNES?
 
 Precisa do banco carregado (etl.reconstruir), de onde vêm os códigos citados e os bairros.
+Desde a opção F (2026-11-23), o banco tem o RS inteiro; o script olha só os nascimentos de POA,
+como na etapa 37. Os números do RS inteiro estão em dados.md (etapa 43).
 
     uv run python -m etl.validacao.explorar_cnes
 """
@@ -43,9 +45,9 @@ def main(zip_base: Path) -> None:
     with engine.connect() as conexao:
         citados = pd.read_sql(text("""
             SELECT cnes_estabelecimento AS cnes, count(*) AS nascimentos, min(ano) AS de, max(ano) AS ate
-            FROM nascimento WHERE cnes_estabelecimento IS NOT NULL GROUP BY 1
+            FROM nascimento WHERE cnes_estabelecimento IS NOT NULL AND cod_municipio = '4314902' GROUP BY 1
         """), conexao)
-    bairros = gpd.read_postgis("SELECT id_bairro, nome, geom FROM bairro WHERE id_bairro <> 0", engine)
+    bairros = gpd.read_postgis("SELECT id_bairro, nome, geom FROM bairro", engine)
 
     estab = ler_estabelecimentos(zip_base)
     print(f"estabelecimentos na base: {len(estab)} | CO_CNES repetidos: {estab['CO_CNES'].duplicated().sum()}")

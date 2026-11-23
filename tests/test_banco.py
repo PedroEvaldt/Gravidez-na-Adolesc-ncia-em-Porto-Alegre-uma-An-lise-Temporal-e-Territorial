@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import text
 
 from etl.banco import recriar_banco, url_banco
+from tests.apoio import gravar_territorio
 
 
 def test_url_usa_variaveis_do_ambiente(monkeypatch):
@@ -40,8 +41,12 @@ def test_postgis_instalado(engine):
 def test_recriar_banco_volta_ao_esquema_vazio(banco_carga):
     """Protege a reconstrução da etapa 29: o banco volta só com o esquema e os valores fixos."""
     with banco_carga.begin() as conexao:
-        conexao.execute(text("INSERT INTO nascimento (data_nascimento, contador) VALUES ('2021-01-01', 1)"))
+        gravar_territorio(conexao)
+        conexao.execute(text(
+            "INSERT INTO nascimento (data_nascimento, contador, cod_municipio) VALUES ('2021-01-01', 1, '4314902')"
+        ))
     recriar_banco(banco_carga)
     with banco_carga.connect() as conexao:
         assert conexao.execute(text("SELECT count(*) FROM nascimento")).scalar() == 0
-        assert conexao.execute(text("SELECT nome FROM bairro")).scalars().all() == ["Não informado"]
+        assert conexao.execute(text("SELECT count(*) FROM municipio")).scalar() == 0
+        assert conexao.execute(text("SELECT count(*) FROM faixa_etaria")).scalar() == 4  # os valores fixos voltam

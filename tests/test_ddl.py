@@ -4,20 +4,15 @@ import pytest
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from tests.apoio import BAIRRO, CANOAS, POA, QUADRADO, REGIAO_OP, TERRITORIO
+
 pytestmark = pytest.mark.banco
 
 TABELAS = {
-    "regiao_op", "bairro",
+    "regiao_imediata", "concentracao_urbana", "municipio", "regiao_op", "bairro",
     "escolaridade_mae", "raca_cor", "tipo_parto", "faixa_etaria", "faixa_consultas",
-    "nascimento", "variavel_censo", "censo_bairro", "estabelecimento",
+    "nascimento", "variavel_censo", "censo_municipio", "censo_bairro", "estabelecimento",
 }
-
-# um quadrado de 1 km em UTM 22S, dentro de Porto Alegre
-QUADRADO = (
-    "ST_GeomFromText('MULTIPOLYGON(((480000 6670000, 481000 6670000, 481000 6671000, "
-    "480000 6671000, 480000 6670000)))', 31982)"
-)
-REGIAO_1 = f"INSERT INTO regiao_op VALUES (1, 'Humaitá/Navegantes', {QUADRADO})"
 
 
 def aceita(banco, *comandos):
@@ -50,7 +45,7 @@ def test_esquema_cria_as_tabelas_do_modelo(banco_novo):
 def test_banco_do_compose_tem_o_esquema_atual(engine, banco_novo):
     """Avisa quando o volume do docker é anterior a uma mudança do sql/ddl ou de sql/views."""
     assert tabelas(engine) == tabelas(banco_novo), (
-        "o banco do compose está com um esquema antigo: rode docker compose down -v e up -d"
+        "o banco do compose está com um esquema antigo: rode uv run python -m etl.reconstruir"
     )
     assert set(inspect(engine).get_view_names()) == set(inspect(banco_novo).get_view_names()), (
         "faltam views no banco do compose: rode uv run python -m etl.banco"
@@ -60,31 +55,38 @@ def test_banco_do_compose_tem_o_esquema_atual(engine, banco_novo):
 # ---------- território (01_territorio.sql) ----------
 
 
-def test_nao_informado_vem_gravado(banco_novo):
-    """Protege o registro para onde vão os nascimentos sem bairro."""
+def test_territorio_completo_e_aceito(banco_novo):
+    """Protege contra restrições apertadas demais: municípios, regiões e um bairro de POA entram."""
+    aceita(banco_novo, *TERRITORIO, REGIAO_OP, BAIRRO)
+
+
+@pytest.mark.parametrize(
+    ("comando", "restricao"),
+    [
+        (f"INSERT INTO municipio VALUES ('4106902', 'Curitiba', '430001', NULL, {QUADRADO})", "municipio_cod_municipio_check"),
+        (f"INSERT INTO municipio VALUES ('4300001', 'Guaíba', '439999', NULL, {QUADRADO})", "municipio_cod_regiao_imediata_fkey"),
+        (f"INSERT INTO municipio VALUES ('4300001', 'Guaíba', '430001', '4399999', {QUADRADO})", "municipio_cod_concentracao_urbana_fkey"),
+        (f"INSERT INTO municipio VALUES ('4314909', 'Outro', '430001', NULL, {QUADRADO})", "municipio_codigo_6_digitos_idx"),
+        (f"INSERT INTO regiao_imediata VALUES ('420001', 'Florianópolis', {QUADRADO})", "regiao_imediata_cod_regiao_imediata_check"),
+    ],
+)
+def test_municipio_recusa_codigo_errado_e_regiao_inexistente(banco_novo, comando, restricao):
+    """Protege o código do IBGE do RS, as FKs para as regiões e a ligação única pelos 6 dígitos."""
+    recusa(banco_novo, restricao, *TERRITORIO, comando)
+
+
+def test_municipio_do_bairro_sai_do_codigo_ibge(banco_novo):
+    """Protege a coluna gerada: o bairro fica em POA sem que a carga precise gravar o município."""
     with banco_novo.connect() as conexao:
-        linha = conexao.execute(text("SELECT * FROM bairro WHERE id_bairro = 0")).one()
-    assert linha.nome == "Não informado"
-    assert (linha.codigo_ibge, linha.id_regiao_op, linha.geom) == (None, None, None)
+        for comando in [*TERRITORIO, REGIAO_OP]:
+            conexao.execute(text(comando))
+        municipio = conexao.execute(text(BAIRRO + " RETURNING cod_municipio")).scalar()
+    assert municipio == POA
 
 
-def test_bairro_completo_e_aceito(banco_novo):
-    """Protege contra restrições apertadas demais: um bairro real com tudo preenchido entra."""
-    aceita(
-        banco_novo,
-        REGIAO_1,
-        f"INSERT INTO bairro VALUES (101, '4314902001', 'Anchieta', 1, {QUADRADO})",
-    )
-
-
-def test_bairro_real_sem_geometria_e_recusado(banco_novo):
-    """Protege a regra de que só o "Não informado" fica sem código do IBGE, região e mapa."""
-    recusa(
-        banco_novo,
-        "bairro_completo_check",
-        REGIAO_1,
-        "INSERT INTO bairro VALUES (101, '4314902001', 'Anchieta', 1, NULL)",
-    )
+def test_bairro_sem_porto_alegre_no_banco_e_recusado(banco_novo):
+    """Protege a FK bairro → municipio: o bairro precisa do município carregado antes."""
+    recusa(banco_novo, "bairro_cod_municipio_fkey", REGIAO_OP, BAIRRO)
 
 
 def test_codigo_ibge_de_outro_municipio_e_recusado(banco_novo):
@@ -92,8 +94,8 @@ def test_codigo_ibge_de_outro_municipio_e_recusado(banco_novo):
     recusa(
         banco_novo,
         "bairro_codigo_ibge_check",
-        REGIAO_1,
-        f"INSERT INTO bairro VALUES (101, '4304606001', 'Anchieta', 1, {QUADRADO})",
+        *TERRITORIO, REGIAO_OP,
+        f"INSERT INTO bairro (id_bairro, codigo_ibge, nome, id_regiao_op, geom) VALUES (101, '4304606001', 'Anchieta', 1, {QUADRADO})",
     )
 
 
@@ -102,7 +104,8 @@ def test_bairro_com_regiao_inexistente_e_recusado(banco_novo):
     recusa(
         banco_novo,
         "bairro_id_regiao_op_fkey",
-        f"INSERT INTO bairro VALUES (101, '4314902001', 'Anchieta', 99, {QUADRADO})",
+        *TERRITORIO,
+        f"INSERT INTO bairro (id_bairro, codigo_ibge, nome, id_regiao_op, geom) VALUES (101, '4314902001', 'Anchieta', 99, {QUADRADO})",
     )
 
 
@@ -117,11 +120,11 @@ def test_geometria_invalida_e_recusada(banco_novo):
 
 
 def test_geometria_em_outro_srid_e_recusada(banco_novo):
-    """Protege a conversão para EPSG:31982 na carga: o mapa no TM-POA não entra sem converter."""
+    """Protege a conversão para EPSG:31982 na carga: o mapa em outro sistema não entra sem converter."""
     with banco_novo.connect() as conexao, pytest.raises(DBAPIError, match="SRID"):
         conexao.execute(text(
-            "INSERT INTO regiao_op VALUES (1, 'Humaitá/Navegantes', "
-            "ST_GeomFromText('MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)))', 10665))"
+            "INSERT INTO regiao_imediata VALUES ('430001', 'Porto Alegre', "
+            "ST_GeomFromText('MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)))', 4674))"
         ))
 
 
@@ -200,16 +203,18 @@ def test_faixa_com_maximo_menor_que_minimo_e_recusada(banco_novo, tabela):
 
 
 def nascimento(**colunas):
-    """INSERT de um nascimento de 2021 com contador 10, mais as colunas dadas."""
-    colunas = {"data_nascimento": "'2021-03-15'", "contador": "10", **colunas}
+    """INSERT de um nascimento de 2021 em POA com contador 10, mais as colunas dadas."""
+    colunas = {"data_nascimento": "'2021-03-15'", "contador": "10", "cod_municipio": f"'{POA}'", **colunas}
     return f"INSERT INTO nascimento ({', '.join(colunas)}) VALUES ({', '.join(colunas.values())})"
 
 
-def test_nascimento_sem_bairro_vai_para_o_nao_informado(banco_novo):
-    """Protege o padrão 0 do bairro e o ano calculado pelo próprio banco."""
+def test_ano_sai_da_data(banco_novo):
+    """Protege o ano calculado pelo próprio banco."""
     with banco_novo.connect() as conexao:
-        linha = conexao.execute(text(nascimento() + " RETURNING ano, id_bairro")).one()
-    assert tuple(linha) == (2021, 0)
+        for comando in TERRITORIO:
+            conexao.execute(text(comando))
+        linha = conexao.execute(text(nascimento() + " RETURNING ano, cod_municipio")).one()
+    assert tuple(linha) == (2021, POA)
 
 
 def test_ano_nao_pode_ser_gravado_a_mao(banco_novo):
@@ -218,14 +223,22 @@ def test_ano_nao_pode_ser_gravado_a_mao(banco_novo):
         conexao.execute(text(nascimento(ano="2020")))
 
 
+def test_nascimento_sem_municipio_e_recusado(banco_novo):
+    """Protege o NOT NULL: desde a opção F, todo nascimento tem município, e não há "Não informado"."""
+    with banco_novo.connect() as conexao, pytest.raises(IntegrityError) as erro:
+        conexao.execute(text(nascimento(cod_municipio="NULL")))
+    assert erro.value.orig.sqlstate == "23502"  # not_null_violation
+
+
 def test_mesmo_contador_no_mesmo_ano_e_recusado(banco_novo):
     """Protege a chave natural (ano, contador): recarregar um ano não duplica nascimentos."""
     recusa(
         banco_novo,
         "nascimento_ano_contador_key",
+        *TERRITORIO,
         nascimento(data_nascimento="'2022-01-01'"),  # o mesmo contador em outro ano é aceito
         nascimento(),
-        nascimento(data_nascimento="'2021-12-31'"),
+        nascimento(data_nascimento="'2021-12-31'", cod_municipio=f"'{CANOAS}'"),  # vale para o RS todo
     )
 
 
@@ -244,54 +257,56 @@ def test_mesmo_contador_no_mesmo_ano_e_recusado(banco_novo):
         ("cod_escolaridade", "9", "nascimento_cod_escolaridade_fkey"),
         ("cod_raca_cor", "9", "nascimento_cod_raca_cor_fkey"),
         ("cod_tipo_parto", "9", "nascimento_cod_tipo_parto_fkey"),
-        ("id_bairro", "999", "nascimento_id_bairro_fkey"),
+        ("cod_municipio", "'4300001'", "nascimento_cod_municipio_fkey"),  # a Lagoa Mirim da malha
     ],
 )
 def test_codigo_de_ignorado_e_recusado(banco_novo, coluna, valor, restricao):
     """Protege contra a carga gravar o código de ignorado (ou um código inexistente) como valor."""
-    recusa(banco_novo, restricao, nascimento(**{coluna: valor}))
+    recusa(banco_novo, restricao, *TERRITORIO, nascimento(**{coluna: valor}))
 
 
-def test_extremos_de_poa_sao_aceitos(banco_novo):
-    """Protege contra limites apertados demais: os extremos reais de 2017–2024 entram (dados.md)."""
+def test_extremos_do_rs_sao_aceitos(banco_novo):
+    """Protege contra limites apertados demais: os extremos reais do RS em 2017–2024 entram (etapa 43)."""
     comum = {"cod_escolaridade": "2", "cod_raca_cor": "4", "cod_tipo_parto": "1"}
     aceita(
         banco_novo,
-        "INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL NOSSA SENHORA DA CONCEICAO', NULL)",
-        nascimento(idade_mae="12", serie_escolar_mae="1", consultas_prenatal="0",
+        *TERRITORIO,
+        "INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL NOSSA SENHORA DA CONCEICAO', '4314902')",
+        nascimento(idade_mae="11", serie_escolar_mae="1", consultas_prenatal="0",
                    semanas_gestacao="19", peso_g="100", cnes_estabelecimento="'2237571'", **comum),
-        nascimento(contador="11", idade_mae="56", serie_escolar_mae="8", consultas_prenatal="41",
-                   semanas_gestacao="45", peso_g="6035", **comum),
+        nascimento(contador="11", idade_mae="59", serie_escolar_mae="8", consultas_prenatal="72",
+                   semanas_gestacao="45", peso_g="6672", **comum),
     )
 
 
-def test_bairro_com_nascimentos_nao_pode_ser_apagado(banco_novo):
-    """Protege a FK sem cascata: apagar o "Não informado" não leva os nascimentos junto."""
+def test_municipio_com_nascimentos_nao_pode_ser_apagado(banco_novo):
+    """Protege a FK sem cascata: apagar um município não leva os nascimentos junto."""
     recusa(
         banco_novo,
-        "nascimento_id_bairro_fkey",
+        "nascimento_cod_municipio_fkey",
+        *TERRITORIO,
         nascimento(),
-        "DELETE FROM bairro WHERE id_bairro = 0",
+        f"DELETE FROM municipio WHERE cod_municipio = '{POA}'",
     )
 
 
-def test_indice_bairro_ano_existe(banco_novo):
-    """Protege o índice das análises territoriais, que as views por bairro e região usam."""
+def test_indice_municipio_ano_existe(banco_novo):
+    """Protege o índice de todas as análises: POA, os grupos e cada município, por ano."""
     indices = inspect(banco_novo).get_indexes("nascimento")
-    assert ["id_bairro", "ano"] in [indice["column_names"] for indice in indices]
+    assert ["cod_municipio", "ano"] in [indice["column_names"] for indice in indices]
 
 
 # ---------- Censo 2022 (04_indicadores.sql) ----------
 
-BAIRRO_101 = f"INSERT INTO bairro VALUES (101, '4314902001', 'Anchieta', 1, {QUADRADO})"
 VARIAVEL = "INSERT INTO variavel_censo VALUES ('V0001', 'basico', 'Total de pessoas')"
 
 
 def test_valor_suprimido_fica_nulo(banco_novo):
     """Protege a regra de que o valor marcado pelo IBGE é gravado como NULL, e não recusado."""
     aceita(
-        banco_novo, REGIAO_1, BAIRRO_101, VARIAVEL,
+        banco_novo, *TERRITORIO, REGIAO_OP, BAIRRO, VARIAVEL,
         "INSERT INTO censo_bairro VALUES (101, 'V0001', NULL)",
+        f"INSERT INTO censo_municipio VALUES ('{POA}', 'V0001', NULL)",
     )
 
 
@@ -299,39 +314,48 @@ def test_valor_suprimido_fica_nulo(banco_novo):
     ("comando", "restricao"),
     [
         ("INSERT INTO censo_bairro VALUES (101, 'V0001', 1)", "censo_bairro_pkey"),
-        ("INSERT INTO censo_bairro VALUES (0, 'V0001', 1)", "censo_bairro_id_bairro_check"),
+        ("INSERT INTO censo_bairro VALUES (999, 'V0001', 1)", "censo_bairro_id_bairro_fkey"),
         ("INSERT INTO censo_bairro VALUES (101, 'V9999', 1)", "censo_bairro_cod_variavel_fkey"),
+        (f"INSERT INTO censo_municipio VALUES ('{POA}', 'V0001', 1)", "censo_municipio_pkey"),
+        ("INSERT INTO censo_municipio VALUES ('4300001', 'V0001', 1)", "censo_municipio_cod_municipio_fkey"),
+        (f"INSERT INTO censo_municipio VALUES ('{POA}', 'V9999', 1)", "censo_municipio_cod_variavel_fkey"),
         ("INSERT INTO variavel_censo VALUES ('v0002', 'basico', 'x')", "variavel_censo_cod_variavel_check"),
     ],
 )
 def test_censo_recusa_valor_repetido_e_codigos_errados(banco_novo, comando, restricao):
-    """Protege o formato longo: um valor por bairro e variável, só bairros reais e códigos em maiúsculas."""
+    """Protege o formato longo: um valor por território e variável, só territórios reais e códigos em maiúsculas."""
     recusa(
         banco_novo, restricao,
-        REGIAO_1, BAIRRO_101, VARIAVEL,
+        *TERRITORIO, REGIAO_OP, BAIRRO, VARIAVEL,
         "INSERT INTO censo_bairro VALUES (101, 'V0001', 1)",
+        f"INSERT INTO censo_municipio VALUES ('{POA}', 'V0001', 1)",
         comando,
     )
 
 
-def test_indice_da_variavel_existe(banco_novo):
-    """Protege o índice que as views usam para buscar uma variável em todos os bairros."""
-    indices = inspect(banco_novo).get_indexes("censo_bairro")
+@pytest.mark.parametrize("tabela", ["censo_bairro", "censo_municipio"])
+def test_indice_da_variavel_existe(banco_novo, tabela):
+    """Protege o índice que as views usam para buscar uma variável em todos os territórios."""
+    indices = inspect(banco_novo).get_indexes(tabela)
     assert ["cod_variavel"] in [indice["column_names"] for indice in indices]
 
 
 # ---------- CNES (05_estabelecimento.sql) ----------
 
 
+def test_estabelecimento_fora_do_rs_fica_sem_municipio(banco_novo):
+    """Protege a regra de 2026-11-23: o estabelecimento de outro estado entra, com o município NULL."""
+    aceita(banco_novo, "INSERT INTO estabelecimento VALUES ('2143852', 'HOSPITAL EM MG', NULL)")
+
+
 @pytest.mark.parametrize(
     ("comando", "restricao"),
     [
         ("INSERT INTO estabelecimento VALUES ('123', 'HOSPITAL', NULL)", "estabelecimento_cnes_check"),
-        ("INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL', 0)", "estabelecimento_id_bairro_check"),
-        ("INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL', 999)", "estabelecimento_id_bairro_fkey"),
+        ("INSERT INTO estabelecimento VALUES ('2237571', 'HOSPITAL', '4300001')", "estabelecimento_cod_municipio_fkey"),
         (nascimento(cnes_estabelecimento="'2237571'"), "nascimento_cnes_estabelecimento_fkey"),
     ],
 )
 def test_estabelecimento_recusa_codigo_errado_e_cnes_desconhecido(banco_novo, comando, restricao):
-    """Protege o CNES de 7 dígitos, o bairro real (nunca o "Não informado") e a FK do nascimento."""
-    recusa(banco_novo, restricao, comando)
+    """Protege o CNES de 7 dígitos, o município real e a FK do nascimento."""
+    recusa(banco_novo, restricao, *TERRITORIO, comando)

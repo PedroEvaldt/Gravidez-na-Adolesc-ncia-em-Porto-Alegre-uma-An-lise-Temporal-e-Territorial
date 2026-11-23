@@ -1,4 +1,5 @@
--- Nascimentos do SINASC: todos os nascidos vivos de mães residentes em POA (modelo.md, etapa 18).
+-- Nascimentos do SINASC: todos os nascidos vivos de mães residentes no RS (modelo.md). Porto Alegre
+-- é o foco, e os outros municípios servem de comparação (opção F, decisoes.md, 2026-11-23).
 -- A mãe não é entidade; os dados dela são atributos do nascimento.
 -- Os CHECK repetem as regras do tratamento.md: o código de ignorado vira NULL na carga e,
 -- se a carga esquecer de trocar, o INSERT falha em vez de gravar o código como número.
@@ -10,7 +11,7 @@ CREATE TABLE nascimento (
     ano                  smallint NOT NULL  -- nunca discorda da data
         GENERATED ALWAYS AS (extract(year FROM data_nascimento)::smallint) STORED,
     contador             integer NOT NULL CHECK (contador > 0),  -- CONTADOR, único dentro do ano
-    id_bairro            smallint NOT NULL DEFAULT 0 REFERENCES bairro,  -- 0 é o "Não informado"
+    cod_municipio        char(7) NOT NULL REFERENCES municipio,  -- CODMUNRES: município de residência da mãe
     idade_mae            smallint CHECK (idade_mae BETWEEN 1 AND 65),           -- IDADEMAE
     cod_escolaridade     smallint REFERENCES escolaridade_mae,                  -- ESCMAE2010
     serie_escolar_mae    smallint CHECK (serie_escolar_mae BETWEEN 1 AND 8),    -- SERIESCMAE
@@ -24,7 +25,7 @@ CREATE TABLE nascimento (
     CONSTRAINT nascimento_ano_contador_key UNIQUE (ano, contador)
 );
 
--- o filtro das análises territoriais (séries por bairro e por região)
-CREATE INDEX nascimento_bairro_ano_idx ON nascimento (id_bairro, ano);
+-- o filtro de todas as análises: POA, os grupos de comparação e cada município, por ano
+CREATE INDEX nascimento_municipio_ano_idx ON nascimento (cod_municipio, ano);
 
 COMMIT;

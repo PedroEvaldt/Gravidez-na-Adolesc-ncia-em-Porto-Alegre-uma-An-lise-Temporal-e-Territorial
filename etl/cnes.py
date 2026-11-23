@@ -1,9 +1,10 @@
-"""Carga do CNES (etapa 37): os estabelecimentos de saúde citados pelos nascimentos.
+"""Carga do CNES: os estabelecimentos de saúde citados pelos nascimentos.
 
-Cada estabelecimento vem da base completa mais recente em que aparece. O bairro, só para os de
-POA, segue a regra de decisoes.md (2026-10-20). Os códigos citados que não existem no CNES ficam
-de fora, e a carga do SINASC os anula. Precisa do território já carregado, e tem que vir antes
-do SINASC, por causa da FK do nascimento.
+Cada estabelecimento vem da base completa mais recente em que aparece. O município é o do
+gestor (CO_MUNICIPIO_GESTOR, 6 dígitos), ligado à tabela municipio, e fica NULL fora do RS
+(decisoes.md, 2026-11-23). Os códigos citados que não existem no CNES ficam de fora, e a carga
+do SINASC os anula. Precisa do território já carregado, e tem que vir antes do SINASC, por causa
+da FK do nascimento.
 
     uv run python -m etl.cnes
 """
@@ -11,23 +12,18 @@ do SINASC, por causa da FK do nascimento.
 import zipfile
 from pathlib import Path
 
-import geopandas as gpd
 import pandas as pd
 from sqlalchemy import Engine, text
 
 from etl import sinasc
 from etl.banco import conectar
-from etl.normalizacao import normalizar_nome
 
 BASE = Path(__file__).resolve().parents[1]
 RAW = BASE / "data" / "raw" / "cnes"
-# competências (aaaamm) das bases completas usadas, da mais recente para a mais antiga; a de
-# 2026-09 tem 157 dos 160 estabelecimentos citados, e os outros 3 não existem (decisoes.md)
+# competências (aaaamm) das bases completas usadas, da mais recente para a mais antiga
 COMPETENCIAS = ["202609"]
 
-COLUNAS = ["CO_CNES", "NO_FANTASIA", "NO_BAIRRO", "CO_CEP", "NU_LATITUDE", "NU_LONGITUDE"]
-# ponto no centro de POA que o CNES usa quando falta a localização (26 estabelecimentos)
-COORDENADA_PADRAO = ("-30.033", "-51.23")
+COLUNAS = ["CO_CNES", "NO_FANTASIA", "CO_MUNICIPIO_GESTOR"]
 
 
 def ler_base(zip_base: Path) -> pd.DataFrame:
@@ -44,40 +40,17 @@ def mais_recente(bases: list[pd.DataFrame]) -> pd.DataFrame:
     return pd.concat(bases, ignore_index=True).drop_duplicates("CO_CNES", keep="first")
 
 
-def em_poa(cep: pd.Series) -> pd.Series:
-    """O CEP de Porto Alegre vai de 90000-000 a 91999-999."""
-    return cep.str.fullmatch(r"9[01][0-9]{6}")
+def preparar(estab: pd.DataFrame, citados: set[str], municipios: dict[str, str]) -> pd.DataFrame:
+    """Linhas de estabelecimento para os CNES citados que existem na base.
 
-
-def bairro_pelo_texto(nomes: pd.Series, bairros: gpd.GeoDataFrame) -> pd.Series:
-    """id_bairro do bairro oficial com o mesmo nome normalizado; NULL se não houver."""
-    por_chave = dict(zip(bairros["nome"].map(normalizar_nome), bairros["id_bairro"]))
-    return nomes.map(normalizar_nome).map(por_chave).astype("Int64")
-
-
-def bairro_pelas_coordenadas(estab: pd.DataFrame, bairros: gpd.GeoDataFrame) -> pd.Series:
-    """id_bairro onde cai o ponto (SIRGAS 2000 geográfico); NULL sem ponto ou com a coordenada padrão."""
-    validas = (estab["NU_LATITUDE"] != "") & (estab["NU_LONGITUDE"] != "")
-    validas &= ~((estab["NU_LATITUDE"] == COORDENADA_PADRAO[0]) & (estab["NU_LONGITUDE"] == COORDENADA_PADRAO[1]))
-    com_ponto = estab[validas]
-    longitude, latitude = (com_ponto[c].str.replace(",", ".").astype(float) for c in ("NU_LONGITUDE", "NU_LATITUDE"))
-    pontos = gpd.GeoDataFrame(
-        geometry=gpd.points_from_xy(longitude, latitude), index=com_ponto.index, crs="EPSG:4674"
-    ).to_crs(bairros.crs)
-    poligonos = bairros[["id_bairro", bairros.geometry.name]]
-    dentro = gpd.sjoin(pontos, poligonos, how="left", predicate="within")["id_bairro"]
-    return dentro.reindex(estab.index).astype("Int64")
-
-
-def preparar(estab: pd.DataFrame, citados: set[str], bairros: gpd.GeoDataFrame) -> pd.DataFrame:
-    """Linhas de estabelecimento para os CNES citados que existem na base."""
+    municipios é o mapa dos 6 primeiros dígitos para o código do IBGE (só o RS); o gestor de
+    outro estado fica sem município.
+    """
     escolhidos = estab[estab["CO_CNES"].isin(citados)].sort_values("CO_CNES").reset_index(drop=True)
-    texto = bairro_pelo_texto(escolhidos["NO_BAIRRO"], bairros)
-    bairro = texto.fillna(bairro_pelas_coordenadas(escolhidos, bairros))
     return pd.DataFrame({
         "cnes": escolhidos["CO_CNES"],
         "nome": escolhidos["NO_FANTASIA"],
-        "id_bairro": bairro.where(em_poa(escolhidos["CO_CEP"])),
+        "cod_municipio": escolhidos["CO_MUNICIPIO_GESTOR"].map(municipios),
     })
 
 
@@ -86,23 +59,22 @@ def gravar(engine: Engine, estabelecimentos: pd.DataFrame) -> None:
     linhas = estabelecimentos.astype(object).where(estabelecimentos.notna(), None).to_dict("records")
     with engine.begin() as conexao:
         conexao.execute(text("""
-            INSERT INTO estabelecimento (cnes, nome, id_bairro) VALUES (:cnes, :nome, :id_bairro)
-            ON CONFLICT (cnes) DO UPDATE SET nome = EXCLUDED.nome, id_bairro = EXCLUDED.id_bairro
+            INSERT INTO estabelecimento (cnes, nome, cod_municipio) VALUES (:cnes, :nome, :cod_municipio)
+            ON CONFLICT (cnes) DO UPDATE SET nome = EXCLUDED.nome, cod_municipio = EXCLUDED.cod_municipio
         """), linhas)
 
 
 def carregar(engine: Engine, citados: set[str] | None = None) -> None:
     """Carrega os citados; sem a lista, lê o SINASC para descobrir quais são (cerca de 40 s)."""
     if citados is None:
-        citados = set(sinasc.ler_poa()["cnes_estabelecimento"].dropna())
+        citados = set(sinasc.ler_rs()["cnes_estabelecimento"].dropna())
     bases = [ler_base(RAW / f"BASE_DE_DADOS_CNES_{c}.ZIP") for c in COMPETENCIAS]
-    bairros = gpd.read_postgis("SELECT id_bairro, nome, geom FROM bairro WHERE id_bairro <> 0", engine)
-    estabelecimentos = preparar(mais_recente(bases), citados, bairros)
+    estabelecimentos = preparar(mais_recente(bases), citados, sinasc.ler_municipios(engine))
     gravar(engine, estabelecimentos)
     inexistentes = sorted(citados - set(estabelecimentos["cnes"]))
     print(f"CNES: {len(estabelecimentos)} estabelecimentos gravados, "
-          f"{estabelecimentos['id_bairro'].notna().sum()} com bairro em POA; "
-          f"citados que não existem no CNES: {inexistentes}")
+          f"{estabelecimentos['cod_municipio'].notna().sum()} no RS; "
+          f"{len(inexistentes)} citados não existem no CNES")
 
 
 if __name__ == "__main__":

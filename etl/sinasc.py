@@ -22,7 +22,7 @@ BASE = Path(__file__).resolve().parents[1]
 RAW = BASE / "data" / "raw" / "sinasc"
 PROCESSED = BASE / "data" / "processed" / "sinasc"
 
-COD_POA = "431490"  # texto, não número
+COD_POA = "431490"  # texto, não número; o SINASC usa os 6 primeiros dígitos do código do IBGE
 
 
 def ler_ano(ano: int) -> pd.DataFrame:
@@ -82,14 +82,24 @@ def cnes(coluna: pd.Series) -> pd.Series:
     return coluna.str.strip().replace("", None)
 
 
-def transformar(bruto: pd.DataFrame) -> pd.DataFrame:
-    """Colunas do DBF (já recortado para POA) → colunas da tabela nascimento.
+def municipio_6_digitos(coluna: pd.Series) -> pd.Series:
+    """CODMUNRES: o código do IBGE sem o dígito verificador; tem que ter 6 dígitos."""
+    codigos = coluna.str.strip()
+    invalidos = codigos[~codigos.str.fullmatch(r"[0-9]{6}")]
+    if len(invalidos):
+        raise ValueError(f"CODMUNRES fora do formato: {sorted(set(invalidos))[:5]}")
+    return codigos
 
-    O id_bairro fica de fora: o padrão do banco é 0 ("Não informado") até a resposta da SMS.
+
+def transformar(bruto: pd.DataFrame) -> pd.DataFrame:
+    """Colunas do DBF → colunas da tabela nascimento.
+
+    O município sai com 6 dígitos (codmunres); a carga troca pelo código de 7 do IBGE.
     """
     return pd.DataFrame({
         "data_nascimento": data_nascimento(bruto["DTNASC"]),
         "contador": inteiro(bruto["CONTADOR"]),
+        "codmunres": municipio_6_digitos(bruto["CODMUNRES"]),
         "idade_mae": idade_mae(bruto["IDADEMAE"]),
         "cod_escolaridade": codigo(bruto["ESCMAE2010"]),
         "serie_escolar_mae": inteiro(bruto["SERIESCMAE"]),
@@ -102,15 +112,25 @@ def transformar(bruto: pd.DataFrame) -> pd.DataFrame:
     })
 
 
-def ler_poa(anos=ANOS) -> pd.DataFrame:
-    """Nascimentos de mães residentes em POA, já transformados."""
-    partes = [transformar(bruto[bruto["CODMUNRES"] == COD_POA]) for bruto in map(ler_ano, anos)]
-    return pd.concat(partes, ignore_index=True)
+def ler_rs(anos=ANOS) -> pd.DataFrame:
+    """Nascimentos de mães residentes no RS (opção F, decisoes.md, 2026-11-23), já transformados.
+
+    O DNRS já vem por residência no RS (dados.md), então nenhuma linha fica de fora.
+    """
+    return pd.concat([transformar(bruto) for bruto in map(ler_ano, anos)], ignore_index=True)
 
 
-# as colunas de nascimento que vêm do SINASC; o id_bairro fica no padrão do banco
+def com_municipio(nascimentos: pd.DataFrame, municipios: dict[str, str]) -> pd.DataFrame:
+    """Troca o código de 6 dígitos pelo do IBGE (cod_municipio), pelo mapa 6 → 7 da tabela municipio."""
+    codigos = nascimentos["codmunres"].map(municipios)
+    if codigos.isna().any():
+        raise ValueError(f"municípios do SINASC fora da tabela municipio: {sorted(set(nascimentos.loc[codigos.isna(), 'codmunres']))[:5]}")
+    return nascimentos.drop(columns="codmunres").assign(cod_municipio=codigos)
+
+
+# as colunas de nascimento que vêm do SINASC
 COLUNAS = [
-    "data_nascimento", "contador", "idade_mae", "cod_escolaridade", "serie_escolar_mae",
+    "data_nascimento", "contador", "cod_municipio", "idade_mae", "cod_escolaridade", "serie_escolar_mae",
     "cod_raca_cor", "consultas_prenatal", "semanas_gestacao", "peso_g", "cod_tipo_parto",
     "cnes_estabelecimento",
 ]
@@ -119,9 +139,8 @@ COLUNAS = [
 def gravar(engine: Engine, nascimentos: pd.DataFrame) -> None:
     """Grava por COPY numa tabela temporária e passa para nascimento numa transação só.
 
-    Quem já existe (mesmo ano e contador) é atualizado, sem mexer no id_bairro, que não vem
-    do SINASC. Os novos entram na ordem de (ano, contador), para o id_nascimento sair igual
-    a cada reconstrução.
+    Quem já existe (mesmo ano e contador) é atualizado. Os novos entram na ordem de
+    (ano, contador), para o id_nascimento sair igual a cada reconstrução.
     """
     texto = io.StringIO()
     nascimentos[COLUNAS].to_csv(texto, sep="\t", header=False, index=False, na_rep="\\N")
@@ -158,10 +177,20 @@ def ler_cnes_conhecidos(engine: Engine) -> set[str]:
     return conhecidos
 
 
+def ler_municipios(engine: Engine) -> dict[str, str]:
+    """Mapa dos 6 primeiros dígitos para o código do IBGE, da tabela municipio (etl.territorio)."""
+    with engine.connect() as conexao:
+        municipios = dict(conexao.execute(text("SELECT left(cod_municipio, 6), cod_municipio FROM municipio")).all())
+    if not municipios:
+        raise ValueError("a tabela municipio está vazia: carregue o território antes (uv run python -m etl.territorio)")
+    return municipios
+
+
 def carregar(engine: Engine, nascimentos: pd.DataFrame | None = None) -> None:
     """Carrega os nascimentos; o etl.reconstruir passa os já lidos, para não ler o SINASC duas vezes."""
     if nascimentos is None:
-        nascimentos = ler_poa()
+        nascimentos = ler_rs()
+    nascimentos = com_municipio(nascimentos, ler_municipios(engine))
     antes = nascimentos["cnes_estabelecimento"].notna().sum()
     nascimentos = anular_cnes_desconhecidos(nascimentos, ler_cnes_conhecidos(engine))
     gravar(engine, nascimentos)

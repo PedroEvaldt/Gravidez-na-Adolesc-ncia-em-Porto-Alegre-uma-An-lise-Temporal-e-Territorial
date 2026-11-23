@@ -7,8 +7,8 @@ from shapely.geometry import box
 from sqlalchemy import text
 
 from etl.territorio import (
-    BAIRROS, BASICO, REGIOES, carregar, codigos_ibge, gravar, limpar_nome, preparar,
-    regiao_majoritaria, unir_por_codigo,
+    BASICO, BASICO_MUNICIPIOS, carregar, codigos_ibge, gravar, gravar_municipios, limpar_nome, preparar,
+    preparar_municipios, regiao_majoritaria, unir_por_codigo,
 )
 
 # perto de Porto Alegre no TM-POA (EPSG:10665), o sistema dos mapas do ObservaPOA
@@ -84,49 +84,108 @@ def test_codigos_ibge_falha_se_um_lado_sobra(nomes, mensagem):
         codigos_ibge(pd.Series(nomes), censo)
 
 
+# ---------- municípios e regiões do IBGE ----------
+
+# perto de Porto Alegre em SIRGAS 2000 geográfico (EPSG:4674), o sistema das malhas do IBGE
+LON, LAT = -51.2, -30.0
+
+
+def grau(x, y, lado=0.01):
+    return box(LON + x, LAT + y, LON + x + lado, LAT + y + lado)
+
+
+MALHA = gpd.GeoDataFrame(
+    {"CD_MUN": ["4314902", "4304606", "4300002"], "NM_MUN": ["Porto Alegre", "Canoas", "Lagoa dos Patos"]},
+    geometry=[grau(0, 0), grau(0, 0.02), grau(0.05, -0.1, 0.1)], crs="EPSG:4674",
+)
+MALHA_REGIOES = gpd.GeoDataFrame(
+    {"CD_RGI": ["430001", "438888"], "NM_RGI": ["Porto Alegre", "Lagoa dos Patos"]},
+    geometry=[grau(0, 0, 0.05), grau(0.05, -0.1, 0.1)], crs="EPSG:4674",
+)
+CENSO_MUNICIPIOS = pd.DataFrame({
+    "CD_MUN": ["4314902", "4304606"], "NM_MUN": ["Porto Alegre", "Canoas"],
+    "CD_RGI": ["430001", "430001"], "NM_RGI": ["Porto Alegre", "Porto Alegre"],
+    "CD_CONCURB": ["4314902", "."], "NM_CONCURB": ["Porto Alegre/RS", "."],
+})
+
+
+def test_preparar_municipios_tira_as_lagoas_e_liga_as_regioes():
+    """Protege a carga dos municípios: sem as lagoas da malha, com região, e o "." vira sem concentração."""
+    regioes, concentracoes, municipios = preparar_municipios(MALHA, MALHA_REGIOES, CENSO_MUNICIPIOS)
+    assert list(regioes["cod_regiao_imediata"]) == ["430001"]
+    assert concentracoes.to_dict("records") == [{"cod_concentracao_urbana": "4314902", "nome": "Porto Alegre/RS"}]
+    assert [
+        (m.cod_municipio, m.nome, m.cod_regiao_imediata, None if pd.isna(m.cod_concentracao_urbana) else m.cod_concentracao_urbana)
+        for m in municipios.itertuples()
+    ] == [("4304606", "Canoas", "430001", None), ("4314902", "Porto Alegre", "430001", "4314902")]
+    assert municipios.crs.to_epsg() == 31982 and set(municipios.geom_type) == {"MultiPolygon"}
+
+
+def test_preparar_municipios_falha_se_a_malha_e_o_censo_nao_fecham():
+    """Protege contra um município sem desenho, ou desenhado sem dados do Censo."""
+    with pytest.raises(ValueError, match="municípios diferentes"):
+        preparar_municipios(MALHA, MALHA_REGIOES, CENSO_MUNICIPIOS.iloc[:1])
+
+
 # ---------- gravação no banco ----------
+
+TABELAS = ("regiao_imediata", "concentracao_urbana", "municipio", "regiao_op", "bairro")
 
 
 def conteudo(banco):
     """Tudo o que a carga grava, para comparar duas rodadas."""
     with banco.connect() as conexao:
         return [
-            conexao.execute(text(f"SELECT *, ST_AsBinary(geom) AS wkb FROM {tabela} ORDER BY 1")).all()
-            for tabela in ("regiao_op", "bairro")
+            conexao.execute(text(
+                f"SELECT * FROM {tabela} ORDER BY 1" if tabela == "concentracao_urbana"
+                else f"SELECT *, ST_AsBinary(geom) AS wkb FROM {tabela} ORDER BY 1"
+            )).all()
+            for tabela in TABELAS
         ]
 
 
 @pytest.mark.banco
 def test_gravar_duas_vezes_da_o_mesmo_banco(banco_carga):
     """Protege a idempotência da carga: rodar de novo não duplica nem muda nada."""
+    municipais = preparar_municipios(MALHA, MALHA_REGIOES, CENSO_MUNICIPIOS)
     regioes = camada([(1, "OESTE", quadrado(0, 0, 10_000))])
     bairros = camada([(101, "ANCHIETA", quadrado(1000, 1000))])
     censo = pd.DataFrame({"CD_BAIRRO": ["4314902001"], "NM_BAIRRO": ["Anchieta"]})
     preparadas = preparar(bairros, regioes, censo)
 
+    gravar_municipios(banco_carga, *municipais)
     gravar(banco_carga, *preparadas)
     primeira = conteudo(banco_carga)
+    gravar_municipios(banco_carga, *municipais)
     gravar(banco_carga, *preparadas)
 
     assert conteudo(banco_carga) == primeira
-    assert [len(linhas) for linhas in primeira] == [1, 2]  # o bairro e o "Não informado"
+    assert [len(linhas) for linhas in primeira] == [1, 1, 2, 1, 1]
 
 
 @pytest.mark.banco
-@pytest.mark.skipif(not BASICO.exists(), reason="sem os dados brutos em data/raw")
+@pytest.mark.skipif(not (BASICO.exists() and BASICO_MUNICIPIOS.exists()), reason="sem os dados brutos em data/raw")
 def test_carga_real_do_territorio(banco_carga):
-    """Protege a carga com os mapas reais: 17 regiões, 94 bairros e as contas da validação."""
+    """Protege a carga com os mapas reais: os números da validação (etapas 7, 23 e 40)."""
     carregar(banco_carga)
     with banco_carga.connect() as conexao:
         resultado = conexao.execute(text("""
-            SELECT (SELECT count(*) FROM regiao_op) AS regioes,
-                   (SELECT count(*) FROM bairro WHERE id_bairro <> 0) AS bairros,
+            SELECT (SELECT count(*) FROM municipio) AS municipios,
+                   (SELECT count(*) FROM regiao_imediata) AS regioes_imediatas,
+                   (SELECT count(*) FROM concentracao_urbana) AS concentracoes,
+                   (SELECT count(*) FROM municipio WHERE cod_concentracao_urbana = '4314902') AS grande_poa,
+                   (SELECT count(*) FROM municipio m JOIN regiao_imediata r USING (cod_regiao_imediata)
+                     WHERE NOT ST_Intersects(m.geom, r.geom)) AS municipio_fora_da_regiao,
+                   (SELECT count(*) FROM regiao_op) AS regioes,
+                   (SELECT count(*) FROM bairro) AS bairros,
                    (SELECT round((sum(ST_Area(geom)) / 1e6)::numeric, 2) FROM bairro) AS km2,
                    (SELECT id_regiao_op FROM bairro WHERE nome = 'SARANDI') AS regiao_sarandi,
                    (SELECT count(*) FROM bairro b JOIN regiao_op r USING (id_regiao_op)
                      WHERE NOT ST_Intersects(b.geom, r.geom)) AS fora_da_regiao
         """)).one()
     assert resultado._asdict() == {
+        "municipios": 497, "regioes_imediatas": 43, "concentracoes": 14, "grande_poa": 29,  # etapa 40
+        "municipio_fora_da_regiao": 0,
         "regioes": 17, "bairros": 94, "km2": Decimal("471.91"),  # validação, 2026-10-19
         "regiao_sarandi": 5,  # 97,8% na Norte (tratamento.md)
         "fora_da_regiao": 0,

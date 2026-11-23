@@ -1,7 +1,7 @@
 -- Eixos sociais de cada bairro oficial, do Censo 2022 (decisoes.md): renda do responsável,
 -- alfabetização de 15+, população em favelas e entorno, mais a população e as mulheres de
--- 15 a 19 anos. Vira o formato longo de censo_bairro em colunas e não depende do bairro do
--- nascimento. As contagens vão junto dos percentuais, para que uma região possa ser
+-- 15 a 19 anos. Vira o formato longo de censo_bairro em colunas. É o contexto social de POA:
+-- os nascimentos não têm bairro (decisoes.md, 2026-11-23). As contagens vão junto dos percentuais, para que uma região possa ser
 -- recalculada; a renda mediana não pode ser somada nem tirada a média entre bairros.
 CREATE OR REPLACE VIEW vw_indicadores_bairro AS
 WITH censo AS (
@@ -55,4 +55,4 @@ SELECT
     round(100 * c.moradores_sem_calcada / nullif(c.moradores_entorno, 0), 2) AS pct_sem_calcada
 FROM bairro b
 JOIN regiao_op r USING (id_regiao_op)
-JOIN censo c USING (id_bairro);  -- o "Não informado" não tem Censo e fica de fora
+JOIN censo c USING (id_bairro);
