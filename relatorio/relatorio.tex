@@ -1,0 +1,864 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{float}
+\usepackage{listings}
+\lstset{
+  language=SQL, basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60}, columns=fixed, frame=tb,
+  framesep=4pt, xleftmargin=0pt, captionpos=t, upquote=true,
+  morekeywords={FILTER,OVER,PARTITION,LATERAL,REPLACE,VIEW,WITH,USING,rank,corr,round,count}
+}
+\renewcommand{\lstlistingname}{Código}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\sloppy
+\raggedbottom
+
+\title{Gravidez na Adolescência em Porto Alegre:\\ uma Análise Temporal e Territorial}
+
+\author{Pedro Evaldt\inst{1}, Alexandre Raczinoski\inst{1}, Bruno Delgiovo\inst{1}}
+
+\address{Instituto de Informática -- Universidade Federal do Rio Grande do Sul
+  (UFRGS)\\
+  Porto Alegre -- RS -- Brasil\\
+  Disciplina INF01006 -- Projeto de Banco de Dados\\[6pt]
+  \footnotesize\texttt{pfsevaldt@inf.ufrgs.br}\\
+  \footnotesize\texttt{alexandre.rackzinoski@inf.ufrgs.br}\\
+  \footnotesize\texttt{bruno.delgiovo@inf.ufrgs.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+  Este trabalho, na área de bancos de dados aplicados à saúde, projeta e
+  implementa um banco relacional e geográfico para analisar a gravidez na
+  adolescência em Porto Alegre entre 2017 e 2024. O banco integra, no nível do
+  município, os nascimentos do SINASC, os indicadores do Censo 2022 e os mapas
+  do IBGE e da prefeitura, e calcula os indicadores em \emph{views} SQL,
+  verificadas por testes automatizados e pelos boletins da Secretaria Municipal
+  de Saúde. Os resultados mostram que a proporção de nascidos vivos de mães de
+  10 a 19 anos caiu de 11,83\% para 5,96\% na capital, ficou abaixo do restante
+  do estado em todos os anos e, entre os municípios gaúchos, é maior onde a renda
+  e a alfabetização são menores.
+\end{resumo}
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+A gravidez na adolescência é reconhecida pela Organização Mundial da Saúde como um
+problema de saúde pública, por associar-se a maiores riscos para a mãe e o
+recém-nascido e a condições sociais como baixa escolaridade e baixa
+renda~\cite{who2024}. No Brasil, cada nascimento é registrado no Sistema de
+Informações sobre Nascidos Vivos (SINASC), mantido pelo Ministério da
+Saúde~\cite{sinasc}, com variáveis da mãe, da gestação e do parto. Como o SINASC
+registra apenas nascidos vivos, a gravidez na adolescência é medida aqui pelos
+nascimentos de mães adolescentes: gestações interrompidas e perdas fetais não
+entram na contagem.
+
+Em Porto Alegre, a Secretaria Municipal de Saúde (SMS) publica a proporção de
+nascidos vivos de mães adolescentes em boletins anuais --- 6,41\% em
+2023~\cite{boletimsms}. Esse número, sozinho, não mostra se a evolução do
+indicador é particular da capital ou acompanha o estado, quem são as mães
+adolescentes, nem como o indicador se relaciona com a renda, a escolaridade e as
+condições de moradia de cada território --- informações úteis para orientar
+políticas de saúde voltadas ao tema.
+
+Responder a essas perguntas exige cruzar fontes que não foram feitas para isso. Os
+microdados do SINASC são distribuídos em arquivos anuais compactados
+(\texttt{.dbc}), sem estrutura de consulta; os indicadores sociais vêm do Censo
+2022 do IBGE~\cite{censo2022}, em dezenas de arquivos por tema; e os limites
+territoriais, em mapas de outro formato, cada um com sua própria chave.
+
+Por exemplo, comparar a proporção de mães adolescentes de um município com a renda
+mediana desse mesmo município exige abrir o arquivo \texttt{.dbc} de cada ano,
+filtrar os nascimentos pelo código de residência, localizar a variável de renda
+entre milhares de variáveis do Censo e conciliar os códigos de município, que têm
+seis dígitos no SINASC e sete no IBGE. Repetir isso para os 497 municípios do
+estado, sobre mais de um milhão de nascimentos, é inviável à mão; num banco
+relacional com o território modelado explicitamente, torna-se uma consulta SQL.
+
+O trabalho se destina à análise de indicadores de saúde no nível municipal e foi
+desenvolvido em conjunto com o grupo de Indicadores (GAT05) do PET-Saúde Digital,
+atividade de extensão que lhe dá uma aplicação concreta. Seu objetivo é projetar e
+implementar um banco de dados relacional e geográfico que integre os microdados do
+SINASC a indicadores sociais por território, permitindo analisar a evolução da
+gravidez na adolescência em Porto Alegre entre 2017 e 2024, o perfil das mães
+adolescentes da cidade e a posição da capital entre os municípios do Rio Grande do
+Sul. O banco usa o PostgreSQL com a extensão espacial PostGIS~\cite{postgis}, e a
+carga dos dados, os gráficos e os mapas são feitos em Python. A proposta inicial
+previa a análise por bairro, que se mostrou inviável com os dados públicos
+(Seção~\ref{sec:coleta}).
+
+Como contribuição, o trabalho oferece uma forma reprodutível de integrar microdados
+de saúde, agregados censitários e mapas num único banco, e uma base para a gestão
+municipal acompanhar o indicador no tempo e compará-lo com o restante do estado.
+A Seção~\ref{sec:base} descreve a base de dados; a Seção~\ref{sec:ambiente}, o
+ambiente de desenvolvimento; a Seção~\ref{sec:metodologia}, a metodologia; a
+Seção~\ref{sec:funcionalidades}, as funcionalidades e os resultados; a
+Seção~\ref{sec:cronograma}, o cronograma executado; e a
+Seção~\ref{sec:consideracoes}, as considerações finais.
+
+% =====================================================================
+\section{Descrição Detalhada da Base de Dados}
+\label{sec:base}
+% =====================================================================
+
+\subsection{Domínio e fontes}
+
+O banco descreve os nascidos vivos de mães residentes no Rio Grande do Sul entre
+2017 e 2024 --- com foco nas residentes em Porto Alegre --- e as condições sociais
+do território onde elas moram. A unidade de informação é o nascido vivo: cada
+linha da tabela central corresponde a um nascimento, com os dados da mãe, da
+gestação e do parto.
+
+Uma decisão importante de modelagem é que a mãe não é uma entidade própria. O
+SINASC não a identifica: dois filhos da mesma mulher são dois registros sem
+ligação entre si. Os dados dela são, por isso, atributos do nascimento, e o banco
+não permite acompanhar a mesma mãe ao longo do tempo, por exemplo para estudar a
+reincidência da gravidez na adolescência.
+
+O território é organizado em dois níveis: o município, agrupado nas regiões
+geográficas imediatas do IBGE, e, só para Porto Alegre, o bairro, agrupado nas
+Regiões do Orçamento Participativo (OP). O município é o nível em que todas as
+fontes se encontram; os bairros guardam o contexto social da capital.
+
+Quatro fontes, todas públicas, alimentam o banco (Tabela~\ref{tab:fontes}); o
+Cadastro Nacional de Estabelecimentos de Saúde (CNES) identifica os
+estabelecimentos onde os partos ocorreram.
+
+\begin{table}[H]
+\centering
+\caption{Fontes de dados do banco}
+\label{tab:fontes}
+\footnotesize
+\begin{tabular}{L{3.2cm} L{7.4cm} L{2.8cm}}
+\hline
+\textbf{Fonte} & \textbf{O que fornece} & \textbf{Formato} \\
+\hline
+SINASC (DATASUS) & Microdados de nascidos vivos de mães residentes no RS, 2017--2024 & Arquivos \texttt{.dbc} \\
+Censo 2022 (IBGE) & População, mulheres de 15--19 anos, renda, alfabetização, favelas e entorno, por município e por bairro; malhas municipais & \texttt{.csv} e \emph{shapefiles} \\
+ObservaPOA & Mapas dos 94 bairros e das 17 regiões do OP de Porto Alegre & \emph{Shapefiles} \\
+CNES (DATASUS) & Estabelecimentos de saúde (base completa) & Arquivos \texttt{.csv} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Modelo conceitual}
+
+A Figura~\ref{fig:der} apresenta o modelo conceitual (DER), na notação de
+Heuser~\cite{heuser}. A notação foi escolhida por explicitar a cardinalidade
+mínima de cada relacionamento, além da máxima, o que distingue as ligações
+obrigatórias das opcionais: todo nascimento tem exatamente um município de
+residência (1,1), mas pode não ter estabelecimento conhecido (0,1), porque o
+código do estabelecimento falta em parte dos registros.
+O \emph{Nascimento} é o centro do modelo: ele se liga a um \emph{Município}
+(onde a mãe reside), a um \emph{Estabelecimento} (onde ocorreu o parto) e aos
+domínios que descrevem escolaridade, raça/cor e tipo de parto. O \emph{Município}
+pertence a uma \emph{Região imediata}, pode fazer parte de uma \emph{Concentração
+urbana} e, pela relação com a \emph{Variável do Censo}, guarda os indicadores
+sociais. Os \emph{Bairros} de Porto Alegre, agrupados nas \emph{Regiões do OP}, têm
+a mesma relação com a \emph{Variável do Censo} e formam o contexto da capital.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/der_conceitual.png}
+\caption{Diagrama entidade-relacionamento (modelo conceitual), na notação de Heuser.}
+\label{fig:der}
+\end{figure}
+
+\subsection{Modelo lógico e dicionário de dados}
+
+O modelo lógico, implementado em PostgreSQL, está normalizado até a 3ª forma normal
+e tem quinze tabelas, listadas com o seu volume na Tabela~\ref{tab:volume}. A
+integridade é garantida por catorze chaves estrangeiras e por restrições
+\texttt{CHECK} que reproduzem as regras de limpeza dos dados (por exemplo, idade
+da mãe entre 1 e 65 anos). Colunas geradas pelo próprio banco evitam
+redundância: o ano sai da data de nascimento, e o município do bairro, do seu
+código do IBGE. Os valores derivados --- faixa etária, faixa de consultas e
+atraso escolar --- não são gravados, e sim calculados numa \emph{view} de apoio,
+para que uma mudança de regra não exija recarregar os dados.
+
+A Tabela~\ref{tab:dicionario} traz o dicionário da tabela \texttt{nascimento}, a
+principal do banco. Como exemplo, um registro pode descrever um nascimento de
+2023-05-10, de mãe de 17 anos, com escolaridade de nível médio, seis consultas de
+pré-natal e parto vaginal.
+
+\begin{table}[H]
+\centering
+\caption{Dicionário de dados da tabela \texttt{nascimento}}
+\label{tab:dicionario}
+\footnotesize
+\begin{tabular}{L{4.2cm} L{1.6cm} L{7.4cm}}
+\hline
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Descrição (origem no SINASC)} \\
+\hline
+\texttt{id\_nascimento} & inteiro & Chave primária, gerada pelo banco \\
+\texttt{data\_nascimento} & data & Data do nascimento (\texttt{DTNASC}) \\
+\texttt{ano} & inteiro & Ano, derivado da data (coluna gerada) \\
+\texttt{contador} & inteiro & Identificador do registro no ano (\texttt{CONTADOR}) \\
+\texttt{cod\_municipio} & texto(7) & Município de residência da mãe (FK, \texttt{CODMUNRES}) \\
+\texttt{idade\_mae} & inteiro & Idade da mãe (\texttt{IDADEMAE}) \\
+\texttt{cod\_escolaridade} & inteiro & Escolaridade da mãe (FK, \texttt{ESCMAE2010}) \\
+\texttt{serie\_escolar\_mae} & inteiro & Série concluída (\texttt{SERIESCMAE}) \\
+\texttt{cod\_raca\_cor} & inteiro & Raça/cor da mãe (FK, \texttt{RACACORMAE}) \\
+\texttt{consultas\_prenatal} & inteiro & Número de consultas de pré-natal (\texttt{CONSPRENAT}) \\
+\texttt{semanas\_gestacao} & inteiro & Semanas de gestação (\texttt{SEMAGESTAC}) \\
+\texttt{peso\_g} & inteiro & Peso ao nascer, em gramas (\texttt{PESO}) \\
+\texttt{cod\_tipo\_parto} & inteiro & Tipo de parto (FK, \texttt{PARTO}) \\
+\texttt{cnes\_estabelecimento} & texto(7) & Estabelecimento do parto (FK, \texttt{CODESTAB}) \\
+\hline
+\end{tabular}
+\end{table}
+
+Os indicadores do Censo ficam em formato longo: as tabelas
+\texttt{censo\_municipio} e \texttt{censo\_bairro} guardam uma linha por território
+e variável (território, código da variável, valor), e a tabela
+\texttt{variavel\_censo}, comum às duas, descreve cada variável (código, tema e
+descrição, vindos do dicionário do IBGE). Esse formato aceita qualquer indicador
+novo sem mudar a estrutura. As medianas de renda são sempre as publicadas pelo
+IBGE em cada nível, e não recalculadas a partir dos setores censitários.
+
+\subsection{Volume de dados}
+
+A Tabela~\ref{tab:volume} resume o conteúdo e o volume de cada tabela. A tabela
+\texttt{nascimento} tem 1.025.303 registros de mães residentes no Rio Grande do
+Sul, dos quais 122.621 de residentes em Porto Alegre, entre 12.850 (2024) e
+18.490 (2017) por ano.
+
+\begin{table}[H]
+\centering
+\caption{Tabelas do banco, por grupo, e número de linhas}
+\label{tab:volume}
+\footnotesize
+\begin{tabular}{L{4.4cm} L{7.0cm} R{1.8cm}}
+\hline
+\textbf{Tabela} & \textbf{Conteúdo} & \textbf{Linhas} \\
+\hline
+\multicolumn{3}{l}{\emph{Território}} \\
+\texttt{regiao\_imediata} & Regiões geográficas imediatas do IBGE, com geometria & 43 \\
+\texttt{concentracao\_urbana} & Concentrações urbanas do IBGE no RS & 14 \\
+\texttt{municipio} & Municípios do RS, com geometria & 497 \\
+\texttt{regiao\_op} & Regiões do Orçamento Participativo de Porto Alegre & 17 \\
+\texttt{bairro} & Bairros oficiais de Porto Alegre, com geometria & 94 \\
+\multicolumn{3}{l}{\emph{Nascimentos (SINASC) e estabelecimentos (CNES)}} \\
+\texttt{nascimento} & Um nascido vivo de mãe residente no RS, 2017--2024 & 1.025.303 \\
+\texttt{estabelecimento} & Estabelecimentos onde ocorreram os partos & 711 \\
+\multicolumn{3}{l}{\emph{Domínios e faixas}} \\
+\texttt{escolaridade\_mae}, \texttt{raca\_cor}, \texttt{tipo\_parto}, \texttt{faixa\_etaria}, \texttt{faixa\_consultas} & Códigos do SINASC e faixas das análises & 21 \\
+\multicolumn{3}{l}{\emph{Censo 2022}} \\
+\texttt{variavel\_censo} & Código, tema e descrição de cada variável & 3.512 \\
+\texttt{censo\_municipio} & Valor de cada variável em cada município & 1.745.464 \\
+\texttt{censo\_bairro} & Valor de cada variável em cada bairro de POA & 330.128 \\
+\hline
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Ambiente de Desenvolvimento}
+\label{sec:ambiente}
+% =====================================================================
+
+Um princípio orientou todas as escolhas: como os integrantes trabalham em sistemas
+operacionais diferentes, o ambiente precisa ser reprodutível e independente da
+máquina.
+
+\subsection{Equipamentos e padronização}
+
+O desenvolvimento ocorreu em computadores pessoais, dois com Linux e um com Windows
+(com o Docker Desktop). Para que o banco se comporte igual em todas as máquinas, o
+PostgreSQL com PostGIS roda em um contêiner Docker, definido por um arquivo
+\texttt{docker-com\-pose} com a imagem em versão fixa~\cite{docker}. Subir o
+ambiente é um só comando, e outro comando reconstrói o banco do zero (esquema,
+cargas e \emph{views}) em cerca de dois minutos, sempre com o mesmo resultado. O
+código é escrito de forma multiplataforma, com os caminhos de arquivo montados por
+biblioteca, sem depender de comandos específicos de um sistema operacional, e o
+código e a documentação são versionados com Git.
+
+\subsection{Armazenamento: PostgreSQL e PostGIS}
+
+O SGBD escolhido é o PostgreSQL~18~\cite{postgresql}, com a extensão
+PostGIS~3.6~\cite{postgis}. O PostgreSQL atende às necessidades relacionais do
+projeto --- chaves estrangeiras, restrições de integridade e consultas com junções,
+agregações e funções de janela --- e é gratuito e de código aberto. O PostGIS é
+essencial porque os municípios, as regiões imediatas, os bairros e as regiões do OP
+têm geometria: ele permite guardar os polígonos, fazer a junção espacial que liga
+cada bairro à sua região, converter os mapas para um sistema de coordenadas métrico
+e simplificar os contornos para os mapas.
+
+\subsection{Linguagem e bibliotecas}
+
+O processo de extração, limpeza e carga é escrito em Python~3.11, cujas
+dependências são gerenciadas pela ferramenta \emph{uv}, que fixa as versões e
+garante que todos instalem exatamente o mesmo conjunto. A biblioteca
+\emph{pandas} manipula as tabelas, e a \emph{geopandas}~\cite{geopandas} lê os
+\emph{shapefiles} e trata as geometrias. Os arquivos \texttt{.dbc} do DATASUS, um
+formato compactado próprio, são lidos com \emph{pyreaddbc} e \emph{dbfread}. O
+acesso ao banco usa o driver \emph{psycopg}~3 com SQLAlchemy, os testes
+automatizados usam o \emph{pytest}, e os gráficos e mapas são desenhados com a
+\emph{matplotlib}~\cite{matplotlib}.
+
+\subsection{Justificativa das escolhas}
+
+As escolhas priorizam dados abertos, reprodutibilidade e colaboração. O PostgreSQL
+com PostGIS é a opção livre mais consolidada para dados relacionais com componente
+geográfico, e o Python lê os formatos do DATASUS, do IBGE e da prefeitura com
+bibliotecas maduras. A visualização, prevista inicialmente no Power BI, foi feita
+por um \emph{script} Python que lê as \emph{views} do banco e gera as figuras deste
+relatório. A troca manteve a visualização reprodutível como o resto do projeto ---
+se a carga mudar, as figuras são refeitas por um comando --- e preservou o
+princípio de que a lógica dos indicadores fica no PostgreSQL: o \emph{script} só
+desenha o que as \emph{views} devolvem.
+
+% =====================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+% =====================================================================
+
+\subsection{Desenho do trabalho}
+
+O desenvolvimento seguiu a sequência clássica de projeto de banco de dados: a partir
+da exploração das fontes, elaborou-se o modelo conceitual (DER), dele derivou-se o
+modelo lógico normalizado, que foi implementado no PostgreSQL; em seguida, um
+processo de ETL carregou os dados brutos no banco, e, por fim, foram definidas as
+\emph{views} que calculam os indicadores e as visualizações que os apresentam. A
+regra geral é que o dado bruto é imutável: os \emph{scripts} leem de uma pasta de
+dados brutos e nunca a alteram.
+
+Os objetivos específicos acompanham essa sequência: (i) extrair, limpar e
+padronizar os nascimentos do SINASC de todo o estado; (ii) integrar os indicadores
+do Censo 2022 numa dimensão territorial hierárquica (município~$\rightarrow$~região
+geográfica imediata), com os bairros de Porto Alegre como contexto; (iii) elaborar
+o modelo conceitual e o modelo lógico em 3ª forma normal; (iv) definir, em
+\emph{views} SQL, os indicadores que descrevem o fenômeno no tempo e no território;
+e (v) apresentar os resultados em gráficos e mapas gerados a partir das
+\emph{views}.
+
+\subsection{Coleta de dados}
+\label{sec:coleta}
+
+Toda a coleta é automatizada por \emph{scripts}, para ser reprodutível e
+documentada. Os microdados do SINASC e a base do CNES~\cite{cnes} são baixados do
+servidor de arquivos do DATASUS; os agregados do Censo 2022 e as malhas, dos
+servidores do IBGE; e os mapas dos bairros e das regiões do OP, do
+ObservaPOA~\cite{observapoa}. Cada arquivo baixado tem a origem e a soma de
+verificação registradas. O recorte adotado carrega todos os nascidos vivos de mães
+residentes no Rio Grande do Sul, de qualquer idade: a faixa etária é filtro das
+análises, e não corte da carga, porque o total de nascimentos é o denominador do
+indicador principal.
+
+A proposta original previa analisar os nascimentos por bairro e por Região do OP
+de Porto Alegre. Os arquivos públicos do SINASC, porém, não trazem o bairro de
+residência da mãe, apenas o município, e a análise por bairro dependia dos
+microdados solicitados à SMS por meio da atividade de extensão. Esses microdados
+não foram disponibilizados, e o trabalho adotou um plano de contingência baseado só
+em dados públicos: como os arquivos do DATASUS já trazem todos os nascimentos do
+estado, organizados pelo município de residência, Porto Alegre passou a ser
+comparada com os demais municípios gaúchos, mantendo-se no centro da análise.
+Antes da mudança, uma nova etapa de validação confirmou que o IBGE publica os
+mesmos indicadores por município e que os números de Porto Alegre por município
+são idênticos à soma dos seus 94 bairros. Os bairros continuam no banco, com os
+indicadores do Censo, como retrato das desigualdades internas da cidade.
+
+\subsection{Tratamento dos dados}
+
+O tratamento transforma os dados brutos em registros consistentes, sempre com o
+motivo de cada regra documentado. As principais regras são:
+
+\begin{itemize}
+  \item \textbf{Códigos de ``ignorado'' viram nulo.} No SINASC, códigos como o 9
+  (ignorado) e os campos vazios são convertidos em valores nulos, conferidos com o
+  dicionário oficial, para que a ausência de informação não seja confundida com um
+  código válido. A exceção é o número de consultas vazio, que o SINASC classifica
+  como nenhuma consulta.
+  \item \textbf{Município de residência.} O SINASC usa os seis primeiros dígitos do
+  código de município do IBGE, sem o dígito verificador. A carga liga cada
+  nascimento ao seu município por esses dígitos, e um índice único do banco garante
+  que eles nunca apontem para dois municípios.
+  \item \textbf{Nomes de bairro.} Como os códigos de bairro do Censo e dos mapas
+  são incompatíveis, uma função que normaliza acentos, maiúsculas e abreviações
+  gera a chave que faz os 94 nomes casarem entre as duas fontes.
+  \item \textbf{Território.} A região imediata e a concentração urbana de cada
+  município vêm do próprio Censo, e as malhas do IBGE, que trazem as lagoas Mirim e
+  dos Patos como se fossem municípios, perdem esses dois polígonos. Cada bairro é
+  atribuído à região do OP onde está a maior parte de sua área, por junção espacial
+  dos mapas. As geometrias são convertidas para SIRGAS 2000 / UTM 22S (EPSG:31982),
+  métrico e reconhecido pelo PostGIS.
+  \item \textbf{Censo.} Valores suprimidos pelo IBGE viram nulos, nunca zero. A
+  população em favelas de cada município e de cada bairro é obtida somando a
+  população dos setores censitários marcados como favela, operação válida por se
+  tratar de contagens de pessoas.
+\end{itemize}
+
+\subsection{Indicadores}
+\label{sec:indicadores}
+
+A proporção segue a definição da SMS, e o atraso escolar, a do INEP, para que
+possam ser comparados com as publicações oficiais:
+
+\begin{itemize}
+  \item \textbf{Proporção de nascidos vivos de mães adolescentes}, por ano $a$:
+  $P_a = 100 \cdot N_a^{10\text{--}19} / N_a$, em que $N_a$ é o total de nascidos
+  vivos do ano, incluídos os de idade da mãe ignorada, como faz a SMS. É o
+  indicador principal do trabalho, e só depende do SINASC.
+  \item \textbf{Taxa de fecundidade de 15 a 19 anos}, no triênio 2021--2023:
+  $T = 1000 \cdot (N_{2021\text{--}2023}^{15\text{--}19}/3) / M^{15\text{--}19}$,
+  em que $M^{15\text{--}19}$ é o número de mulheres de 15 a 19 anos no Censo 2022.
+  A média do triênio, centrado no ano do Censo, reduz a flutuação anual e a
+  defasagem entre o numerador e o denominador.
+  \item \textbf{Atraso escolar das mães de 10 a 19 anos}: a mãe está em atraso
+  quando concluiu duas ou mais séries a menos que o esperado para a idade (idade
+  menos sete), pelo critério de distorção idade-série do INEP~\cite{inep}. O
+  percentual é calculado sobre as mães com escolaridade conhecida.
+  \item \textbf{Correlação entre municípios}: coeficientes de Pearson e de
+  Spearman entre a proporção (ou a taxa) e cada eixo social do Censo, só nos
+  municípios com 300 ou mais nascimentos no triênio, porque, abaixo disso, poucos
+  nascimentos mudam muito a proporção. O Spearman usa a média dos postos nos
+  empates, frequentes na renda mediana.
+\end{itemize}
+
+\subsection{Etapas de desenvolvimento}
+
+O desenvolvimento passou por seis etapas --- coleta, validação, modelagem, ETL,
+\emph{views} e visualização ---, encadeadas como mostra a Figura~\ref{fig:fluxo}.
+A validação (o ``Bloco 0'') veio antes da modelagem, para confirmar que as fontes
+sustentavam o projeto; só então o modelo foi fixado, implementado e carregado.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.45cm,
+  box/.style={rectangle, draw, rounded corners, align=center, text width=3.2cm,
+              minimum height=1.05cm, inner sep=2pt, fill=black!5,
+              font=\scriptsize},
+  seta/.style={-{Stealth[length=1.6mm]}, thick}
+]
+\node[box] (fonte) {Dado bruto: \mbox{SINASC}, Censo 2022, \mbox{ObservaPOA}, CNES};
+\node[box, right=of fonte] (valid) {Validação: completude, códigos e fontes oficiais};
+\node[box, right=of valid] (model) {Modelagem: DER $\rightarrow$ \mbox{modelo lógico} (3FN) $\rightarrow$ DDL};
+\node[box, right=of model] (extr) {Extração: \texttt{.dbc}, \texttt{.csv} e \emph{shapefiles} (Python)};
+\node[box, below=of extr] (transf) {Transformação: \mbox{``ignorado''} $\rightarrow$ nulo, nomes, EPSG:31982};
+\node[box, left=of transf] (carga) {Carga no \mbox{PostgreSQL} + PostGIS};
+\node[box, left=of carga] (views) {\emph{Views} SQL: cálculo dos indicadores};
+\node[box, left=of views] (viz) {Visualização: gráficos e mapas (Python)};
+\draw[seta] (fonte) -- (valid);
+\draw[seta] (valid) -- (model);
+\draw[seta] (model) -- (extr);
+\draw[seta] (extr) -- (transf);
+\draw[seta] (transf) -- (carga);
+\draw[seta] (carga) -- (views);
+\draw[seta] (views) -- (viz);
+\end{tikzpicture}
+\caption{Fluxograma das etapas de desenvolvimento, da coleta à visualização.}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Avaliação e testes}
+
+A corretude do banco é verificada de duas formas. A primeira é uma suíte de
+200 testes automatizados (\emph{pytest}) que protege as funções de
+transformação, a criação do esquema e o cálculo dos indicadores nas \emph{views},
+comparando cada indicador com um caso calculado à mão. Os testes do esquema e da
+carga criam bancos temporários, aplicam o DDL do zero e os apagam no fim, sem
+tocar no banco do projeto; cada \emph{view} de Porto Alegre é testada com um
+nascimento de outro município, que precisa ficar de fora.
+
+A segunda são conferências contra referências externas e contra os próprios
+arquivos brutos: o total de nascimentos de cada ano bate com os arquivos do
+DATASUS; o total e a proporção de 2023 (13.663 nascimentos e 6,41\% de mães de
+10--19 anos) coincidem com o boletim da SMS~\cite{boletimsms}; e o total de 2021
+(14.153) supera em quatro registros (0,03\%) os 14.149 informados pela SMS. Essa
+diferença não pôde ser rastreada registro a registro; suas causas prováveis são as
+datas diferentes de extração e a inclusão, na base nacional do DATASUS, de
+nascimentos de residentes ocorridos em outros estados --- o banco tem partos de mães
+gaúchas em 251 estabelecimentos fora do RS. Os números de Porto Alegre
+permaneceram idênticos depois da mudança de recorte, e as correlações calculadas no
+banco coincidem com as calculadas em Python na validação. Verifica-se ainda que o
+processo é idempotente --- duas reconstruções seguidas produzem exatamente o mesmo
+banco --- e que não há chaves estrangeiras órfãs. Para este relatório, o banco foi
+reconstruído numa máquina nova, a partir de um novo \emph{download} das fontes, e
+reproduziu os mesmos números.
+
+\subsection{Limitações}
+
+Três limitações condicionam a leitura dos resultados. A primeira é temporal: os
+indicadores sociais vêm de um único momento, o Censo 2022, enquanto os nascimentos
+cobrem de 2017 a 2024. A série anual não é afetada, porque a proporção usa apenas
+o SINASC; o Censo entra só na taxa de fecundidade e na correlação entre
+municípios, ambas restritas ao triênio 2021--2023, centrado no ano do Censo. A
+segunda é de medida: o SINASC conta nascidos vivos, e não gestações. A terceira é de
+inferência: a correlação compara municípios e não permite concluir nada sobre cada
+mãe, nem estabelecer relações de causa.
+
+% =====================================================================
+\section{Funcionalidades e Resultados}
+\label{sec:funcionalidades}
+% =====================================================================
+
+As funcionalidades do banco são implementadas como \emph{views} SQL, que concentram
+toda a lógica dos indicadores e são consumidas pelo \emph{script} de visualização.
+Elas se dividem em básicas, consultas diretas que calculam um indicador, e
+avançadas, que comparam a capital com o estado e cruzam o indicador com os eixos
+sociais (Tabela~\ref{tab:views}). As \emph{views} de indicadores devolvem as
+contagens ao lado dos percentuais, para que nenhuma proporção precise ser somada ou
+tirada a média depois.
+
+\begin{table}[H]
+\centering
+\caption{\emph{Views} do banco e o que cada uma calcula}
+\label{tab:views}
+\footnotesize
+\begin{tabular}{L{5.3cm} L{6.3cm} L{1.6cm}}
+\hline
+\textbf{\emph{View}} & \textbf{O que calcula} & \textbf{Tipo} \\
+\hline
+\texttt{vw\_nascimento} & Cada nascimento com os valores derivados: faixa etária, faixa de consultas e atraso escolar & Apoio \\
+\texttt{vw\_proporcao\_cidade} & Proporção de mães de 10--19, 10--14 e 15--19 anos, por ano, em POA & Básica \\
+\texttt{vw\_taxa\_fecundidade\_cidade} & Taxa de fecundidade de 15--19 anos de POA no triênio & Básica \\
+\texttt{vw\_atraso\_escolar\_cidade} & Atraso escolar das mães de 10--19 anos, por ano, em POA & Básica \\
+\texttt{vw\_indicadores\_municipio}, \texttt{vw\_indicadores\_bairro} & Eixos sociais do Censo (renda, alfabetização, favelas, entorno) por território & Básica \\
+\texttt{vw\_proporcao\_grupo} & Série da proporção em POA, no resto da concentração urbana e no resto do RS & Avançada \\
+\texttt{vw\_municipio\_trienio} & Proporção, taxa e eixos sociais de cada município no triênio & Avançada \\
+\texttt{vw\_correlacao\_municipio} & Correlações de Pearson e de Spearman entre os indicadores e os eixos & Avançada \\
+\texttt{vw\_perfil\_maes\_poa} & Perfil das mães de 10--19 anos de POA contra o das de 20 anos ou mais & Avançada \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Exemplos de implementação}
+
+O Código~\ref{lst:grupo} mostra, sem os comentários, a \emph{view} que compara Porto
+Alegre com o estado. Os três grupos não se sobrepõem --- a capital, o restante da
+sua concentração urbana definida pelo IBGE (28 municípios) e o restante do estado
+---, e somá-los dá o RS inteiro. As contagens condicionais usam a cláusula
+\texttt{FILTER}, que evita uma subconsulta por faixa etária.
+
+\begin{lstlisting}[caption={Trecho da \emph{view} \texttt{vw\_proporcao\_grupo}}, label=lst:grupo]
+CREATE OR REPLACE VIEW vw_proporcao_grupo AS
+WITH grupo AS (
+  SELECT cod_municipio,
+         CASE WHEN cod_municipio = '4314902' THEN 1            -- Porto Alegre
+              WHEN cod_concentracao_urbana = '4314902' THEN 2  -- resto da conc.
+              ELSE 3                                           -- resto do RS
+         END AS ordem_grupo
+  FROM municipio
+)
+SELECT v.ano, g.ordem_grupo,
+       count(*) AS nascidos_vivos,
+       count(*) FILTER (WHERE v.idade_mae BETWEEN 10 AND 19)
+         AS nascidos_maes_10_19,
+       round(100.0 * count(*) FILTER (WHERE v.idade_mae BETWEEN 10 AND 19)
+             / count(*), 2) AS proporcao_10_19
+FROM vw_nascimento v
+JOIN grupo g USING (cod_municipio)
+GROUP BY v.ano, g.ordem_grupo;
+\end{lstlisting}
+
+O Código~\ref{lst:spearman} mostra como a correlação de Spearman é calculada
+inteiramente no banco: funções de janela dão o posto de cada município em cada
+eixo, com a média dos postos nos empates, e o Spearman é a correlação de Pearson
+(\texttt{corr}) entre os postos. Os eixos entram em formato longo, uma linha por
+município e eixo, para que uma única consulta calcule as correlações de todos eles.
+
+\begin{lstlisting}[caption={Trecho da \emph{view} \texttt{vw\_correlacao\_municipio}}, label=lst:spearman]
+postos AS (
+    SELECT *,
+        rank() OVER (PARTITION BY ordem ORDER BY valor)
+          + (count(*) OVER (PARTITION BY ordem, valor) - 1) / 2.0 AS posto_valor,
+        rank() OVER (PARTITION BY ordem ORDER BY proporcao_10_19)
+          + (count(*) OVER (PARTITION BY ordem, proporcao_10_19) - 1) / 2.0
+          AS posto_proporcao
+    FROM eixos   -- um municipio analisavel por eixo social
+)
+SELECT ordem, eixo, count(*) AS municipios,
+       round(corr(proporcao_10_19, valor)::numeric, 2)       AS pearson_proporcao,
+       round(corr(posto_proporcao, posto_valor)::numeric, 2) AS spearman_proporcao
+FROM postos
+GROUP BY ordem, eixo;
+\end{lstlisting}
+
+As figuras a seguir são geradas por um \emph{script} que consulta essas
+\emph{views} e as geometrias do banco; os mapas usam os contornos simplificados
+pelo próprio PostGIS (\texttt{ST\_SimplifyPreserveTopology}).
+
+\subsection{Evolução em Porto Alegre e comparação com o estado}
+
+Em Porto Alegre, a proporção de nascidos vivos de mães de 10 a 19 anos caiu de
+11,83\% em 2017 para 5,96\% em 2024 (Figura~\ref{fig:series}a). A queda acompanha
+a do estado: os três grupos caem no período, e a capital fica abaixo dos outros
+dois em todos os anos; em 2024, as proporções são de 5,96\%, 7,58\% e 8,17\%. A
+queda da proporção não é efeito da redução do total de nascimentos: na capital, os
+nascidos vivos de mães adolescentes passaram de 2.188 para 766 ($-65\%$), enquanto
+o total caiu de 18.490 para 12.850 ($-31\%$). Entre as mães de 10 a 14 anos, a
+proporção passou de 0,37\% para 0,20\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/series.pdf}
+\caption{(a) Proporção de nascidos vivos de mães de 10 a 19 anos, por ano, em
+Porto Alegre, no restante da sua concentração urbana e no restante do RS. (b)
+Mães de 10 a 19 anos de Porto Alegre com atraso escolar, entre as que têm a
+escolaridade informada.}
+\label{fig:series}
+\end{figure}
+
+O atraso escolar das mães adolescentes da capital também caiu, de 67,39\% em 2017
+para 51,11\% em 2024 (Figura~\ref{fig:series}b), mas continua atingindo metade
+delas. No triênio 2021--2023, a taxa de fecundidade de 15 a 19 anos de Porto Alegre
+foi de 25,59 nascidos vivos por mil mulheres dessa idade, contra 32,48 por mil no
+estado.
+
+\subsection{Distribuição entre os municípios e eixos sociais}
+
+No triênio 2021--2023 somado, 166 municípios têm 300 ou mais nascimentos e reúnem
+89\% dos nascimentos do estado. Entre eles, a proporção vai de 4,1\% a 23,5\%, e
+Porto Alegre, com 7,09\%, é a 33ª menor (Figura~\ref{fig:municipios}a). As menores
+proporções estão nas regiões imediatas de Novo Hamburgo--São Leopoldo e de Caxias
+do Sul, como em Ivoti (4,1\%), Feliz (4,3\%) e Bom Princípio (4,5\%); as maiores,
+em municípios de menos de 13 mil habitantes, como Redentora (23,5\%), Cerro Grande
+do Sul (19,5\%) e Mostardas (18,9\%).
+
+A Tabela~\ref{tab:correlacao} traz as correlações com cada eixo social. A
+proporção é menor onde a renda mediana (Pearson $-0{,}66$; Spearman $-0{,}68$) e a
+alfabetização ($-0{,}67$; $-0{,}71$) são maiores, e maior onde mais moradores vivem
+em ruas sem pavimentação ($+0{,}40$) ou sem bueiro ($+0{,}44$). Os dois
+coeficientes concordam, o que indica que a relação não depende de poucos municípios extremos; o quadrado da correlação
+com a renda ($r^2 \approx 0{,}44$) mostra que ela acompanha cerca de 44\% da
+variação da proporção entre os municípios. Renda e alfabetização estão fortemente
+associadas entre si ($0{,}76$), e por isso seus efeitos não podem ser separados
+nesta análise. A taxa de fecundidade segue o mesmo sentido, com correlações mais
+fracas. A população em favelas fica de fora, porque só 53 municípios a têm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/municipios.pdf}
+\caption{(a) Proporção de nascidos vivos de mães de 10 a 19 anos por município,
+no triênio 2021--2023; entre parênteses, o número de municípios em cada classe.
+(b) Proporção e renda mediana do responsável pelo domicílio nos municípios com 300
+ou mais nascimentos no triênio.}
+\label{fig:municipios}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Correlação entre os indicadores e os eixos sociais nos 166 municípios com
+300 ou mais nascimentos no triênio 2021--2023}
+\label{tab:correlacao}
+\footnotesize
+\begin{tabular}{L{5.8cm} R{1.6cm} R{1.6cm} R{1.6cm} R{1.6cm}}
+\hline
+ & \multicolumn{2}{c}{\textbf{Proporção 10--19}} & \multicolumn{2}{c}{\textbf{Taxa 15--19}} \\
+\textbf{Eixo social (Censo 2022)} & \textbf{Pearson} & \textbf{Spearman} & \textbf{Pearson} & \textbf{Spearman} \\
+\hline
+Renda mediana do responsável & $-0{,}66$ & $-0{,}68$ & $-0{,}45$ & $-0{,}46$ \\
+Renda média do responsável & $-0{,}57$ & $-0{,}58$ & $-0{,}39$ & $-0{,}37$ \\
+Alfabetizados de 15 anos ou mais (\%) & $-0{,}67$ & $-0{,}71$ & $-0{,}55$ & $-0{,}57$ \\
+Moradores sem pavimentação (\%) & $+0{,}40$ & $+0{,}47$ & $+0{,}16$ & $+0{,}24$ \\
+Moradores sem bueiro (\%) & $+0{,}44$ & $+0{,}50$ & $+0{,}41$ & $+0{,}45$ \\
+Moradores sem iluminação (\%) & $+0{,}22$ & $+0{,}20$ & $+0{,}19$ & $+0{,}16$ \\
+Moradores sem calçada (\%) & $+0{,}30$ & $+0{,}29$ & $+0{,}18$ & $+0{,}17$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Perfil das mães adolescentes de Porto Alegre}
+
+A Figura~\ref{fig:perfil} compara, em Porto Alegre e no período 2017--2024, as
+mães de 10 a 19 anos com as de 20 anos ou mais. Entre as adolescentes, há mais
+mães pretas e pardas (42,5\% contra 28,5\%), menos pré-natal com sete ou mais
+consultas (66,9\% contra 79,7\%) e menos cesáreas (26,7\% contra 51,9\%), enquanto
+a prematuridade e o baixo peso ao nascer são semelhantes nos dois grupos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/perfil.pdf}
+\caption{Perfil das mães de Porto Alegre, 2017--2024: percentual de cada
+característica entre as mães de 10 a 19 anos e entre as de 20 anos ou mais,
+calculado sobre os nascimentos com a informação.}
+\label{fig:perfil}
+\end{figure}
+
+\subsection{Contexto social dos bairros de Porto Alegre}
+
+Como o SINASC público não traz o bairro, os nascimentos não podem ser cruzados com
+os bairros; o banco guarda, porém, os indicadores do Censo de cada um deles, que
+mostram uma desigualdade interna que a média do município esconde
+(Figura~\ref{fig:bairros}). A renda mediana do responsável vai de R\$~1.212 a
+R\$~15.000 entre os bairros, e 38 dos 94 bairros têm população em favelas,
+que chega a 70,3\% no bairro Serraria. Esse é o contexto que a análise dos
+nascimentos por bairro, possível com os microdados da SMS, poderia retomar.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/bairros.pdf}
+\caption{Bairros de Porto Alegre pela (a) renda mediana do responsável e (b)
+proporção da população em favelas, no Censo 2022; os contornos escuros são as
+Regiões do Orçamento Participativo.}
+\label{fig:bairros}
+\end{figure}
+
+\subsection{Discussão}
+
+Os resultados respondem às três perguntas do trabalho. No tempo, a gravidez na
+adolescência, medida pelos nascidos vivos, caiu pela metade em Porto Alegre entre
+2017 e 2024, numa tendência compartilhada com o restante do estado; a capital,
+porém, manteve-se abaixo dos outros grupos em todos os anos. No território, a
+posição de Porto Alegre --- a 33ª menor proporção entre 166 municípios --- é
+coerente com a sua renda e alfabetização, entre as mais altas do estado, e a
+associação entre a proporção e esses eixos é forte e consistente nos dois
+coeficientes. No perfil, as mães adolescentes da capital são mais
+frequentemente pretas ou pardas e chegam a menos consultas de pré-natal, o que
+aponta grupos para ações de cuidado. O banco descreve essas relações, mas não as
+explica: as causas da queda e da associação com a renda não podem ser testadas com
+estes dados, e a correlação entre municípios não se transfere para cada mãe.
+
+% =====================================================================
+\section{Cronograma}
+\label{sec:cronograma}
+% =====================================================================
+
+A Tabela~\ref{tab:cronograma} apresenta as etapas executadas, todas concluídas
+em dezembro de 2026. A principal mudança em relação ao planejado foi a troca do
+bairro pelo município como nível de análise, em novembro, quando ficou claro que
+os microdados da SMS não seriam disponibilizados; como o processo era reprodutível
+e testado, o modelo, a carga e as \emph{views} foram refeitos para o estado inteiro
+em poucos dias, sem perda dos resultados já conferidos.
+
+\begin{table}[H]
+\centering
+\caption{Etapas executadas}
+\label{tab:cronograma}
+\footnotesize
+\begin{tabular}{L{9.2cm} L{3.6cm}}
+\hline
+\textbf{Etapa} & \textbf{Período} \\
+\hline
+Validação das fontes (``Bloco 0'') & out/2026 \\
+Modelagem conceitual e lógica (3FN) e esquema (DDL) & out/2026 \\
+ETL e \emph{views} dos indicadores de Porto Alegre & out/2026 \\
+Proposta e base de dados (Entrega 03) & out/2026 \\
+Mudança de recorte: modelo, carga e \emph{views} do RS & nov/2026 \\
+Resultados parciais e apresentação & nov/2026 \\
+Visualizações e relatório final & dez/2026 \\
+\hline
+\end{tabular}
+\end{table}
+
+O trabalho foi conduzido pelos três integrantes, com Pedro Evaldt na coordenação e
+nas decisões de escopo e de modelo, além do contato com a SMS pela atividade de
+extensão (GAT05 do PET-Saúde Digital). A modelagem, o ETL, a validação, as
+visualizações e o texto foram discutidos e revisados em conjunto.
+
+% =====================================================================
+\section{Considerações Finais}
+\label{sec:consideracoes}
+% =====================================================================
+
+Este trabalho projetou e implementou um banco de dados relacional e geográfico que
+integra os microdados do SINASC a indicadores sociais do Censo 2022, tendo o
+município como nível de integração. O banco mostrou a queda do indicador principal
+em Porto Alegre, a posição da capital abaixo do restante do estado, a associação,
+entre os municípios gaúchos, entre a proporção de mães adolescentes, a renda e a
+escolaridade, e o perfil das mães adolescentes da capital. Para a computação, o
+trabalho exemplifica a integração de fontes heterogêneas num único banco
+relacional e espacial; para a gestão da saúde no município, oferece uma base que
+situa Porto Alegre no estado e pode ser atualizada a cada novo ano do SINASC.
+
+O projeto exercitou a modelagem e a normalização de dados, o uso de SQL para
+calcular indicadores --- inclusive estatísticas como a correlação de postos, com
+funções de janela ---, o tratamento de dados reais e incompletos e o trabalho com
+dados geográficos. A principal lição foi o valor de um processo reprodutível e
+testado: a mudança de recorte e a reconstrução do banco numa máquina nova foram
+feitas sem perder nenhum dos resultados já conferidos.
+
+Como trabalho futuro, os microdados com o bairro de residência, que poderiam ser
+solicitados por meio de um projeto submetido ao Comitê de Ética da Prefeitura,
+permitiriam retomar a análise dentro da capital, já que os bairros e seus
+indicadores estão no banco. Estimativas populacionais anuais por sexo e idade
+permitiriam calcular a taxa de fecundidade ano a ano, e o número de gestações
+anteriores registrado no SINASC permitiria estimar a reincidência sem identificar a
+mãe.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{who2024}
+World Health Organization (2024).
+\newblock \emph{Adolescent pregnancy}. Fact sheet. Genebra: WHO.
+\newblock Disponível em:
+\url{https://www.who.int/news-room/fact-sheets/detail/adolescent-pregnancy}.
+
+\bibitem{sinasc}
+Brasil, Ministério da Saúde (2024).
+\newblock \emph{Sistema de Informações sobre Nascidos Vivos (SINASC)}. DATASUS.
+\newblock Disponível em: \url{https://datasus.saude.gov.br/nascidos-vivos-desde-1994-sinasc}.
+
+\bibitem{boletimsms}
+Porto Alegre, Secretaria Municipal de Saúde (2025).
+\newblock \emph{Boletim Epidemiológico de Nascidos Vivos}. Porto Alegre.
+
+\bibitem{censo2022}
+Instituto Brasileiro de Geografia e Estatística --- IBGE (2023).
+\newblock \emph{Censo Demográfico 2022: Agregados por Setores Censitários}.
+\newblock Disponível em: \url{https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-2022.html}.
+
+\bibitem{postgis}
+PostGIS Project (2024).
+\newblock \emph{PostGIS --- Spatial and Geographic Objects for PostgreSQL}.
+\newblock Disponível em: \url{https://postgis.net/}.
+
+\bibitem{heuser}
+Heuser, C. A. (2009).
+\newblock \emph{Projeto de Banco de Dados}. 6. ed. Porto Alegre: Bookman.
+
+\bibitem{observapoa}
+Porto Alegre, Prefeitura Municipal (2024).
+\newblock \emph{ObservaPOA --- Observatório da Cidade de Porto Alegre: mapas}.
+\newblock Disponível em: \url{https://prefeitura.poa.br/smpae/observapoa/mapas}.
+
+\bibitem{cnes}
+Brasil, Ministério da Saúde (2024).
+\newblock \emph{Cadastro Nacional de Estabelecimentos de Saúde (CNES)}. DATASUS.
+\newblock Disponível em: \url{https://cnes.datasus.gov.br/}.
+
+\bibitem{inep}
+Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira --- INEP (2024).
+\newblock \emph{Indicadores Educacionais: Taxas de Distorção Idade-Série}.
+\newblock Disponível em: \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais}.
+
+\bibitem{postgresql}
+PostgreSQL Global Development Group (2024).
+\newblock \emph{PostgreSQL Documentation}.
+\newblock Disponível em: \url{https://www.postgresql.org/docs/}.
+
+\bibitem{docker}
+Docker Inc. (2024).
+\newblock \emph{Docker Documentation}.
+\newblock Disponível em: \url{https://docs.docker.com/}.
+
+\bibitem{geopandas}
+Jordahl, K. et al. (2020).
+\newblock \emph{geopandas/geopandas}. Zenodo.
+\newblock Disponível em: \url{https://geopandas.org/}.
+
+\bibitem{matplotlib}
+Hunter, J. D. (2007).
+\newblock Matplotlib: A 2D Graphics Environment.
+\newblock \emph{Computing in Science \& Engineering}, 9(3):90--95.
+
+\end{thebibliography}
+
+\end{document}

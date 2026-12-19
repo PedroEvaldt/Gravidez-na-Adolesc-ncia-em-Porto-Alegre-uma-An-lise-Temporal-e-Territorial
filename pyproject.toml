@@ -19,6 +19,9 @@ dependencies = [
 dev = [
     "pytest>=9.1.1",
 ]
+relatorio = [
+    "matplotlib>=3.11.2",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
