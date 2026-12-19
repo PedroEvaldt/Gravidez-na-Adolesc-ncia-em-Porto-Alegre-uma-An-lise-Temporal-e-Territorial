@@ -195,6 +195,7 @@ O Censo fica em `ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Set
 - [x] 39. **Pitch dos resultados parciais** (etapa acrescentada em 2026-11-23, a pedido do Pedro): motivação, objetivo, metodologia, tecnologias e resultados parciais, em PDF 16:9.
   - **2026-11-23:** `docs/apresentacao/pitch/gerar_pitch.py` lê as views e as tabelas do banco, desenha os gráficos e os mapas em SVG (os contornos saem do PostGIS por `ST_AsSVG`) e imprime o PDF com um navegador Chromium. São 12 slides, e o texto fica em `modelo.html`. O script para se 2023 deixar de bater com o boletim da SMS.
   - **2026-11-23:** refeito para a opção F (etapa 45): 13 slides, com a comparação com o RS, o mapa dos municípios e o perfil das mães.
+  - **2026-11-23:** revisado a pedido do Pedro: 12 slides. Saíram o "(líder)" da capa, os nomes das views nos slides e o slide de mudança de rota e próximos passos (a mudança agora é falada no slide 3). O slide 7 trocou a lista de conferências pelo que o banco permite cruzar. As palavras cortadas vinham da fonte: a Inter do Google Fonts é variável, e o Chromium a embute como Type 3, que alguns leitores de PDF recortam. O modelo passou a usar a Inter estática, o DER entra em PNG, e o gerador avisa se o PDF sair com fonte Type 3.
 
 ## Fase 10 — Porto Alegre no centro, municípios do RS como comparação (opção F)
 
@@ -243,5 +244,6 @@ Decidida em 2026-11-23 (`decisoes.md`). Os números de Porto Alegre já conferid
   - **2026-11-23:**
     - **`docs/`:** `modelo.md` (modelo, DER e DBML), `tratamento.md`, `dados.md`, `decisoes.md`, `CLAUDE.md` e `README.md` atualizados.
     - **Artigo:** reescrito para a opção F, com os resultados novos. Compila com pdfLaTeX, e a versão da Entrega 03 continua em `artigo.zip`.
+    - **2026-11-29:** artigo de resultados parciais revisado a partir dos pareceres dos colegas sobre a Entrega 03 (`artigo/revisao_entrega03.md`): resumo de 17 para 10 linhas, de 12 para 10 páginas, subseção de limitações (Censo estático, nascidos vivos, correlação ecológica) e causas prováveis da diferença de 2021.
     - **Pitch:** 13 slides, com a série por grupo, o mapa dos municípios com a dispersão e a correlação, e o perfil das mães.
   - **Em aberto:** a revisão do modelo pelo Pedro, os estabelecimentos inexistentes no CNES e a justificativa do início do período (`decisoes.md`).

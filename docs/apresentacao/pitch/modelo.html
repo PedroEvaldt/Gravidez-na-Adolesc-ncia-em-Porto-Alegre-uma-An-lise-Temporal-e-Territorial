@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gravidez na adolescência em Porto Alegre — resultados parciais</title>
 <!-- Gerado por gerar_pitch.py a partir de modelo.html. Não edite o HTML gerado: edite o modelo. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<!-- Inter estática, um arquivo por peso. A do Google Fonts é variável, e o Chromium a embute
+     no PDF como fonte Type 3, que alguns leitores de PDF mostram com as letras cortadas. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/800.css">
 <style>
 :root {
   --navy: #13324b;
@@ -62,6 +66,7 @@ h2 {
 }
 .fonte { font-size: 13px; color: var(--muted); line-height: 1.4; }
 p { margin: 0; }
+.nq { white-space: nowrap; }  /* palavra com hífen que não pode quebrar entre linhas */
 b, strong { font-weight: 700; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; background: #efede7; padding: 1px 5px; border-radius: 4px; }
 .card {
@@ -83,7 +88,6 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
 .capa .sub { font-size: 26px; font-weight: 500; color: #ffd7c2; max-width: 720px; }
 .capa .linha { width: 72px; height: 5px; border-radius: 3px; background: var(--accent-bar); margin: 40px 0 28px; }
 .capa .time { font-size: 20px; font-weight: 600; }
-.capa .time span { font-weight: 400; color: rgba(255,255,255,.75); }
 .capa .parceria { font-size: 17px; color: rgba(255,255,255,.75); margin-top: 10px; line-height: 1.5; }
 .capa .legenda-mapa { position: absolute; right: 72px; bottom: 34px; font-size: 13px; color: rgba(255,255,255,.55); text-align: right; }
 
@@ -165,12 +169,12 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
 .tile .v { font-size: 44px; font-weight: 800; letter-spacing: -.03em; color: var(--navy); line-height: 1.05; }
 .tile .r { font-size: 16px; color: var(--ink-2); margin-top: 8px; line-height: 1.38; }
-.conferencias h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--navy-2); margin: 0 0 12px; }
-.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
-.check:last-child { border-bottom: 0; }
-.check .ic { margin-top: 3px; color: var(--ok); }
-.check p { font-size: 17px; line-height: 1.35; }
-.check p span { display: block; font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+.cruzar h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--navy-2); margin: 0 0 4px; }
+.dim { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.dim:last-of-type { border-bottom: 0; }
+.dim b { display: block; font-size: 18px; color: var(--navy); margin-bottom: 4px; }
+.dim p { font-size: 16px; line-height: 1.42; color: var(--ink-2); }
+.cruzar .conclusao { margin-top: 10px; }
 
 .res-graf { display: grid; grid-template-columns: 720px 1fr; gap: 36px; align-items: start; }
 .titulo-graf { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 2px; }
@@ -203,23 +207,6 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
 .leitura { margin-top: 16px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
 .leitura b { color: var(--ink); }
 .mapa path { vector-effect: non-scaling-stroke; }
-
-/* ---------------- próximos passos ---------------- */
-.passos { display: grid; grid-template-columns: 500px 1fr; gap: 40px; }
-.alerta { background: #fff3ec; border: 1px solid #f6cdb6; border-radius: 16px; padding: 26px 28px; }
-.alerta h3 { font-size: 22px; color: var(--accent); margin: 0 0 12px; }
-.alerta p { font-size: 17px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
-.alerta p:last-child { margin-bottom: 0; }
-.status-sms { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 12px 14px; font-size: 16px; margin: 14px 0; border: 1px solid #f6cdb6; }
-.status-sms .ic { color: #9a5b00; }
-.trilha { list-style: none; margin: 0; padding: 0; counter-reset: passo; display: flex; flex-direction: column; gap: 12px; }
-.trilha li { counter-increment: passo; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-.trilha li::before {
-  content: counter(passo); width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff;
-  font-weight: 700; font-size: 15px; display: grid; place-items: center;
-}
-.trilha b { display: block; font-size: 17px; color: var(--navy); }
-.trilha span { font-size: 15px; color: var(--ink-2); line-height: 1.4; }
 
 /* ---------------- encerramento ---------------- */
 .fim { padding: 64px 72px 0; display: flex; flex-direction: column; }
@@ -257,8 +244,8 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
   <h1>Gravidez na<br>adolescência em<br>Porto Alegre</h1>
   <div class="sub">Uma análise temporal e territorial · resultados parciais</div>
   <div class="linha"></div>
-  <div class="time">Pedro Evaldt <span>(líder)</span> · Alexandre Raczinoski · Bruno Delgiovo</div>
-  <div class="parceria">Feito junto com o PET-Saúde Digital (MS/MEC), grupo GAT05 · Indicadores<br>Novembro de 2026</div>
+  <div class="time">Pedro Evaldt · Alexandre Raczinoski · Bruno Delgiovo</div>
+  <div class="parceria">Feito junto com o <span class="nq">PET-Saúde</span> Digital (MS/MEC), grupo GAT05 · Indicadores<br>Novembro de 2026</div>
   <div class="legenda-mapa">Os {{bairros}} bairros e as {{regioes}} Regiões do OP,<br>desenhados a partir do PostGIS</div>
 </section>
 
@@ -298,7 +285,7 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
   <p class="declaracao">Projetar e implementar um <b>banco de dados relacional e geográfico</b> que integre os microdados de nascidos vivos do <b>SINASC</b> aos <b>indicadores sociais do Censo 2022</b>, com <b>Porto Alegre no centro</b> e os municípios do RS como comparação, de {{ano_inicio}} a {{ano_fim}}.</p>
   <div class="tres">
     <div class="card"><h3>Quando?</h3><p>Evolução ano a ano em Porto Alegre, na sua concentração urbana e no resto do estado.</p></div>
-    <div class="card"><h3>Quem?</h3><p>Perfil das mães de 10–19 anos da capital: raça/cor, escolaridade, pré-natal, parto e o bebê.</p></div>
+    <div class="card"><h3>Quem?</h3><p>Perfil das mães de 10–19 anos da capital: raça/cor, escolaridade, <span class="nq">pré-natal</span>, parto e o bebê.</p></div>
     <div class="card"><h3>Onde?</h3><p>Porto Alegre entre os {{municipios}} municípios do RS, e a relação com renda, alfabetização e entorno.</p></div>
   </div>
   <div class="indicadores">
@@ -362,7 +349,8 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
     <h2>O nascimento no centro do modelo</h2>
     <div class="metricas"><span class="chip">{{tabelas}} tabelas</span><span class="chip">{{fks}} chaves estrangeiras</span><span class="chip">3FN</span></div>
   </div>
-  <img class="der" src="../../figuras/der_conceitual.svg" alt="Diagrama entidade-relacionamento do banco, na notação de Heuser">
+  <!-- PNG, e não o SVG: o itálico do SVG vira fonte Type 3 no PDF quando falta a DejaVu oblíqua -->
+  <img class="der" src="../../figuras/der_conceitual.png" alt="Diagrama entidade-relacionamento do banco, na notação de Heuser">
   <div class="notas-der">
     <p><b>O município liga as fontes.</b> SINASC, Censo e CNES usam o mesmo código do IBGE, sem casar nomes.</p>
     <p><b>A mãe não é entidade.</b> O SINASC não a identifica, então os dados dela são atributos do nascimento.</p>
@@ -378,7 +366,7 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
   <div class="grade-tec">
     <div class="tec"><div class="camada">Armazenamento</div><h3>PostgreSQL 18 + PostGIS 3.6</h3><p>Chaves, restrições, SQL e funções de janela, e os polígonos dos municípios e bairros.</p></div>
     <div class="tec"><div class="camada">Ambiente</div><h3>Docker Compose</h3><p>O mesmo banco, na mesma versão, nas máquinas Linux e Windows do grupo, com um só comando.</p></div>
-    <div class="tec"><div class="camada">ETL</div><h3>Python 3.13 + uv</h3><p>Código multiplataforma; o uv fixa as versões de todas as dependências.</p></div>
+    <div class="tec"><div class="camada">ETL</div><h3>Python 3.11 + uv</h3><p>Código multiplataforma; o uv fixa as versões de todas as dependências.</p></div>
     <div class="tec"><div class="camada">Leitura das fontes</div><h3>pandas · geopandas · pyreaddbc</h3><p>Leem o <code>.dbc</code> do DATASUS, os <code>.csv</code> do IBGE e os <em>shapefiles</em>.</p></div>
     <div class="tec"><div class="camada">Acesso ao banco</div><h3>psycopg 3 · SQLAlchemy</h3><p>Carga por <code>COPY</code>: os {{nascimentos}} nascimentos entram em cerca de um minuto.</p></div>
     <div class="tec"><div class="camada">Testes</div><h3>pytest</h3><p>{{testes}} testes: transformações, esquema, views e conferências com as fontes.</p></div>
@@ -399,20 +387,12 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
       <div class="tile"><div class="v">{{valores_censo_mi}} mi</div><div class="r">valores do Censo 2022: {{variaveis_censo}} variáveis por município e por bairro</div></div>
       <div class="tile"><div class="v">{{estabelecimentos}}</div><div class="r">estabelecimentos de saúde (CNES) onde ocorreram os partos</div></div>
     </div>
-    <div class="conferencias">
-      <h3>Conferências</h3>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>2023: {{n_2023}} nascimentos e {{prop_2023}} de mães de 10–19 em POA<span>iguais ao boletim da SMS</span></p></div>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>2021: {{n_2021}} nascimentos em POA<span>a SMS informa {{sms_2021}}: diferença de {{dif_2021}}</span></p></div>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>POA por município = soma dos {{bairros}} bairros<span>população, mulheres de 15–19, favelas, alfabetização e entorno</span></p></div>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>Nenhuma chave estrangeira órfã<span>as {{fks}} FKs existem e estão validadas</span></p></div>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>{{testes}} testes automatizados<span>do código de ignorado ao valor de cada indicador</span></p></div>
-      <div class="check"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <p>Reconstrução idempotente<span>duas reconstruções do zero dão o mesmo conteúdo, conferido por hash</span></p></div>
+    <div class="cruzar">
+      <h3>O que o banco permite cruzar</h3>
+      <div class="dim"><b>Cada nascimento</b><p>Idade, raça/cor e escolaridade da mãe; consultas de <span class="nq">pré-natal</span> e semanas de gestação; tipo de parto, estabelecimento e peso do bebê.</p></div>
+      <div class="dim"><b>Cada município e bairro</b><p>População, mulheres de 15–19, renda, alfabetização, favelas e entorno dos domicílios, do Censo 2022.</p></div>
+      <div class="dim"><b>Cada território</b><p>O contorno no mapa e o grupo a que pertence: região imediata e concentração urbana do IBGE, ou Região do OP.</p></div>
+      <p class="conclusao">Os números de Porto Alegre conferem com o boletim da SMS, e {{testes}} testes automatizados protegem cada indicador.</p>
     </div>
   </div>
   <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>7 / {{n_slides}}</span></div>
@@ -446,11 +426,10 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
       <div class="numero">{{taxa}}</div>
       <div class="unid">nascimentos por mil mulheres de 15–19 anos em POA</div>
       <p class="texto">Taxa de fecundidade adolescente no triênio {{taxa_trienio}}: média de {{taxa_media}} nascimentos por ano sobre as {{taxa_mulheres}} mulheres de 15–19 do Censo 2022. No RS inteiro, a taxa é de <b>{{taxa_rs}}</b> por mil.</p>
-      <p class="fonte">views <code style="background:rgba(255,255,255,.12)">vw_taxa_fecundidade_cidade</code> e <code style="background:rgba(255,255,255,.12)">vw_municipio_trienio</code></p>
     </div>
     <div>
       <p class="titulo-graf">Mães de 10–19 anos com atraso escolar em POA, em %</p>
-      <p class="sub-graf">2 anos ou mais abaixo da série esperada para a idade (critério de distorção idade-série do INEP)</p>
+      <p class="sub-graf">2 anos ou mais abaixo da série esperada para a idade (critério de distorção <span class="nq">idade-série</span> do INEP)</p>
       {{grafico_atraso}}
       <p class="conclusao">O atraso cai de <b>{{atraso_inicio}}</b> para <b>{{atraso_fim}}</b>, mas em {{ano_fim}} ainda atingia {{atraso_fim_n}} das {{atraso_fim_base}} mães de 10–19 com escolaridade informada.</p>
     </div>
@@ -471,14 +450,14 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
       <p class="legenda-cab"><span>faixa</span><span>municípios</span></p>
       {{legenda_municipios}}
       <p class="leitura">De <b>{{prop_min}}</b> a <b>{{prop_max}}</b> ({{prop_max_nome}}) entre os {{analisaveis}} municípios com 300 ou mais nascimentos. POA, com {{poa_trienio}}, é a <b>{{poa_posicao}} menor</b>.</p>
-      <p class="fonte" style="margin-top:12px">Correlação de Pearson entre municípios (<code>vw_correlacao_municipio</code>). É uma relação entre territórios: não diz nada sobre cada mãe.</p>
+      <p class="fonte" style="margin-top:12px">Correlação entre municípios: uma relação entre territórios, que não diz nada sobre cada mãe.</p>
     </div>
     <div>
       <p class="titulo-graf">Cada ponto é um município ({{analisaveis}})</p>
       {{dispersao}}
       <div class="correl">
         <div class="c"><b>{{r_renda}}</b>renda mediana<br>(Spearman {{s_renda}})</div>
-        <div class="c"><b>{{r_alfab}}</b>alfabetização de 15+<br>(Spearman {{s_alfab}})</div>
+        <div class="c"><b>{{r_alfab}}</b>alfabetização<br>(Spearman {{s_alfab}})</div>
         <div class="c"><b>{{r_pavim}}</b>moradores em face<br>sem pavimentação</div>
       </div>
     </div>
@@ -493,39 +472,19 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
   <div class="res-perfil">
     <div>
       <div class="legenda-series"><span><i style="background:#eb6834"></i>Mães de 10–19 anos</span><span><i style="background:#2a78d6"></i>Mães de 20 anos ou mais</span></div>
-      <p class="sub-graf">Porto Alegre, {{ano_inicio}}–{{ano_fim}} somado · % dos nascimentos com a informação · view <code>vw_perfil_maes_poa</code></p>
+      <p class="sub-graf">Porto Alegre, {{ano_inicio}}–{{ano_fim}} somado · % dos nascimentos com a informação</p>
       {{barras_perfil}}
     </div>
     <div class="destaques">
       <div class="destaque forte"><div class="v">{{perfil_raca_a}}</div><div class="r">das mães adolescentes são pretas ou pardas, contra {{perfil_raca_b}} das mães de 20 anos ou mais</div></div>
       <div class="destaque"><div class="v">{{perfil_cesarea_a}}</div><div class="r">tiveram parto cesáreo, contra {{perfil_cesarea_b}} das mais velhas</div></div>
-      <p class="conclusao">As adolescentes fazem <b>menos pré-natal completo</b>; a prematuridade e o baixo peso ficam parecidos nos dois grupos.</p>
+      <p class="conclusao">As adolescentes fazem <b>menos <span class="nq">pré-natal</span> completo</b>; a prematuridade e o baixo peso ficam parecidos nos dois grupos.</p>
     </div>
   </div>
   <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>11 / {{n_slides}}</span></div>
 </section>
 
-<!-- ============================================================ 12. mudança de rota e próximos passos -->
-<section class="slide">
-  <div class="kicker">Desafio e próximos passos</div>
-  <h2>Uma mudança de rota: do bairro ao município</h2>
-  <div class="passos">
-    <div class="alerta">
-      <h3>O SINASC público não tem o bairro da mãe</h3>
-      <p>O plano era analisar os nascimentos por bairro e por Região do OP. Os arquivos públicos trazem só o município, e a SMS não forneceu o dado com bairro.</p>
-      <div class="status-sms"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h10M8.5 4.5 12 8l-3.5 3.5"/></svg><span>Os arquivos já trazem o <b>RS inteiro</b> por residência: POA passou a ser comparada com os {{municipios}} municípios</span></div>
-      <p>Os números de POA não mudaram, e os {{bairros}} bairros continuam no banco como retrato social da cidade.</p>
-    </div>
-    <ol class="trilha">
-      <li><div><b>Painéis no Power BI</b><span>mapa dos municípios, séries por grupo, dispersão e perfil, lendo só as views</span></div></li>
-      <li><div><b>Revisão do modelo e do artigo</b><span>pelo grupo, com a nova versão do DER</span></div></li>
-      <li><div><b>Depois do semestre: o bairro</b><span>um projeto no Comitê de Ética da Prefeitura pode liberar os microdados com bairro, e o banco já tem os bairros</span></div></li>
-    </ol>
-  </div>
-  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>12 / {{n_slides}}</span></div>
-</section>
-
-<!-- ============================================================ 13. encerramento -->
+<!-- ============================================================ 12. encerramento -->
 <section class="slide escuro fim">
   <div class="kicker" style="color:#ffb58f">Para levar</div>
   <h2>Obrigado!</h2>
@@ -536,7 +495,7 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; 
   </div>
   <div class="perguntas">Perguntas?</div>
   <div class="time">Pedro Evaldt · Alexandre Raczinoski · Bruno Delgiovo</div>
-  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>13 / {{n_slides}}</span></div>
+  <div class="rodape"><span>Gravidez na adolescência em Porto Alegre · resultados parciais</span><span>12 / {{n_slides}}</span></div>
 </section>
 
 </body>

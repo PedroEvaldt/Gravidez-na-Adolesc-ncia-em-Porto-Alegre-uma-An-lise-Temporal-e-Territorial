@@ -1,6 +1,8 @@
 # Roteiro de fala do pitch
 
-Apoio para apresentar `pitch_resultados_parciais.pdf` (13 slides, cerca de 8 minutos). Todos os números saem do banco, pelas views, e foram conferidos em 2026-11-23. Se o banco mudar, rode `uv run python docs/apresentacao/pitch/gerar_pitch.py` e confira os números deste arquivo com o PDF novo.
+Apoio para apresentar `pitch_resultados_parciais.pdf` (12 slides, cerca de 8 minutos). Todos os números saem do banco, pelas views, e foram conferidos em 2026-11-23. Se o banco mudar, rode `uv run python docs/apresentacao/pitch/gerar_pitch.py` e confira os números deste arquivo com o PDF novo.
+
+A fala completa, em texto corrido para ensaiar, está em `fala.md`. Este arquivo é o apoio: números exatos, tempos, perguntas prováveis e cuidados.
 
 ## A história em quatro frases
 
@@ -15,17 +17,16 @@ Apoio para apresentar `pitch_resultados_parciais.pdf` (13 slides, cerca de 8 min
 |---|---|---|---|
 | 1 | Capa | Apresentar o grupo e a parceria com o PET-Saúde Digital (GAT05). | 15 s |
 | 2 | Motivação | Em 2023, 6,41% dos bebês de POA eram filhos de mães adolescentes, número igual ao do boletim da SMS. É um problema de saúde pública, os territórios são desiguais, e os dados estão espalhados em formatos que não conversam. | 45 s |
-| 3 | Objetivo | Um banco relacional e geográfico, com POA no centro e o RS como comparação. Três perguntas: quando, quem e onde. Dois indicadores: a proporção, na série inteira, e a taxa de fecundidade, no triênio do Censo. | 40 s |
+| 3 | Objetivo | Um banco relacional e geográfico, com POA no centro e o RS como comparação. Três perguntas: quando, quem e onde. Dois indicadores: a proporção, na série inteira, e a taxa de fecundidade, no triênio do Censo. Explicar a mudança de rota numa frase: o plano era o bairro, mas o dado público só traz o município e a SMS não forneceu o bairro, então POA passou a ser comparada com o RS, sem perder nenhum número já conferido. | 55 s |
 | 4 | Metodologia | Seis etapas, da coleta à visualização. Só falta o Power BI. Destacar as garantias: o dado bruto nunca é alterado, e um comando reconstrói tudo em 2 minutos, sempre igual. | 40 s |
 | 5 | Modelo | O nascimento está no centro, e o município liga as fontes: SINASC, Censo e CNES usam o mesmo código do IBGE. A mãe não é entidade, porque o SINASC não a identifica. São 15 tabelas, 14 chaves estrangeiras, em 3FN. | 45 s |
 | 6 | Tecnologias | PostgreSQL com PostGIS, Docker para o grupo usar Linux e Windows, Python para o ETL e Power BI só lendo as views. Passar rápido. | 25 s |
-| 7 | O banco | 1.025.303 nascimentos, 497 municípios e 2,1 milhões de valores do Censo. Mais importante que o tamanho: confere com a SMS, POA por município bate com a soma dos 94 bairros, e 200 testes protegem tudo. | 45 s |
+| 7 | O banco | 1.025.303 nascimentos, 497 municípios e 94 bairros, 2,1 milhões de valores do Censo e 711 estabelecimentos. À direita, o que dá para cruzar: os dados de cada nascimento, os indicadores de cada município e bairro, e o mapa de cada território. Fechar com a conferência: os números de POA batem com o boletim da SMS, e 200 testes protegem cada indicador. | 45 s |
 | 8 | Série | POA caiu de 11,83% para 5,96%, e os nascimentos de mães adolescentes caíram 65%. Os três grupos caem, mas a capital fica abaixo da Grande POA e do resto do RS em todos os anos. | 50 s |
 | 9 | Fecundidade e escola | A taxa de POA é de 25,59 por mil, e a do RS, 32,48. O atraso escolar das mães de 10–19 caiu de 67% para 51%, mas ainda atinge mais da metade. | 45 s |
 | 10 | Território | O mapa mostra a proporção por município, e a dispersão mostra a renda contra a proporção. Quanto menor a renda e a alfabetização, maior a proporção (−0,66 e −0,67). POA é a 33ª menor de 166. **Avisar que é correlação entre municípios, não sobre cada mãe.** | 60 s |
 | 11 | Perfil | Em POA, as mães adolescentes são mais pretas e pardas (42,5% contra 28,5%) e fazem menos pré-natal completo (66,9% contra 79,7%). A cesárea é a metade (26,7% contra 51,9%). Prematuridade e baixo peso ficam parecidos. | 50 s |
-| 12 | Mudança de rota | O plano era o bairro, mas o dado público não tem bairro, e a SMS não liberou. Como os arquivos já trazem o RS inteiro, POA passou a ser comparada com o estado, sem perder nenhum número já conferido. Próximo passo: Power BI. | 45 s |
-| 13 | Encerramento | Repetir as três mensagens e abrir para perguntas. | 20 s |
+| 12 | Encerramento | Repetir as três mensagens (feito, resultado e próximo passo: o Power BI) e abrir para perguntas. | 20 s |
 
 **Se o tempo for de 5 minutos:** passe direto pelos slides 4 e 6 e encurte o 5. O coração do pitch são os slides 7 a 11.
 

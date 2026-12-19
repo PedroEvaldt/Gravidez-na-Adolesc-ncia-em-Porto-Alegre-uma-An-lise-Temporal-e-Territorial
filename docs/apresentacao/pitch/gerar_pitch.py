@@ -36,11 +36,10 @@ from etl.banco import conectar  # noqa: E402
 MODELO = PASTA / "modelo.html"
 SAIDA_HTML = PASTA / "pitch_resultados_parciais.html"
 SAIDA_PDF = PASTA / "pitch_resultados_parciais.pdf"
-N_SLIDES = 13
+N_SLIDES = 12
 
 POA = "4314902"
-# Referências externas usadas nas conferências (CLAUDE.md, "Checagens de referência").
-SMS_2021_NASCIDOS = 14_149
+# Referência externa conferida antes de gerar (CLAUDE.md, "Checagens de referência").
 SMS_2023_NASCIDOS = 13_663
 SMS_2023_PROPORCAO = 6.41
 
@@ -377,10 +376,11 @@ def mapa_municipios(municipios, caixa, altura=390) -> tuple[str, list]:
     partes.append(f'</g><g transform="{transformacao}">'
                   f'<path d="{poa["d"]}" fill="none" stroke="{TINTA}" stroke-width="2.2" fill-rule="evenodd"/></g>')
     cx, cy = px(poa["x"], poa["y"])
-    # rótulo à esquerda, um pouco abaixo, com halo branco para ler sobre o mapa
+    # rótulo à esquerda, um pouco abaixo, sobre um fundo branco para ler sobre o mapa. Um fundo,
+    # e não um contorno no texto: texto com contorno vira fonte Type 3 no PDF.
     partes.append(f'<line x1="{cx - 4:.1f}" y1="{cy + 4:.1f}" x2="{cx - 34:.1f}" y2="{cy + 34:.1f}" stroke="{TINTA}" stroke-width="1.2"/>')
-    partes.append(f'<text x="{cx - 38:.1f}" y="{cy + 44:.1f}" text-anchor="end" class="valor" '
-                  f'style="paint-order: stroke; stroke: #ffffff; stroke-width: 4px">Porto Alegre</text>')
+    partes.append(f'<rect x="{cx - 144:.1f}" y="{cy + 29:.1f}" width="110" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>')
+    partes.append(f'<text x="{cx - 38:.1f}" y="{cy + 44:.1f}" text-anchor="end" class="valor">Porto Alegre</text>')
     partes.append("</svg>")
     return "\n".join(partes), contagem
 
@@ -422,7 +422,6 @@ def preencher(dados, n_testes) -> dict:
     p2023 = por_ano[2023]
     if (p2023["nascidos_vivos"] != SMS_2023_NASCIDOS or float(p2023["proporcao_10_19"]) != SMS_2023_PROPORCAO):
         raise SystemExit("2023 não bate mais com o boletim da SMS: confira a carga antes do pitch.")
-    dif_2021 = (por_ano[2021]["nascidos_vivos"] - SMS_2021_NASCIDOS) / SMS_2021_NASCIDOS * 100
 
     # comparação por grupo
     grupos = {}
@@ -459,9 +458,8 @@ def preencher(dados, n_testes) -> dict:
         "bairros": num(vol["bairros"]), "regioes": num(vol["regioes_op"]),
         "tabelas": num(esq["tabelas"]), "fks": num(esq["fks"]), "views": num(esq["views"]), "testes": num(n_testes),
         "renda_menor": num(dados["renda_bairros"]["menor"]), "renda_maior": num(dados["renda_bairros"]["maior"]),
-        # conferências
-        "n_2023": num(p2023["nascidos_vivos"]), "prop_2023": pct(p2023["proporcao_10_19"]),
-        "n_2021": num(por_ano[2021]["nascidos_vivos"]), "sms_2021": num(SMS_2021_NASCIDOS), "dif_2021": pct(abs(dif_2021), 2),
+        # motivação
+        "prop_2023": pct(p2023["proporcao_10_19"]),
         # série
         "prop_inicio": pct(primeiro["proporcao_10_19"]), "prop_fim": pct(ultimo["proporcao_10_19"]),
         "adol_inicio": num(primeiro["nascidos_maes_10_19"]), "adol_fim": num(ultimo["nascidos_maes_10_19"]),
@@ -546,6 +544,10 @@ def main() -> None:
         return
     imprimir_pdf(navegador)
     print(f"PDF:  {SAIDA_PDF.relative_to(RAIZ)}")
+    # Fonte Type 3 aparece quando a Inter não carrega e entra uma fonte variável no lugar;
+    # alguns leitores de PDF mostram essas letras cortadas.
+    if b"/Type3" in SAIDA_PDF.read_bytes():
+        print("AVISO: o PDF saiu com fonte Type 3 (a Inter carregou?). Confira o PDF em outro leitor.")
 
 
 if __name__ == "__main__":

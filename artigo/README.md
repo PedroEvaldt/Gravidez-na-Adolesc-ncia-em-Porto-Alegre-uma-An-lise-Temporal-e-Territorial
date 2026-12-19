@@ -24,8 +24,10 @@ Não há LaTeX instalado nas máquinas do grupo. O caminho mais simples:
 ## Versões
 
 - **Entrega 03 (2026-10-26):** a versão enviada está guardada em `../artigo.zip`, com o PDF. Ela descreve o plano por bairro.
-- **Opção F (2026-11-23):** a versão desta pasta. A SMS não forneceu o bairro dos nascimentos, e o território passou a ser o município, com Porto Alegre no centro (`docs/decisoes.md`). O texto traz os resultados da comparação com o RS, da correlação e do perfil das mães. O DER em `figuras/` é o de `docs/figuras/`, gerado de novo.
+- **Opção F (2026-11-23):** reescrita para a opção F (commit `f072652`). A SMS não forneceu o bairro dos nascimentos, e o território passou a ser o município, com Porto Alegre no centro (`docs/decisoes.md`). O texto traz os resultados da comparação com o RS, da correlação e do perfil das mães. O DER em `figuras/` é o de `docs/figuras/`, gerado de novo.
+- **Resultados parciais (2026-11-29):** a versão desta pasta. Parte da versão da opção F e atende aos pareceres dos colegas sobre a Entrega 03 (`revisao_entrega03.md`): resumo em 10 linhas, 10 páginas, nova subseção de limitações e a Seção 5 renomeada para "Funcionalidades e Resultados Parciais".
 - **Compilação:** o PDF desta pasta foi compilado com pdfLaTeX (duas passadas). Também compila no Overleaf.
+- **Limites do template:** o resumo pode ter no máximo 10 linhas (template SBC), e o artigo, no máximo 10 páginas (limite da professora). Confira os dois depois de qualquer mudança.
 
 ## Pendências
 
